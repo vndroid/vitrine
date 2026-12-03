@@ -4,6 +4,19 @@ Versions follow `major.minor.patch`: small features and fixes raise the
 patch version, larger feature changes the minor version. The version lives
 in `cmd/vitrine/version.go`; releases are tagged by hand.
 
+## 0.4.15 - 2026-12-03
+
+Frontend dependencies, minor and patch updates:
+
+- bundled: DOMPurify 3.5.1 (3.4.18 fixes GHSA-qm7q-q8h9-jg8q, which only
+  concerns `SAFE_FOR_TEMPLATES`; vitrine does not use it) and marked
+  18.4.0 (Markdown parsing fixes, some documents may render slightly
+  differently)
+- build and test only: eslint 10.16.0, glob 14.0.7, jsdom 31.0.1,
+  postcss 8.5.34, autoprefixer 10.7.1, cross-spawn 7.1.2; `npm audit`
+  reports nothing
+- the `minimatch` override is gone: eslint now asks for a fixed version
+
 ## 0.4.14 - 2026-11-25
 
 - open custom headers and footers within the shared root and limit each
