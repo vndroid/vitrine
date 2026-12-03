@@ -12,7 +12,7 @@ Frontend dependencies, minor and patch updates:
   concerns `SAFE_FOR_TEMPLATES`; vitrine does not use it) and marked
   18.4.0 (Markdown parsing fixes, some documents may render slightly
   differently)
-- build and test only: eslint 10.16.0, glob 14.0.7, jsdom 31.0.1,
+- build and test only: eslint 10.16.0, glob 15.0.0, jsdom 31.0.1,
   postcss 8.5.34, autoprefixer 10.7.1, cross-spawn 7.1.2; `npm audit`
   reports nothing
 - the `minimatch` override is gone: eslint now asks for a fixed version
