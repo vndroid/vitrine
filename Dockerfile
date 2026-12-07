@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM golang:1.26-alpine3.23 AS build
+FROM golang:1.26-alpine3.24 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -15,7 +15,7 @@ RUN CGO_ENABLED=0 go build -trimpath -tags netgo -ldflags "-s -w \
       -X main.buildDate=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     -o /out/vitrine ./cmd/vitrine
 
-FROM alpine:3.23 AS runtime
+FROM alpine:3.24 AS runtime
 # ffmpeg: video thumbnails; imagemagick + ghostscript: pdf/ps thumbnails,
 # imagemagick-heic: AVIF/HEIC thumbnails, imagemagick-jpeg: jpeg output;
 # coreutils: "du" for foldersize.type "shell-du"
