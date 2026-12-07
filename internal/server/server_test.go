@@ -329,9 +329,10 @@ func TestAPIErrors(t *testing.T) {
 		`{"action":"get","items":{"href":"/","what":"x"}}`:     errIllegalParam,
 		`{"action":"get","items":{"href":[1],"what":1}}`:       errIllegalParam,
 		`{"action":"get","search":{"href":"/","pattern":"a"}}`: errDisabled,
-		`{"action":"nope"}`:                                    errUnsupported,
-		`{}`:                                                   errMissingParam,
-		`not json`:                                             errMissingParam,
+
+		`{"action":"nope"}`: errUnsupported,
+		`{}`:                errMissingParam,
+		`not json`:          errMissingParam,
 	}
 	for body, want := range tests {
 		if got := post(t, s, body)["err"]; got != want {

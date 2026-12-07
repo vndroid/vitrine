@@ -15,9 +15,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          # the latest patch release of the minor version in go.mod, which only
-          # names the minor version (see the Dockerfile for the same)
-          go-version: '1.26'
+          # use the same Go toolchain series as the Docker build
+          go-version: '1.27'
       - name: Install ffmpeg (video thumbnail tests)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: gofmt
