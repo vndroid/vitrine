@@ -25,7 +25,8 @@ FROM alpine:3.24 AS runtime
 # group: files of either owner are readable when they are group or world
 # readable, and /cache is writable for both (setgid keeps the group).
 # "docker run --user www-data" runs vitrine as that user instead.
-RUN apk add --no-cache --upgrade ffmpeg imagemagick imagemagick-heic imagemagick-jpeg ghostscript coreutils \
+RUN apk upgrade --no-cache \
+ && apk add --no-cache --upgrade ffmpeg imagemagick imagemagick-heic imagemagick-jpeg ghostscript coreutils \
       libcrypto3 libssl3 zlib \
  && addgroup -S -g 1000 vitrine && adduser -S -u 1000 -G vitrine -H vitrine \
  && adduser -S -u 82 -G www-data -H www-data \
