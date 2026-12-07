@@ -90,25 +90,34 @@ func Position(src []byte, offset int64) (line, col int) {
 	return line, col
 }
 
-// ErrorAt describes a JSON decoding error with the line and column in src,
-// if the error carries an offset.
-func ErrorAt(src []byte, err error) error {
+// DecodeErrorOffset converts the byte count from json.Unmarshal into a
+// zero-based offset at the offending character. -1 means no position.
+func DecodeErrorOffset(src []byte, err error) int64 {
 	var syntax *json.SyntaxError
 	var typ *json.UnmarshalTypeError
-	var offset int64 = -1
+	var offset int64
 	switch {
 	case errors.As(err, &syntax):
 		offset = syntax.Offset
 	case errors.As(err, &typ):
 		offset = typ.Offset
+	default:
+		return -1
 	}
+	offset = min(offset, int64(len(src)))
+	if offset > 0 {
+		_, size := utf8.DecodeLastRune(src[:offset])
+		offset -= int64(size)
+	}
+	return offset
+}
+
+// ErrorAt describes a JSON decoding error with the line and column in src,
+// if the error carries an offset.
+func ErrorAt(src []byte, err error) error {
+	offset := DecodeErrorOffset(src, err)
 	if offset < 0 {
 		return err
-	}
-	// the offset points behind the offending character
-	if offset > 0 {
-		_, size := utf8.DecodeLastRune(src[:min(offset, int64(len(src)))])
-		offset -= int64(size)
 	}
 	line, col := Position(src, offset)
 	return fmt.Errorf("line %d, column %d: %w", line, col, err)

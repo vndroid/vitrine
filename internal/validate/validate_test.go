@@ -56,6 +56,14 @@ func TestSyntaxErrorPosition(t *testing.T) {
 	if !strings.HasPrefix(got, "options.json:4:3: error: invalid JSON") {
 		t.Errorf("got %s", got)
 	}
+	got = short(check(t, map[string]string{"options.json": "{\"檔案\": 1 \"b\": 2}"}))
+	if !strings.HasPrefix(got, "options.json:1:10: error: invalid JSON") {
+		t.Errorf("got %s", got)
+	}
+	got = short(check(t, map[string]string{"options.json": "{} /* comment */ []"}))
+	if !strings.HasPrefix(got, "options.json:1:18: error: invalid JSON") {
+		t.Errorf("got %s", got)
+	}
 	got = short(check(t, map[string]string{"options.json": "{\"search\": "}))
 	if !strings.Contains(got, "options.json:1:12: error: invalid JSON: unexpected end of file") {
 		t.Errorf("got %s", got)

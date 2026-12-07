@@ -144,35 +144,25 @@ func (v *validator) load(name string) (*node, bool) {
 		return nil, false
 	}
 	v.src = src
-	n, err := parse(jsonc.Strip(src))
+	stripped := jsonc.Strip(src)
+	n, err := parse(stripped)
 	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
 		v.addAt(int64(len(src)), Error, "", "invalid JSON: unexpected end of file")
 		return nil, false
 	}
 	if err != nil {
-		v.addAt(errorOffset(err, src), Error, "", "invalid JSON: %v", err)
+		// Decoder.Token reports different offsets across Go versions.
+		// Reparse invalid input with Unmarshal for a consistent position.
+		offset := int64(-1)
+		var raw json.RawMessage
+		if decodeErr := json.Unmarshal(stripped, &raw); decodeErr != nil {
+			offset = jsonc.DecodeErrorOffset(src, decodeErr)
+			err = decodeErr
+		}
+		v.addAt(offset, Error, "", "invalid JSON: %v", err)
 		return nil, false
 	}
 	return n, true
-}
-
-// errorOffset returns the offset of a JSON error, pointing at the
-// offending character.
-func errorOffset(err error, src []byte) int64 {
-	var syntax *json.SyntaxError
-	var typ *json.UnmarshalTypeError
-	var off int64 = -1
-	switch {
-	case errors.As(err, &syntax):
-		off = syntax.Offset
-	case errors.As(err, &typ):
-		off = typ.Offset
-	}
-	// the streaming decoder points at the offending character
-	if off > int64(len(src)) {
-		off = int64(len(src))
-	}
-	return off
 }
 
 // options checks options.json against the defaults and the rules.
