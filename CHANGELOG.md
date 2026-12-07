@@ -4,6 +4,16 @@ Versions follow `major.minor.patch`: small features and fixes raise the
 patch version, larger feature changes the minor version. The version lives
 in `cmd/vitrine/version.go`; releases are tagged by hand.
 
+## 0.4.16 - 2026-12-08
+
+- limit HTTP request reads to 30 seconds, including the API request body
+- build and run the container on Alpine 3.24, upgrade the base packages
+  during the runtime build, and pick up the BusyBox security update
+- build with Go 1.27 and report consistent line and column numbers for
+  invalid JSON when validating configuration
+- use Node.js 26 in frontend CI and update the frontend lockfile, including
+  glob, browser compatibility data, and the Undici security update
+
 ## 0.4.15 - 2026-12-03
 
 Frontend dependencies, minor and patch updates:
