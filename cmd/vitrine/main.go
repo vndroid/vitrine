@@ -154,6 +154,7 @@ func run(args []string) error {
 		Addr:              *listen,
 		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second, // includes the API request body
 		IdleTimeout:       2 * time.Minute,
 		// no WriteTimeout: downloads may take long, archives enforce limits
 	}
