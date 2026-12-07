@@ -332,11 +332,13 @@ go test -race ./...
 go run ./cmd/vitrine -root .
 ```
 
-The frontend sources are in [`frontend/`](frontend) (Node.js 24.18+). The
-build output in `web/public` is committed, so rebuild it after changes:
+The frontend sources are in [`frontend/`](frontend). CI uses Node.js 26
+LTS, and local builds require Node.js 24.18 or later. The build output
+in `web/public` is committed, so rebuild it after changes:
 
 ```sh
 cd frontend
+nvm use     # optional, selects Node.js 26 if you use nvm
 npm ci
 npm run lint && npm test
 npm run build   # writes ../web/public
