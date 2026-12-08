@@ -129,7 +129,7 @@ func TestSessions(t *testing.T) {
 	s.now = func() time.Time { return now }
 
 	rec := httptest.NewRecorder()
-	if err := s.Login(rec, httptest.NewRequest("POST", "/", nil), true); err != nil {
+	if err := s.Login(rec, httptest.NewRequest("POST", "/", nil), true, 0); err != nil {
 		t.Fatal(err)
 	}
 	cookie := rec.Result().Cookies()[0]
@@ -138,27 +138,27 @@ func TestSessions(t *testing.T) {
 	}
 	req := httptest.NewRequest("GET", "/", nil)
 	req.AddCookie(cookie)
-	if !s.IsAdmin(req) {
+	if !s.IsAdmin(req, 0) {
 		t.Fatal("session not recognized")
 	}
 	forged := httptest.NewRequest("GET", "/", nil)
 	forged.AddCookie(&http.Cookie{Name: CookieName, Value: "guess"})
-	if s.IsAdmin(forged) {
+	if s.IsAdmin(forged, 0) {
 		t.Fatal("unknown session accepted")
 	}
 
 	now = now.Add(sessionIdle + time.Second)
-	if s.IsAdmin(req) {
+	if s.IsAdmin(req, 0) {
 		t.Fatal("idle session must expire")
 	}
 
 	rec = httptest.NewRecorder()
-	s.Login(rec, httptest.NewRequest("POST", "/", nil), false)
+	s.Login(rec, httptest.NewRequest("POST", "/", nil), false, 0)
 	req = httptest.NewRequest("GET", "/", nil)
 	req.AddCookie(rec.Result().Cookies()[0])
 	rec = httptest.NewRecorder()
 	s.Logout(rec, req, false)
-	if s.IsAdmin(req) || rec.Result().Cookies()[0].MaxAge >= 0 {
+	if s.IsAdmin(req, 0) || rec.Result().Cookies()[0].MaxAge >= 0 {
 		t.Fatal("logout must end the session and clear the cookie")
 	}
 }

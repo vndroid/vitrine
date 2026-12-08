@@ -19,8 +19,9 @@ const (
 )
 
 type session struct {
-	created  time.Time
-	lastSeen time.Time
+	created           time.Time
+	lastSeen          time.Time
+	credentialVersion uint64
 }
 
 // Sessions keeps the admin sessions in memory; a restart logs admins out.
@@ -37,7 +38,7 @@ func NewSessions() *Sessions {
 }
 
 // IsAdmin reports whether the request carries a valid admin session.
-func (s *Sessions) IsAdmin(r *http.Request) bool {
+func (s *Sessions) IsAdmin(r *http.Request, credentialVersion uint64) bool {
 	c, err := r.Cookie(CookieName)
 	if err != nil {
 		return false
@@ -45,7 +46,7 @@ func (s *Sessions) IsAdmin(r *http.Request) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	sess, ok := s.ids[c.Value]
-	if !ok {
+	if !ok || sess.credentialVersion != credentialVersion {
 		return false
 	}
 	now := s.now()
@@ -59,7 +60,7 @@ func (s *Sessions) IsAdmin(r *http.Request) bool {
 
 // Login drops the current session and starts a new one (a new id on
 // every privilege change prevents session fixation).
-func (s *Sessions) Login(w http.ResponseWriter, r *http.Request, secure bool) error {
+func (s *Sessions) Login(w http.ResponseWriter, r *http.Request, secure bool, credentialVersion uint64) error {
 	s.Drop(r)
 	b := make([]byte, sessionIDSize)
 	if _, err := rand.Read(b); err != nil {
@@ -70,7 +71,7 @@ func (s *Sessions) Login(w http.ResponseWriter, r *http.Request, secure bool) er
 
 	s.mu.Lock()
 	s.prune(now)
-	s.ids[id] = &session{created: now, lastSeen: now}
+	s.ids[id] = &session{created: now, lastSeen: now, credentialVersion: credentialVersion}
 	s.mu.Unlock()
 
 	http.SetCookie(w, &http.Cookie{

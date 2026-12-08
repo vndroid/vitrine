@@ -3,6 +3,8 @@ package server
 import (
 	"encoding/json"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -83,6 +85,47 @@ func TestLoginSecureBehindProxy(t *testing.T) {
 	if len(cookies) != 1 || !cookies[0].Secure {
 		t.Errorf("cookie behind trusted TLS proxy must be Secure: %+v", cookies)
 	}
+}
+
+func TestAdminSessionFollowsCredentialVersion(t *testing.T) {
+	hash, err := bcrypt.GenerateFromPassword([]byte("pw"), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	options := `{"passhash":"` + string(hash) + `"}`
+	s, root := newTestServer(t, fixtureOpts{options: options})
+	login := func() map[string]string {
+		t.Helper()
+		_, res, cookies := postAs(s, `{"action":"login","pass":"pw"}`, nil)
+		if res["asAdmin"] != true || len(cookies) != 1 {
+			t.Fatalf("login failed: %v", res)
+		}
+		return map[string]string{"Cookie": cookies[0].Name + "=" + cookies[0].Value}
+	}
+	reload := func(data string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(filepath.Dir(root), "conf", "options.json"), []byte(data), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.cfg.Reload(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	checkAdmin := func(headers map[string]string, want bool) {
+		t.Helper()
+		_, res, _ := postAs(s, `{"action":"get","setup":true}`, headers)
+		if got := res["setup"].(map[string]any)["AS_ADMIN"]; got != want {
+			t.Fatalf("AS_ADMIN = %v, want %v", got, want)
+		}
+	}
+	first := login()
+	reload(options)
+	checkAdmin(first, true)
+	reload(`{}`)
+	checkAdmin(first, false)
+	reload(options)
+	checkAdmin(first, false)
+	checkAdmin(login(), true)
 }
 
 func TestLoginLockout(t *testing.T) {

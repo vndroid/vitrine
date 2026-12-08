@@ -9,7 +9,8 @@ import (
 )
 
 func (s *Server) isAdmin(r *http.Request) bool {
-	return s.sessions.IsAdmin(r)
+	_, version := s.cfg.AdminCredential()
+	return s.sessions.IsAdmin(r, version)
 }
 
 // requireJSON only accepts JSON requests for state changing actions:
@@ -37,7 +38,7 @@ func (s *Server) onLogin(w http.ResponseWriter, r *http.Request, p params) {
 	// like h5fs, a login attempt first ends the current admin session
 	s.sessions.Drop(r)
 
-	hash := s.cfg.Passhash()
+	hash, version := s.cfg.AdminCredential()
 	if !auth.LoginEnabled(hash) || len(pass) > auth.MaxPasswordLength {
 		writeJSON(w, http.StatusOK, map[string]any{"asAdmin": false})
 		return
@@ -68,7 +69,13 @@ func (s *Server) onLogin(w http.ResponseWriter, r *http.Request, p params) {
 		return
 	}
 	s.throttle.Reset(client)
-	if err := s.sessions.Login(w, r, c.https); err != nil {
+	// Keep the version used for verification, even if configuration reloads.
+	_, currentVersion := s.cfg.AdminCredential()
+	if version != currentVersion {
+		writeJSON(w, http.StatusOK, map[string]any{"asAdmin": false})
+		return
+	}
+	if err := s.sessions.Login(w, r, c.https, version); err != nil {
 		s.apiFail(w, err)
 		return
 	}

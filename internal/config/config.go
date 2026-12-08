@@ -41,13 +41,14 @@ type Config struct {
 }
 
 type snapshot struct {
-	options  map[string]any
-	passhash string
-	types    json.RawMessage
-	typeREs  []typeRE
-	hidden   []*regexp.Regexp
-	l10n     map[string]map[string]any
-	langs    map[string]string
+	options           map[string]any
+	passhash          string
+	credentialVersion uint64
+	types             json.RawMessage
+	typeREs           []typeRE
+	hidden            []*regexp.Regexp
+	l10n              map[string]map[string]any
+	langs             map[string]string
 }
 
 type typeRE struct {
@@ -74,6 +75,11 @@ func (c *Config) Reload() error {
 	s, err := c.load()
 	if err != nil {
 		return err
+	}
+	old := c.snap()
+	s.credentialVersion = old.credentialVersion
+	if s.passhash != old.passhash {
+		s.credentialVersion++
 	}
 	c.cur.Store(s)
 	return nil
@@ -218,6 +224,12 @@ func (c *Config) fingerprint() string {
 
 // Passhash returns the configured admin password hash (may be empty).
 func (c *Config) Passhash() string { return c.snap().passhash }
+
+// AdminCredential returns the passhash and its session version from one snapshot.
+func (c *Config) AdminCredential() (hash string, version uint64) {
+	s := c.snap()
+	return s.passhash, s.credentialVersion
+}
 
 // Options returns the options as sent to the client (without passhash).
 func (c *Config) Options() map[string]any { return c.snap().options }
