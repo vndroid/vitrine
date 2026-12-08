@@ -12,7 +12,6 @@ import (
 	"io"
 	"math"
 	"os"
-	"path/filepath"
 
 	xdraw "golang.org/x/image/draw"
 
@@ -136,19 +135,7 @@ func embeddedThumb(info exifInfo, photo image.Config, width, height int) image.I
 }
 
 func writeJPEG(path string, img image.Image) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".tmp-*.jpg")
-	if err != nil {
-		return err
-	}
-	if err := jpeg.Encode(tmp, img, &jpeg.Options{Quality: jpegQuality}); err != nil {
-		tmp.Close()
-		os.Remove(tmp.Name())
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		os.Remove(tmp.Name())
-		return err
-	}
-	os.Chmod(tmp.Name(), 0o644)
-	return os.Rename(tmp.Name(), path)
+	return writeAtomic(path, func(f *os.File) error {
+		return jpeg.Encode(f, img, &jpeg.Options{Quality: jpegQuality})
+	})
 }

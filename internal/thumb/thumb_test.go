@@ -393,6 +393,76 @@ func TestVideoCapture(t *testing.T) {
 	if _, ok := s.Thumb("mov", "/v.mp4", 240, 240); !ok {
 		t.Error("video thumbnail failed")
 	}
+	noTemps(t, s.dir)
+	// a capture that fails leaves no temporary file either
+	writeFile(t, filepath.Join(root, "broken.mp4"), []byte("not a video"))
+	if _, ok := s.Thumb("mov", "/broken.mp4", 240, 240); ok {
+		t.Error("thumbnail of a broken video")
+	}
+	noTemps(t, s.dir)
+}
+
+func noTemps(t *testing.T, dir string) {
+	t.Helper()
+	entries, _ := os.ReadDir(dir)
+	for _, e := range entries {
+		if strings.HasPrefix(e.Name(), ".tmp-") {
+			t.Errorf("temporary file %s left behind", e.Name())
+		}
+	}
+}
+
+func TestWriteAtomic(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "thumb-x.jpg")
+	writeFile(t, path, []byte("old"))
+	if err := writeAtomic(path, func(f *os.File) error { _, err := f.Write([]byte("new")); return err }); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(path); string(data) != "new" {
+		t.Fatalf("content = %q", data)
+	}
+	if fi, _ := os.Stat(path); fi.Mode().Perm() != 0o644 {
+		t.Fatalf("mode = %v, want 0644 so other users of the cache can read it", fi.Mode().Perm())
+	}
+	if err := writeAtomic(path, func(*os.File) error { return os.ErrInvalid }); err == nil {
+		t.Fatal("a failed write must be reported")
+	}
+	if data, _ := os.ReadFile(path); string(data) != "new" {
+		t.Fatalf("a failed write replaced the file: %q", data)
+	}
+	noTemps(t, dir)
+
+	old := time.Now().Add(-48 * time.Hour)
+	os.Chtimes(path, old, old)
+	if !fresh(path) {
+		t.Fatal("fresh")
+	}
+	if fi, _ := os.Stat(path); time.Since(fi.ModTime()) > time.Minute {
+		t.Fatalf("time not refreshed: %v", fi.ModTime())
+	}
+}
+
+func TestRemoveStaleTemps(t *testing.T) {
+	s, _ := service(t, "")
+	now := time.Now()
+	stale := filepath.Join(s.dir, ".tmp-123.jpg")
+	running := filepath.Join(s.dir, ".tmp-456.jpg")
+	other := filepath.Join(s.dir, ".tmp-notes.txt")
+	thumb := filepath.Join(s.dir, "thumb-"+strings.Repeat("a", 56)+"-240x240.jpg")
+	for _, p := range []string{stale, running, other, thumb} {
+		writeFile(t, p, []byte("x"))
+		os.Chtimes(p, now.Add(-2*time.Hour), now.Add(-2*time.Hour))
+	}
+	os.Chtimes(running, now.Add(-time.Minute), now.Add(-time.Minute))
+	if n := s.RemoveStaleTemps(now); n != 1 {
+		t.Fatalf("removed %d, want 1", n)
+	}
+	for p, want := range map[string]bool{stale: false, running: true, other: true, thumb: true} {
+		if _, err := os.Stat(p); (err == nil) != want {
+			t.Errorf("%s exists = %v, want %v", filepath.Base(p), err == nil, want)
+		}
+	}
 }
 
 func TestDocCapture(t *testing.T) {

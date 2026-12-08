@@ -4,9 +4,11 @@ package thumb
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"hash/fnv"
 	"io"
+	"io/fs"
 	"log/slog"
 	"math"
 	"os"
@@ -35,9 +37,12 @@ const (
 	cleanupRatio      = 0.8
 	lockStripes       = 64
 	maxWaiting        = 32 // renders waiting for a free slot
+	tempPattern       = ".tmp-*.jpg"
+	staleTempAge      = time.Hour // far longer than a render takes
 )
 
 var (
+	tempRe = regexp.MustCompile(`^\.tmp-[0-9]+\.jpg$`)
 	fileRe = regexp.MustCompile(`^(thumb|capture)-[0-9a-f]{40,56}(-\d+x\d+)?\.jpg$`)
 	nameRe = regexp.MustCompile(`^thumb-[0-9a-f]{56}-\d+x\d+\.jpg$`)
 )
@@ -277,10 +282,54 @@ func fresh(cached string) bool {
 		return false
 	}
 	if time.Since(fi.ModTime()) > touchInterval {
-		now := time.Now()
-		os.Chtimes(cached, now, now)
+		touch(cached)
 	}
 	return true
+}
+
+// touch sets the time of a cache file to now. Only its owner may set a
+// time, so a file that another user of a shared cache wrote (the Docker
+// image: vitrine and www-data) is replaced by a copy of our own instead;
+// otherwise it would expire or be cleaned up while in use.
+func touch(path string) {
+	now := time.Now()
+	err := os.Chtimes(path, now, now)
+	if err == nil || !errors.Is(err, fs.ErrPermission) {
+		return
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return
+	}
+	writeAtomic(path, func(f *os.File) error {
+		_, err := f.Write(data)
+		return err
+	})
+}
+
+// writeAtomic writes a cache file through a temporary file in the same
+// folder, so neither this nor another process sharing the cache ever
+// reads it half written.
+func writeAtomic(path string, write func(*os.File) error) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), tempPattern)
+	if err != nil {
+		return err
+	}
+	if err := write(tmp); err != nil {
+		tmp.Close()
+		os.Remove(tmp.Name())
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		os.Remove(tmp.Name())
+		return err
+	}
+	os.Chmod(tmp.Name(), 0o644)
+	if err := os.Rename(tmp.Name(), path); err != nil {
+		os.Remove(tmp.Name())
+		return err
+	}
+	return nil
 }
 
 func (s *Service) thumb(real string, source *os.File, info os.FileInfo, fileType, category string, width, height int) (string, bool) {
@@ -429,8 +478,17 @@ func (s *Service) capture(src checkedSource, commands func(in, dest string) [][]
 
 	old := fileSize(dest)
 	os.Remove(dest)
+	s.add(-old)
+	// the converters write a temporary file that is renamed when complete
+	tmp, err := os.CreateTemp(s.dir, tempPattern)
+	if err != nil {
+		return "", false
+	}
+	tmp.Close()
+	defer os.Remove(tmp.Name()) // a no-op once renamed
 	in, extra := converterInput(src.file, src.real)
-	for _, args := range commands(in, dest) {
+	done := false
+	for _, args := range commands(in, tmp.Name()) {
 		if _, err := src.file.Seek(0, io.SeekStart); err != nil {
 			break
 		}
@@ -440,18 +498,22 @@ func (s *Service) capture(src checkedSource, commands func(in, dest string) [][]
 		cmd.WaitDelay = 5 * time.Second
 		err := cmd.Run()
 		cancel()
-		if err == nil && fileSize(dest) > 0 {
+		if err == nil && fileSize(tmp.Name()) > 0 {
+			done = true
 			break
 		}
-		os.Remove(dest)
 	}
 	if current, err := src.file.Stat(); err != nil || !sameSource(current, src.info) {
-		os.Remove(dest)
+		done = false
 	}
-	s.add(fileSize(dest) - old)
-	if fileSize(dest) == 0 {
+	if !done {
 		return "", false
 	}
+	os.Chmod(tmp.Name(), 0o644)
+	if os.Rename(tmp.Name(), dest) != nil {
+		return "", false
+	}
+	s.add(fileSize(dest))
 	return dest, true
 }
 
@@ -523,6 +585,7 @@ func (s *Service) Expire(now time.Time) int {
 // until ctx ends. The option is read on every run, so changes of the
 // configuration apply without a restart.
 func (s *Service) RunExpiry(ctx context.Context, interval time.Duration) {
+	s.RemoveStaleTemps(time.Now())
 	s.Expire(time.Now())
 	t := time.NewTicker(interval)
 	defer t.Stop()
@@ -531,9 +594,34 @@ func (s *Service) RunExpiry(ctx context.Context, interval time.Duration) {
 		case <-ctx.Done():
 			return
 		case now := <-t.C:
+			s.RemoveStaleTemps(now)
 			s.Expire(now)
 		}
 	}
+}
+
+// RemoveStaleTemps removes temporary files that a render left behind when
+// its process ended (they don't count as cache usage) and returns how many.
+// Files of renders that may still run are younger than staleTempAge.
+func (s *Service) RemoveStaleTemps(now time.Time) int {
+	entries, err := os.ReadDir(s.dir)
+	if err != nil {
+		return 0
+	}
+	removed := 0
+	for _, e := range entries {
+		if !tempRe.MatchString(e.Name()) {
+			continue
+		}
+		if fi, err := e.Info(); err == nil && now.Sub(fi.ModTime()) > staleTempAge &&
+			os.Remove(filepath.Join(s.dir, e.Name())) == nil {
+			removed++
+		}
+	}
+	if removed > 0 {
+		s.log.Info("stale temporary thumbnail files removed", "count", removed)
+	}
+	return removed
 }
 
 // reserve reports whether a new cache file may be written, cleaning up
