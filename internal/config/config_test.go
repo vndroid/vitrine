@@ -286,3 +286,37 @@ func TestBadHiddenPatternFails(t *testing.T) {
 		t.Fatalf("Load = %v, want a view.hidden error", err)
 	}
 }
+
+func TestHiddenRulesRequireAnArrayOfStrings(t *testing.T) {
+	dir := t.TempDir()
+	opts := filepath.Join(dir, "options.json")
+	write := func(text string) {
+		t.Helper()
+		if err := os.WriteFile(opts, []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(`{"view":{"hidden":["^example$"]}}`)
+	c, err := Load(dir, web.Conf())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, data := range []string{
+		`{"view":null}`,
+		`{"view":{"hidden":null}}`,
+		`{"view":{"hidden":"^example$"}}`,
+		`{"view":{"hidden":["^example$",null]}}`,
+	} {
+		write(data)
+		if _, err := Load(dir, web.Conf()); err == nil || !strings.Contains(err.Error(), "view.hidden") {
+			t.Fatalf("Load(%s) = %v, want a view.hidden error", data, err)
+		}
+		if err := c.Reload(); err == nil || !c.IsHidden("example") {
+			t.Fatalf("Reload(%s) = %v, want the previous rules to remain active", data, err)
+		}
+	}
+	write(`{"view":{"hidden":[]}}`)
+	if err := c.Reload(); err != nil || c.IsHidden("example") {
+		t.Fatalf("explicit empty list must work, reload returned %v", err)
+	}
+}

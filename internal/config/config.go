@@ -134,7 +134,21 @@ func (c *Config) load() (*snapshot, error) {
 		return nil, err
 	}
 
-	for _, p := range stringList(s, "view.hidden") {
+	if view, present := s.options["view"]; present {
+		if _, ok := view.(map[string]any); !ok {
+			return nil, fmt.Errorf("view.hidden: expected view to be an object")
+		}
+	}
+	value, present := get(s, "view.hidden")
+	hidden, ok := value.([]any)
+	if present && !ok {
+		return nil, fmt.Errorf("view.hidden: expected an array of strings")
+	}
+	for i, item := range hidden {
+		p, ok := item.(string)
+		if !ok {
+			return nil, fmt.Errorf("view.hidden[%d]: expected a string", i)
+		}
 		re, err := pattern.Compile(p, false)
 		if err != nil {
 			// a pattern that is skipped would publish what it hides
