@@ -312,6 +312,26 @@ func TestSearch(t *testing.T) {
 	}
 }
 
+func TestSearchContinuesAfterDeepBranch(t *testing.T) {
+	tr, root := fixture(t)
+	deep := filepath.Join(root, "000-deep")
+	for range maxSearchDepth {
+		deep = filepath.Join(deep, "nested")
+	}
+	if err := os.MkdirAll(deep, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, dir := range []string{deep, root} {
+		if err := os.WriteFile(filepath.Join(dir, "zzz-target.txt"), []byte("target"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	items := tr.Search("/", `^zzz-target\.txt$`, false)
+	if len(items) != 1 || items[0].Href != "/zzz-target.txt" {
+		t.Fatalf("search = %v, want only the shallow sibling", items)
+	}
+}
+
 func TestCustom(t *testing.T) {
 	tr, _ := fixture(t)
 	c := tr.Custom("/sub/")

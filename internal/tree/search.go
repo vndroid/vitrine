@@ -42,7 +42,10 @@ func (t *Tree) Search(href, expr string, ignoreCase bool) []*Item {
 	var paths []string
 	var walk func(dir string, depth int)
 	walk = func(dir string, depth int) {
-		if s.aborted || depth > maxSearchDepth || s.visited >= maxSearchVisited || time.Now().After(s.deadline) {
+		if depth > maxSearchDepth {
+			return
+		}
+		if s.aborted || s.visited >= maxSearchVisited || time.Now().After(s.deadline) {
 			s.aborted = true
 			return
 		}
