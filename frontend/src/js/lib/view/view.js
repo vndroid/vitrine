@@ -193,6 +193,10 @@ const fragmentOf = items => {
     return fragment;
 };
 
+// false while the view shows other items than the location's content,
+// like search or filter results: a refresh must not change those
+let showsLocation = true;
+
 const setItems = items => {
     const removed = map($items.find('.item'), el => el._item);
 
@@ -243,9 +247,20 @@ const onLocationChanged = item => {
 
     setHint('empty');
     setItems(items);
+    showsLocation = true;
+};
+
+// setItems for other items than the content of the location
+const showItems = items => {
+    setItems(items);
+    showsLocation = false;
 };
 
 const onLocationRefreshed = (item, added, removed) => {
+    // the location's content is up to date and shown when the results close
+    if (!showsLocation) {
+        return;
+    }
     const add = [];
 
     each(added, child => {
@@ -288,7 +303,7 @@ init();
 
 export default {
     $el: $view,
-    setItems,
+    setItems: showItems,
     changeItems,
     setLocation: onLocationChanged,
     setHint,
