@@ -1,6 +1,7 @@
 import util from '../util/index.js';
 import server from '../server.js';
 import event from '../core/event.js';
+import location from '../core/location.js';
 import allsettings from '../core/settings.js';
 const {each, dom, renderCustomHtml} = util;
 
@@ -22,6 +23,10 @@ const update = (data, key) => {
 
 const onLocationChanged = item => {
     server.request({action: 'get', custom: item.absHref}).then(response => {
+        // an answer for a folder that was left would show its header there
+        if (item.absHref !== location.getAbsHref()) {
+            return;
+        }
         const data = response && response.custom;
         each(['header', 'footer'], key => update(data, key));
     });

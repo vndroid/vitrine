@@ -78,6 +78,7 @@ const encodedHref = href => {
 const getDomain = () => doc.domain;
 const getAbsHref = () => absHref;
 const getItem = () => Item.get(absHref);
+const isCurrent = item => item.absHref === absHref;
 
 const load = () => {
     return request({action: 'get', items: {href: absHref, what: 1}}).then(json => {
@@ -109,6 +110,11 @@ const refresh = () => {
     event.pub('location.beforeRefresh');
 
     load().then(() => {
+        // the folder was left while loading: its changes would land in
+        // the view of another folder
+        if (!isCurrent(item)) {
+            return;
+        }
         const newItems = values(item.content);
         const added = difference(newItems, oldItems);
         const removed = difference(oldItems, newItems);
@@ -142,6 +148,10 @@ const setLocation = (newAbsHref, keepBrowserUrl) => {
         notification.set('loading...');
         load().then(() => {
             item.isLoaded = true;
+            // a later location wins, even if this folder answered last
+            if (!isCurrent(item)) {
+                return;
+            }
             notification.set();
             event.pub('location.changed', item);
         });
