@@ -4,6 +4,14 @@ Versions follow `major.minor.patch`: small features and fixes raise the
 patch version, larger feature changes the minor version. The version lives
 in `cmd/vitrine/version.go`; releases are tagged by hand.
 
+## 0.4.18 - 2026-12-08
+
+- share the thumbnail folder with the group of the cache folder, so
+  `docker run --user www-data` can add thumbnails to a cache volume that
+  the default user filled before (and the other way round); a `thumbs`
+  folder of an older version is widened the next time vitrine starts as
+  its owner, otherwise vitrine logs a warning (`chmod 2775` fixes it)
+
 ## 0.4.17 - 2026-12-08
 
 - refuse a configuration whose `view.hidden` or `view.unmanaged` is not an

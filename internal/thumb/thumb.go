@@ -106,17 +106,46 @@ const maxSources = 200000
 
 // New creates the service; thumbnails are stored in cacheDir/thumbs.
 func New(tr *tree.Tree, cfg *config.Config, cacheDir string, hasCmd func(string) bool, log *slog.Logger) (*Service, error) {
-	dir := filepath.Join(cacheDir, "thumbs")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, err
-	}
 	if log == nil {
 		log = slog.Default()
+	}
+	dir, err := thumbsDir(cacheDir, log)
+	if err != nil {
+		return nil, err
 	}
 	return &Service{
 		tree: tr, cfg: cfg, dir: dir, hasCmd: hasCmd, log: log,
 		sem: make(chan struct{}, min(runtime.NumCPU(), 4)),
 	}, nil
+}
+
+// thumbsDir creates the thumbnail folder in cacheDir. It shares the group
+// permissions of the cache folder: users that share a group-writable cache
+// (in the Docker image vitrine and www-data, /cache is 2775) must all be
+// able to add thumbnails and remove old ones, whoever created the folder.
+// A folder made by an older version (0755) is widened if it is ours.
+func thumbsDir(cacheDir string, log *slog.Logger) (string, error) {
+	dir := filepath.Join(cacheDir, "thumbs")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	parent, err := os.Stat(cacheDir)
+	if err != nil {
+		return "", err
+	}
+	fi, err := os.Stat(dir)
+	if err != nil {
+		return "", err
+	}
+	const kept = os.ModePerm | os.ModeSetgid | os.ModeSticky
+	mode := fi.Mode() & kept
+	if want := mode | parent.Mode()&(0o070|os.ModeSetgid); want != mode {
+		if err := os.Chmod(dir, want); err != nil {
+			log.Warn("thumbnail folder is not shared with the group of the cache folder, other users can't add thumbnails",
+				"dir", dir, "mode", fmt.Sprintf("%#o", mode&os.ModePerm), "want", fmt.Sprintf("%#o", want&os.ModePerm), "err", err)
+		}
+	}
+	return dir, nil
 }
 
 // Path returns the file of a thumbnail name, if it is one.

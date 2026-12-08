@@ -9,6 +9,7 @@ import (
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -229,6 +230,61 @@ func service(t *testing.T, options string) (*Service, string) {
 		t.Fatal(err)
 	}
 	return s, root
+}
+
+func TestThumbsDirSharesCacheGroup(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		cache, before os.FileMode // before 0: no thumbs folder yet
+		want          os.FileMode
+	}{
+		{"private cache", 0o755, 0, 0o755},
+		{"group cache, new folder", 0o775, 0, 0o775},
+		{"group cache, folder of an older version", 0o775, 0o755, 0o775},
+		{"wider folder stays", 0o755, 0o777, 0o777},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cache := filepath.Join(t.TempDir(), "cache")
+			if err := os.Mkdir(cache, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Chmod(cache, tc.cache); err != nil {
+				t.Fatal(err)
+			}
+			dir := filepath.Join(cache, "thumbs")
+			if tc.before != 0 {
+				if err := os.Mkdir(dir, 0o700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Chmod(dir, tc.before); err != nil {
+					t.Fatal(err)
+				}
+			}
+			got, err := thumbsDir(cache, slog.New(slog.DiscardHandler))
+			if err != nil || got != dir {
+				t.Fatalf("thumbsDir = %q, %v", got, err)
+			}
+			if fi, err := os.Stat(dir); err != nil || fi.Mode().Perm() != tc.want {
+				t.Fatalf("mode = %v, %v, want %v", fi.Mode().Perm(), err, tc.want)
+			}
+		})
+	}
+	// the setgid bit of the cache folder carries over where the system keeps it
+	cache := filepath.Join(t.TempDir(), "cache")
+	os.Mkdir(cache, 0o700)
+	if err := os.Chmod(cache, 0o775|os.ModeSetgid); err != nil {
+		t.Fatal(err)
+	}
+	if fi, _ := os.Stat(cache); fi.Mode()&os.ModeSetgid == 0 {
+		t.Skip("the system drops the setgid bit of folders")
+	}
+	dir, err := thumbsDir(cache, slog.New(slog.DiscardHandler))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fi, _ := os.Stat(dir); fi.Mode()&os.ModeSetgid == 0 {
+		t.Fatalf("mode = %v, want setgid like the cache folder", fi.Mode())
+	}
 }
 
 func TestServiceThumb(t *testing.T) {
