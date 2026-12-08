@@ -140,21 +140,21 @@ func (c *Config) load() (*snapshot, error) {
 		return nil, err
 	}
 
+	// a malformed rule that is skipped would publish what it should keep
+	// back: hidden entries, or the files of folders served as a site
 	if view, present := s.options["view"]; present {
 		if _, ok := view.(map[string]any); !ok {
-			return nil, fmt.Errorf("view.hidden: expected view to be an object")
+			return nil, fmt.Errorf("view: expected an object")
 		}
 	}
-	value, present := get(s, "view.hidden")
-	hidden, ok := value.([]any)
-	if present && !ok {
-		return nil, fmt.Errorf("view.hidden: expected an array of strings")
+	if _, err := strictStrings(s, "view.unmanaged"); err != nil {
+		return nil, err
 	}
-	for i, item := range hidden {
-		p, ok := item.(string)
-		if !ok {
-			return nil, fmt.Errorf("view.hidden[%d]: expected a string", i)
-		}
+	hidden, err := strictStrings(s, "view.hidden")
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range hidden {
 		re, err := pattern.Compile(p, false)
 		if err != nil {
 			// a pattern that is skipped would publish what it hides
@@ -336,6 +336,28 @@ func (c *Config) getString(keypath string) (string, bool) {
 // Strings returns the string elements of an array option.
 func (c *Config) Strings(keypath string) []string {
 	return stringList(c.snap(), keypath)
+}
+
+// strictStrings returns an optional array of strings and fails on any other
+// shape, for options whose entries must not be skipped.
+func strictStrings(s *snapshot, keypath string) ([]string, error) {
+	value, present := get(s, keypath)
+	if !present {
+		return nil, nil
+	}
+	arr, ok := value.([]any)
+	if !ok {
+		return nil, fmt.Errorf("%s: expected an array of strings", keypath)
+	}
+	out := make([]string, 0, len(arr))
+	for i, item := range arr {
+		str, ok := item.(string)
+		if !ok {
+			return nil, fmt.Errorf("%s[%d]: expected a string", keypath, i)
+		}
+		out = append(out, str)
+	}
+	return out, nil
 }
 
 func stringList(s *snapshot, keypath string) []string {

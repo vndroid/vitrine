@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -287,7 +288,7 @@ func TestBadHiddenPatternFails(t *testing.T) {
 	}
 }
 
-func TestHiddenRulesRequireAnArrayOfStrings(t *testing.T) {
+func TestViewRulesRequireAnArrayOfStrings(t *testing.T) {
 	dir := t.TempDir()
 	opts := filepath.Join(dir, "options.json")
 	write := func(text string) {
@@ -296,27 +297,35 @@ func TestHiddenRulesRequireAnArrayOfStrings(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(`{"view":{"hidden":["^example$"]}}`)
+	const valid = `{"view":{"hidden":["^example$"],"unmanaged":["site.html"]}}`
+	write(valid)
 	c, err := Load(dir, web.Conf())
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, data := range []string{
-		`{"view":null}`,
-		`{"view":{"hidden":null}}`,
-		`{"view":{"hidden":"^example$"}}`,
-		`{"view":{"hidden":["^example$",null]}}`,
+	active := func() bool {
+		return c.IsHidden("example") && slices.Equal(c.Strings("view.unmanaged"), []string{"site.html"})
+	}
+	for _, tc := range []struct{ data, want string }{
+		{`{"view":null}`, "view:"},
+		{`{"view":[]}`, "view:"},
+		{`{"view":{"hidden":null}}`, "view.hidden:"},
+		{`{"view":{"hidden":"^example$"}}`, "view.hidden:"},
+		{`{"view":{"hidden":["^example$",null]}}`, "view.hidden[1]:"},
+		{`{"view":{"unmanaged":null}}`, "view.unmanaged:"},
+		{`{"view":{"unmanaged":"index.html"}}`, "view.unmanaged:"},
+		{`{"view":{"unmanaged":["index.html",1]}}`, "view.unmanaged[1]:"},
 	} {
-		write(data)
-		if _, err := Load(dir, web.Conf()); err == nil || !strings.Contains(err.Error(), "view.hidden") {
-			t.Fatalf("Load(%s) = %v, want a view.hidden error", data, err)
+		write(tc.data)
+		if _, err := Load(dir, web.Conf()); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Fatalf("Load(%s) = %v, want a %q error", tc.data, err, tc.want)
 		}
-		if err := c.Reload(); err == nil || !c.IsHidden("example") {
-			t.Fatalf("Reload(%s) = %v, want the previous rules to remain active", data, err)
+		if err := c.Reload(); err == nil || !active() {
+			t.Fatalf("Reload(%s) = %v, want the previous rules to remain active", tc.data, err)
 		}
 	}
-	write(`{"view":{"hidden":[]}}`)
-	if err := c.Reload(); err != nil || c.IsHidden("example") {
-		t.Fatalf("explicit empty list must work, reload returned %v", err)
+	write(`{"view":{"hidden":[],"unmanaged":[]}}`)
+	if err := c.Reload(); err != nil || c.IsHidden("example") || len(c.Strings("view.unmanaged")) != 0 {
+		t.Fatalf("explicit empty lists must work, reload returned %v", err)
 	}
 }
