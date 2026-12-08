@@ -88,7 +88,10 @@ vitrine runs as `vitrine` (uid/gid 1000, like the first user of most
 hosts, so mounted config files may stay private with mode 0600). The user
 `www-data` (uid/gid 82) exists too and `vitrine` is a member of its group,
 so files owned by either are readable when they are group or world
-readable, and `/cache` is writable for both. Files that only their
+readable, and `/cache` is writable for both: each can add thumbnails to a
+cache volume the other one used. A volume made by a version before 0.4.18
+is shared once vitrine started as its default user (or run
+`chmod 2775` on its `thumbs` folder). Files that only their
 owner may read (0600) are not readable by the other one. To run as
 `www-data` instead, use `--user www-data`.
 
@@ -139,7 +142,9 @@ documented there). The config folder may contain:
 Changes to these files apply without a restart: vitrine checks the config
 folder every 2 seconds, `SIGHUP` (`docker kill -s HUP <container>`)
 reloads at once. A file with errors is logged and the previous config
-stays active.
+stays active; at start it stops vitrine. Rules that keep entries back are
+never skipped: a `view.hidden` or `view.unmanaged` that is not an array of
+strings, or a hidden pattern vitrine can't compile, is such an error.
 
 ### Admin password
 
@@ -169,6 +174,8 @@ Then run `vitrine validate -config <dir>` to check it. Notes:
   with a bcrypt hash.
 - After 5 failed logins within 15 minutes a client is locked out for 15
   minutes; behind a proxy set `-trusted-proxy`, see below.
+- Changing or removing `passhash` ends every admin session once the
+  config is reloaded; the admins log in again with the new password.
 
 ## Security
 
