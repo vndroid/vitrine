@@ -23,6 +23,7 @@ const tpl =
         </div>`;
 let inputIsVisible = false;
 let prevPattern = '';
+let searchVersion = 0;
 let $search;
 let $input;
 
@@ -32,22 +33,29 @@ const search = (pattern = '') => {
         return;
     }
     prevPattern = pattern;
+    searchVersion += 1;
+    const version = searchVersion;
 
     if (!pattern) {
+        $search.rmCls('pending');
         view.setLocation();
         return;
     }
 
     $search.addCls('pending');
 
+    const href = location.getAbsHref();
     server.request({
         action: 'get',
         search: {
-            href: location.getAbsHref(),
+            href,
             pattern,
             ignorecase: settings.ignorecase
         }
     }).then(response => {
+        if (version !== searchVersion || href !== location.getAbsHref()) {
+            return;
+        }
         $search.rmCls('pending');
         view.setHint('noMatch');
         view.setItems(map(response.search, item => Item.get(item)));
