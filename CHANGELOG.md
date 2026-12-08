@@ -4,6 +4,17 @@ Versions follow `major.minor.patch`: small features and fixes raise the
 patch version, larger feature changes the minor version. The version lives
 in `cmd/vitrine/version.go`; releases are tagged by hand.
 
+## 0.4.17 - 2026-12-08
+
+- refuse a configuration whose `view.hidden` or `view.unmanaged` is not an
+  array of strings (or whose `view` is not an object) instead of skipping
+  it, which dropped the default hidden rules or listed folders meant to be
+  served as a site; a reload keeps the current configuration
+- end admin sessions when the passhash changes or login is turned off
+- keep searching the other folders once one branch reaches the depth limit
+- ignore search results, folder listings and custom headers or footers
+  that arrive after the visitor moved on to another folder or search
+
 ## 0.4.16 - 2026-12-08
 
 - limit HTTP request reads to 30 seconds, including the API request body
