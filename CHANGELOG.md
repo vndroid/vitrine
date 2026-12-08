@@ -4,6 +4,16 @@ Versions follow `major.minor.patch`: small features and fixes raise the
 patch version, larger feature changes the minor version. The version lives
 in `cmd/vitrine/version.go`; releases are tagged by hand.
 
+## 0.4.19 - 2026-12-08
+
+- keep thumbnails that another user of a shared cache wrote from expiring
+  or being cleaned up while in use: their time is refreshed through a copy
+- write video, document and converted image captures to a temporary file
+  first, so no process reads one half written, and remove temporary files
+  that a render left behind
+- keep search and filter results as they are when the folder refreshes
+  itself (`autorefresh`); closing them shows the current folder
+
 ## 0.4.18 - 2026-12-08
 
 - share the thumbnail folder with the group of the cache folder, so
