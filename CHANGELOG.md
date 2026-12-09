@@ -4,6 +4,14 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## 0.4.20 - 2026-12-09
+
+- Leave the cache and config directories out of folder listings and search
+  when they are inside the shared root; they were already not served, but
+  their name, time and size were listed.
+- Update the bundled `marked` to 18.4.1 and the build-only `glob` to 15.0.3;
+  `npm audit` reports zero vulnerabilities.
+
 ## 0.4.19 - 2026-12-08
 
 - Prevent thumbnails created by another user in a shared cache from expiring or
