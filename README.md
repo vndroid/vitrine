@@ -3,7 +3,7 @@
 A modern HTML5 directory index for sharing files over the web, shipped as a
 single Go binary.
 
-Vitrine is a rewrite of [h5ai](https://github.com/lrsjng/h5ai) by Lars Jung. It
+vitrine is a rewrite of [h5ai](https://github.com/lrsjng/h5ai) by Lars Jung. It
 replaces the PHP backend—and the web server configuration it depended on—with a
 self-contained server that serves files directly.
 
@@ -35,10 +35,10 @@ vitrine -root /srv/share
 
 Then open http://localhost:8080/ in your browser.
 
-> **Note:** Generating thumbnails for videos, PDF/PostScript documents, and
-> extended image formats (AVIF, HEIC, TIFF, etc.) requires `ffmpeg`, ImageMagick
-> 7 (`magick`), and Ghostscript to be installed in your `PATH`. These tools are
-> already bundled in the Docker image.
+> **Note:** Thumbnails of videos need `ffmpeg`, those of extended image formats
+> (AVIF, HEIC, TIFF, etc.) ImageMagick 7 (`magick`), and those of PDF/PostScript
+> documents ImageMagick and Ghostscript, all in your `PATH`. The Docker image
+> already bundles these tools.
 
 ### CLI flags & subcommands
 
@@ -123,13 +123,13 @@ The image also configures a built-in `HEALTHCHECK`—see
 
 ### Health checks
 
-Like Prometheus, Vitrine exposes two public endpoints under its base path. Both
+Like Prometheus, vitrine exposes two public endpoints under its base path. Both
 return a fixed plain-text response without sensitive details, are omitted from
 access logs, and only accept `GET` and `HEAD` requests:
 
 | Endpoint | Behavior |
 | --- | --- |
-| `/-/healthy` | Returns `200` while Vitrine is serving requests. |
+| `/-/healthy` | Returns `200` while vitrine is serving requests. |
 | `/-/ready` | Returns `200` while the shared directory is accessible, or `503` if it is unavailable (such as a dropped network mount). Any check that hangs returns `503` after 2 seconds. |
 
 Use `/-/healthy` as a liveness probe (whether to restart the process) and
@@ -143,7 +143,7 @@ reports `healthy` or `unhealthy`.
 
 ## Configuration
 
-When `-config` is omitted, Vitrine uses its built-in defaults (see
+When `-config` is omitted, vitrine uses its built-in defaults (see
 [`web/conf/options.json`](web/conf/options.json), where every option is
 documented). A config directory may include:
 
@@ -162,11 +162,11 @@ documented). A config directory may include:
 - `ext/`: Static files referenced by the `resources` option (extra scripts and
   stylesheets).
 
-Configuration changes apply without a restart: Vitrine polls the config
+Configuration changes apply without a restart: vitrine polls the config
 directory every 2 seconds, or you can send `SIGHUP`
 (`docker kill -s HUP <container>`) to trigger an immediate reload. If a file
-contains errors, Vitrine logs them and keeps the previous configuration active
-(at startup, an invalid configuration prevents Vitrine from starting).
+contains errors, vitrine logs them and keeps the previous configuration active
+(at startup, an invalid configuration prevents vitrine from starting).
 
 Rules that hide or exclude entries are never silently skipped: if `view.hidden`
 or `view.unmanaged` is not an array of strings, or if a hidden regex pattern
@@ -205,7 +205,7 @@ Then verify your config with `vitrine validate -config <dir>`. Notes:
 
 ## Security
 
-- **Reserved paths:** The `/-/` URL prefix is reserved for Vitrine (such as
+- **Reserved paths:** The `/-/` URL prefix is reserved for vitrine (such as
   `/-/admin`, located under `-base-path` if configured). `-` is also a reserved
   name at the root of the shared directory: any top-level entry named `-` is
   always hidden and cannot be viewed or downloaded, regardless of `view.hidden`.
@@ -245,12 +245,13 @@ Then verify your config with `vitrine validate -config <dir>`. Notes:
   served, even if placed inside the shared root.
 - **Version header:** Every HTTP response includes
   `X-Powered-By: vitrine/<version>`. Because this exposes the running version
-  publicly, see [Hiding the X-Powered-By header](#hiding-the-x-powered-by-header)
-  if you want to strip it at your reverse proxy.
+  publicly, see
+  [Hiding the X-Powered-By header](#hiding-the-x-powered-by-header) if you want
+  to strip it at your reverse proxy.
 
 ### Behind a reverse proxy
 
-Vitrine only trusts `X-Real-IP`, `X-Forwarded-For`, and `X-Forwarded-Proto`
+vitrine only trusts `X-Real-IP`, `X-Forwarded-For`, and `X-Forwarded-Proto`
 headers sent from addresses listed in `-trusted-proxy`. Set this to the proxy's
 connecting address so login rate limiting and download limits track actual
 clients, and session cookies receive the `Secure` attribute behind TLS:
@@ -275,7 +276,7 @@ location / {
 Do not enable response compression for video or other binary responses in nginx;
 doing so breaks HTTP Range requests.
 
-To host Vitrine under a subpath of an existing domain, start it with
+To host vitrine under a subpath of an existing domain, start it with
 `-base-path /files` and forward the path unchanged:
 
 ```nginx
@@ -304,7 +305,7 @@ automatically. Using `encode` is safe here because Caddy only compresses text
 responses, leaving media Range requests intact.
 
 To host under a subpath with `-base-path /files`, use `handle` rather than
-`handle_path` (which strips the prefix that Vitrine expects):
+`handle_path` (which strips the prefix that vitrine expects):
 
 ```caddy
 example.com {
@@ -322,7 +323,7 @@ option so `{client_ip}` resolves to the real visitor IP.
 
 #### Hiding the X-Powered-By header
 
-Vitrine includes `X-Powered-By: vitrine/<version>` on every response. While
+vitrine includes `X-Powered-By: vitrine/<version>` on every response. While
 helpful for debugging, it also reveals the exact version in production. Public
 deployments can strip it at the reverse proxy:
 
@@ -351,7 +352,7 @@ headers" managed transform under Rules).
 
 #### CDN and caching
 
-Frontend asset URLs include the running Vitrine version as a query parameter
+Frontend asset URLs include the running vitrine version as a query parameter
 (e.g., `/_vitrine/public/js/scripts.js?v=0.4.7`), as do stylesheets, favicons,
 and icons. After an upgrade, those URLs change automatically, causing browsers
 and CDNs that cache by full URL to fetch fresh assets without a manual purge.

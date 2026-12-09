@@ -19,8 +19,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Share the `thumbs` directory with the cache directory's group so
   `docker run --user www-data` can write thumbnails to a cache volume populated
   by the default user (and vice versa). An older `thumbs` directory is
-  automatically widened the next time Vitrine starts as its owner; otherwise,
-  Vitrine logs a warning (`chmod 2775` resolves it).
+  automatically widened the next time vitrine starts as its owner; otherwise,
+  vitrine logs a warning (`chmod 2775` resolves it).
 
 ## 0.4.17 - 2026-12-08
 
@@ -51,7 +51,7 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 Frontend dependency minor and patch updates:
 
 - Bundled: DOMPurify 3.5.1 (3.4.18 fixes GHSA-qm7q-q8h9-jg8q, which only
-  affects `SAFE_FOR_TEMPLATES`, unused by Vitrine) and `marked` 18.4.0 (Markdown
+  affects `SAFE_FOR_TEMPLATES`, unused by vitrine) and `marked` 18.4.0 (Markdown
   parsing fixes; some documents may render slightly differently).
 - Build and test only: `eslint` 10.16.0, `glob` 15.0.0, `jsdom` 31.0.1,
   `postcss` 8.5.34, `autoprefixer` 10.7.1, `cross-spawn` 7.1.2; `npm audit`
@@ -78,11 +78,11 @@ Frontend dependency minor and patch updates:
 Dependencies:
 
 - Built with Go 1.26.11, which fixes GO-2026-6859 (an HTTP/1 server crash when
-  `MaxBytesReader` races with a header write). Vitrine does not use
+  `MaxBytesReader` races with a header write). vitrine does not use
   `MaxBytesReader` and was unaffected, though the published 0.4.12 image was
   built with Go 1.26.10.
 - Updated `golang.org/x/crypto` 0.59.0 (drops the unmaintained `openpgp`
-  package, GO-2026-5932, which Vitrine never imported), `golang.org/x/image`
+  package, GO-2026-5932, which vitrine never imported), `golang.org/x/image`
   0.48.0, `golang.org/x/term` 0.48.0, and `golang.org/x/sys` 0.50.0.
 
 ## 0.4.12 - 2026-11-08
@@ -92,7 +92,7 @@ Security fixes:
 - Reject configurations containing invalid `view.hidden` regex patterns (such as
   a PCRE lookahead like `^passwd(?!\.local2)`, which RE2 does not support).
   Previously, uncompilable patterns were skipped, leaving matching entries
-  listed and servable; Vitrine now refuses to start on invalid patterns, and
+  listed and servable; vitrine now refuses to start on invalid patterns, and
   reloads keep the previous configuration.
 - Show a visible symbolic link's own metadata in directory listings when it
   points to a hidden or excluded target inside the share, rather than exposing
@@ -104,7 +104,7 @@ Security fixes:
 
 - Prevent Go's MIME sniffing from serving files with unknown extensions (`.md`,
   `.markdown`, extensionless files, etc.) as `text/html` when their content
-  resembles HTML, which could execute scripts on Vitrine's origin. Vitrine now
+  resembles HTML, which could execute scripts on vitrine's origin. vitrine now
   assigns the content type itself and serves HTML- or XML-like unknown files as
   `text/plain`; explicit document types (HTML, SVG, XML, and `+xml` types)
   retain `Content-Security-Policy: sandbox`.
@@ -179,10 +179,10 @@ Security fixes:
 ## 0.4.5 - 2026-09-29
 
 - Add `thumbnails.maxCacheTime` to expire unused thumbnails after a specified
-  number of days. The default `0` retains thumbnails until `thumbnails.maxCacheSize`
-  is reached (LRU eviction). Expired thumbnails are swept at startup and hourly,
-  and changes apply without restarting. Accessing a thumbnail refreshes its
-  timestamp (at most once per day).
+  number of days. The default `0` retains thumbnails until
+  `thumbnails.maxCacheSize` is reached (LRU eviction). Expired thumbnails are
+  swept at startup and hourly, and changes apply without restarting. Accessing
+  a thumbnail refreshes its timestamp (at most once per day).
 
 ## 0.4.4 - 2026-09-29
 
@@ -193,7 +193,7 @@ Security fixes:
 ## 0.4.3 - 2026-09-29
 
 - Add Prometheus-style health endpoints: `/-/healthy` returns `200` while
-  Vitrine is serving requests, and `/-/ready` returns `200` while the shared
+  vitrine is serving requests, and `/-/ready` returns `200` while the shared
   directory is accessible or `503` otherwise (hanging checks, such as a lost
   network mount, time out with `503` after 2 seconds). Both endpoints are
   public, return no sensitive details, and are omitted from access logs.
@@ -251,15 +251,15 @@ Remove h5ai compatibility and other deprecated code:
 
 ## 0.2.3 - 2026-09-29
 
-- Open shared files and directory index files once after access checks and verify
-  they match the checked file. Opens inside the root cannot escape it, preventing
-  TOCTOU symlink-swap attacks between validation and file reads.
+- Open shared files and directory index files once after access checks and
+  verify they match the checked file. Opens inside the root cannot escape it,
+  preventing TOCTOU symlink-swap attacks between validation and file reads.
 
 ## 0.2.2 - 2026-09-29
 
-- Add `X-Frame-Options: SAMEORIGIN` and `Content-Security-Policy: frame-ancestors 'self'`
-  to every response to prevent clickjacking while keeping Vitrine's own framed
-  previews working.
+- Add `X-Frame-Options: SAMEORIGIN` and
+  `Content-Security-Policy: frame-ancestors 'self'` to every response to
+  prevent clickjacking while keeping vitrine's own framed previews working.
 
 ## 0.2.1 - 2026-09-29
 
@@ -273,8 +273,8 @@ Remove h5ai compatibility and other deprecated code:
 
 - Add `vitrine validate [-config dir] [-strict]` to check a config directory for
   JSON syntax (with line and column numbers), unknown options (with
-  suggestions), types, allowed values and ranges, hidden regex patterns, password
-  hashes, and references to themes, languages, and file types.
+  suggestions), types, allowed values and ranges, hidden regex patterns,
+  password hashes, and references to themes, languages, and file types.
 - Run and log the same validation checks at startup and on every config reload;
   config load errors also report line and column numbers.
 - Add file-type mappings for `README`, `LICENSE`, `AUTHORS`, `INSTALL`, and
@@ -286,9 +286,9 @@ Remove h5ai compatibility and other deprecated code:
 
 ## 0.1.9 - 2026-09-29
 
-- Rate-limit thumbnail generation: allow up to 2 concurrent renders per client
-  and 16 globally (excess requests return `429 ERR_BUSY`), queue at most 32
-  waiting renders, and time out individual renders after 30 seconds.
+- Limit thumbnail requests: allow up to 2 in progress per client and 16
+  globally (excess requests return `429 ERR_BUSY`), queue at most 32 waiting
+  renders, and stop generating for a request after 30 seconds.
 
 ## 0.1.8 - 2026-09-29
 
