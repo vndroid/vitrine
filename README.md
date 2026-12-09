@@ -4,50 +4,64 @@ A modern HTML5 directory index for sharing files over the web, shipped as a
 single Go binary.
 
 Vitrine is a rewrite of [h5ai](https://github.com/lrsjng/h5ai) by Lars Jung. It
-replaces the PHP backend, and the web server configuration it depended on,
-with a self-contained server that serves the files itself.
+replaces the PHP backend—and the web server configuration it depended on—with a
+self-contained server that serves files directly.
 
 ## Features
 
-- browse folders in details, grid and icon views, with a tree, breadcrumb,
-  sorting, filter and search
-- previews for images, audio, video (streamed with HTTP Range), text,
-  Markdown and source code
-- thumbnails for images (JPEG, PNG, GIF, BMP, WebP; AVIF, HEIC, TIFF, PSD,
-  ICO, JPEG 2000, JPEG XL and TGA with ImageMagick; EXIF orientation
-  aware), videos (ffmpeg) and PDF/PostScript (ImageMagick), cached with a
-  size limit (`thumbnails.maxCacheSize`) and, if wanted, removed after some
-  days without use (`thumbnails.maxCacheTime`)
-- packaged downloads as tar or zip, streamed with limits
-- custom header and footer per folder, 35 languages, QR codes
-- admin page at `/-/admin` with login (bcrypt, rate limited)
+- **Flexible browsing:** Browse folders in details, grid, and icon views,
+  complete with a directory tree, breadcrumbs, sorting, filtering, and search.
+- **Rich previews:** Preview images, audio, video (streamed with HTTP Range
+  support), plain text, Markdown, and source code directly in the browser.
+- **Thumbnail generation & caching:** Generate thumbnails for images (natively
+  for JPEG, PNG, GIF, BMP, and WebP; via ImageMagick for AVIF, HEIC, TIFF, PSD,
+  ICO, JPEG 2000, JPEG XL, and TGA; EXIF-orientation aware), videos (`ffmpeg`),
+  and PDF/PostScript files (ImageMagick and Ghostscript). Cached thumbnails are
+  bounded by total size (`thumbnails.maxCacheSize`) and can optionally expire
+  after a configurable period of inactivity (`thumbnails.maxCacheTime`).
+- **Streaming archive downloads:** Download multiple files and folders as
+  streamed `tar` or `zip` archives with configurable limits.
+- **Customization & localization:** Supports custom per-folder headers and
+  footers, 35 languages, and QR code generation.
+- **Admin interface:** Built-in admin page at `/-/admin` protected by bcrypt
+  authentication and rate limiting.
 
-## Run
+## Quick start
 
 ```sh
 go install github.com/vndroid/vitrine/cmd/vitrine@latest
 vitrine -root /srv/share
 ```
 
-Then open http://localhost:8080/.
+Then open http://localhost:8080/ in your browser.
 
-| Flag | Environment | Default | |
+> **Note:** Generating thumbnails for videos, PDF/PostScript documents, and
+> extended image formats (AVIF, HEIC, TIFF, etc.) requires `ffmpeg`, ImageMagick
+> 7 (`magick`), and Ghostscript to be installed in your `PATH`. These tools are
+> already bundled in the Docker image.
+
+### CLI flags & subcommands
+
+| Flag | Environment | Default | Description |
 | --- | --- | --- | --- |
-| `-root` | `VITRINE_ROOT` | | folder to share (required) |
-| `-listen` | `VITRINE_LISTEN` | `:8080` | listen address |
-| `-config` | `VITRINE_CONFIG` | | config folder, see below |
-| `-cache` | `VITRINE_CACHE` | user cache dir | thumbnail cache |
-| `-base-path` | `VITRINE_BASE_PATH` | | URL path to serve below, e.g. `/files` |
-| `-trusted-proxy` | `VITRINE_TRUSTED_PROXY` | | reverse proxies, see below |
-| `-follow-symlinks` | `VITRINE_FOLLOW_SYMLINKS` | `false` | also serve links whose target is outside the root |
-| `-access-log` | `VITRINE_ACCESS_LOG` | `false` | log every request (client, method, path, status, bytes, duration) |
-| `-log-format` | `VITRINE_LOG_FORMAT` | `text` | `text` or `json` |
+| `-root` | `VITRINE_ROOT` | | Directory to share (required) |
+| `-listen` | `VITRINE_LISTEN` | `:8080` | Address and port to listen on |
+| `-config` | `VITRINE_CONFIG` | | Config directory (see [Configuration](#configuration)) |
+| `-cache` | `VITRINE_CACHE` | user cache dir | Thumbnail cache directory |
+| `-base-path` | `VITRINE_BASE_PATH` | | URL subpath to serve under, e.g., `/files` |
+| `-trusted-proxy` | `VITRINE_TRUSTED_PROXY` | | Trusted reverse proxies (see [Behind a reverse proxy](#behind-a-reverse-proxy)) |
+| `-follow-symlinks` | `VITRINE_FOLLOW_SYMLINKS` | `false` | Serve symlinks whose targets lie outside the shared root |
+| `-access-log` | `VITRINE_ACCESS_LOG` | `false` | Log every request (client IP, method, path, status, bytes, duration) |
+| `-log-format` | `VITRINE_LOG_FORMAT` | `text` | Log output format (`text` or `json`) |
 
-`vitrine -h` (or `--help`) lists all commands and flags with their
-environment variables. `vitrine validate -config <dir>` checks a config
-folder (exit code 1 on errors, `-strict` also on warnings), `vitrine
-passwd` prints a password hash for the admin login, `vitrine -v` (or
-`--version`) the version and build information:
+Useful commands and flags:
+
+- `vitrine -h` / `--help`: Lists all commands, flags, and corresponding
+  environment variables.
+- `vitrine validate -config <dir>`: Validates a config directory (exits with
+  code `1` on errors; pass `-strict` to fail on warnings as well).
+- `vitrine passwd`: Generates a bcrypt password hash for the admin login.
+- `vitrine -v` / `--version`: Prints the version and build metadata:
 
 ```
 vitrine, version 0.2.1 (branch: main, revision: 74661efee79c35ce052924b00690e45d363e4913)
@@ -57,20 +71,20 @@ vitrine, version 0.2.1 (branch: main, revision: 74661efee79c35ce052924b00690e45d
   Tags: netgo
 ```
 
-Build information is set with `-ldflags "-X main.revision=... -X
-main.branch=... -X main.buildDate=..."`; without it, `go build` in a git
-checkout still records the revision.
+Build metadata can be injected with `-ldflags "-X main.revision=... -X
+main.branch=... -X main.buildDate=..."`; when omitted, `go build` inside a Git
+checkout still records the revision automatically.
 
 ### Docker
 
-Multi-arch images (linux/amd64, linux/arm64) are published to the GitHub
+Multi-arch images (`linux/amd64`, `linux/arm64`) are published to the GitHub
 Container Registry for tagged releases:
 
 ```sh
-docker pull ghcr.io/vndroid/vitrine:latest   # or a version, e.g. :0.3.1
+docker pull ghcr.io/vndroid/vitrine:latest   # or pin a version, e.g. :0.4.19
 ```
 
-To build it yourself:
+To build and run the image yourself:
 
 ```sh
 docker build -t vitrine .
@@ -81,52 +95,60 @@ docker run -d -p 8080:8080 \
   vitrine
 ```
 
-The image includes ffmpeg, ImageMagick and Ghostscript for video and PDF
-thumbnails. The shared folder can be mounted read-only.
+The image bundles `ffmpeg`, ImageMagick, and Ghostscript for video and PDF
+thumbnails. The shared directory can safely be mounted read-only.
 
-vitrine runs as `vitrine` (uid/gid 1000, like the first user of most
-hosts, so mounted config files may stay private with mode 0600). The user
-`www-data` (uid/gid 82) exists too and `vitrine` is a member of its group,
-so files owned by either are readable when they are group or world
-readable, and `/cache` is writable for both: each can add thumbnails to a
-cache volume the other one used. A volume made by a version before 0.4.18
-is shared once vitrine started as its default user (or run
-`chmod 2775` on its `thumbs` folder). Files that only their
-owner may read (0600) are not readable by the other one. To run as
-`www-data` instead, use `--user www-data`.
+#### User permissions & shared cache
 
-Arguments are passed to vitrine: flags (`-access-log`) and the commands
-`validate`, `passwd`, `version` and `help` work as in
-`docker run --rm vitrine validate`; any other command is run as it is.
-The image checks its own health, see [Health checks](#health-checks).
+By default, the container runs as `vitrine` (UID/GID `1000`, matching the first
+user on most Linux hosts so mounted config files can remain private with mode
+`0600`). The `www-data` user (UID/GID `82`) is also present, and `vitrine`
+belongs to the `www-data` group:
+
+- Files owned by either user are accessible as long as they are group- or
+  world-readable (files with mode `0600` can only be read by their owner).
+- `/cache` is writable by both users, allowing either to add thumbnails to a
+  shared cache volume. Cache volumes created before `0.4.18` are automatically
+  updated once `vitrine` starts as its default user (or you can run
+  `chmod 2775` on its `thumbs` subdirectory manually).
+- To run the container as `www-data` instead, pass `--user www-data`.
+
+#### Entrypoint & health
+
+CLI flags (such as `-access-log`) and the `validate`, `passwd`, `version`, and
+`help` subcommands are forwarded directly to `vitrine` (for example,
+`docker run --rm vitrine validate`). Any other command is executed as-is.
+The image also configures a built-in `HEALTHCHECK`—see
+[Health checks](#health-checks).
 
 ### Health checks
 
-Like Prometheus, vitrine answers two public endpoints below the base path.
-They return a fixed text without details, are not written to the access
-log and only accept `GET` and `HEAD`:
+Like Prometheus, Vitrine exposes two public endpoints under its base path. Both
+return a fixed plain-text response without sensitive details, are omitted from
+access logs, and only accept `GET` and `HEAD` requests:
 
-| Endpoint | Answers |
-|---|---|
-| `/-/healthy` | `200` as long as vitrine serves requests |
-| `/-/ready` | `200` while the shared folder is accessible, `503` if it is not (e.g. a lost network mount); a check that hangs answers `503` after 2 seconds |
+| Endpoint | Behavior |
+| --- | --- |
+| `/-/healthy` | Returns `200` while Vitrine is serving requests. |
+| `/-/ready` | Returns `200` while the shared directory is accessible, or `503` if it is unavailable (such as a dropped network mount). Any check that hangs returns `503` after 2 seconds. |
 
-Use `/-/healthy` to decide whether to restart vitrine and `/-/ready` to
-decide whether to send it traffic: a lost mount is no reason to restart.
-Changes of the ready state are logged.
+Use `/-/healthy` as a liveness probe (whether to restart the process) and
+`/-/ready` as a readiness probe (whether to route traffic to it—a temporary
+mount failure is not a reason to restart). Readiness state transitions are
+logged.
 
-The Docker image has a `HEALTHCHECK` that requests `/-/healthy` every 30
-seconds (the port and path follow `VITRINE_LISTEN` and
-`VITRINE_BASE_PATH`), so `docker ps` shows `healthy` or `unhealthy`.
+The Docker image defines a `HEALTHCHECK` that polls `/-/healthy` every 30
+seconds (respecting `VITRINE_LISTEN` and `VITRINE_BASE_PATH`), so `docker ps`
+reports `healthy` or `unhealthy`.
 
 ## Configuration
 
-Without `-config` the built-in defaults are used (see
-[`web/conf/options.json`](web/conf/options.json), all options are
-documented there). The config folder may contain:
+When `-config` is omitted, Vitrine uses its built-in defaults (see
+[`web/conf/options.json`](web/conf/options.json), where every option is
+documented). A config directory may include:
 
-- `options.json`: merged over the defaults, so it only needs the options
-  you change, e.g.
+- `options.json`: Deep-merged over the built-in defaults, so you only need to
+  specify the options you want to override:
 
   ```json
   {
@@ -135,94 +157,103 @@ documented there). The config folder may contain:
   }
   ```
 
-- `types.json`: replaces the default file types
-- `l10n/<code>.json`: adds or replaces translations
-- `ext/`: files for the `resources` option (extra scripts and styles)
+- `types.json`: Replaces the default file-type definitions.
+- `l10n/<code>.json`: Adds or overrides individual language translations.
+- `ext/`: Static files referenced by the `resources` option (extra scripts and
+  stylesheets).
 
-Changes to these files apply without a restart: vitrine checks the config
-folder every 2 seconds, `SIGHUP` (`docker kill -s HUP <container>`)
-reloads at once. A file with errors is logged and the previous config
-stays active; at start it stops vitrine. Rules that keep entries back are
-never skipped: a `view.hidden` or `view.unmanaged` that is not an array of
-strings, or a hidden pattern vitrine can't compile, is such an error.
+Configuration changes apply without a restart: Vitrine polls the config
+directory every 2 seconds, or you can send `SIGHUP`
+(`docker kill -s HUP <container>`) to trigger an immediate reload. If a file
+contains errors, Vitrine logs them and keeps the previous configuration active
+(at startup, an invalid configuration prevents Vitrine from starting).
+
+Rules that hide or exclude entries are never silently skipped: if `view.hidden`
+or `view.unmanaged` is not an array of strings, or if a hidden regex pattern
+fails to compile, the configuration is rejected.
 
 ### Admin password
 
-The admin login of the admin page (`/-/admin`) is off until `passhash` is
-set in `options.json`. Use a bcrypt hash; `vitrine passwd` asks for the password
-twice (without echo) and prints the hash:
+Admin login on `/-/admin` is disabled until `passhash` is set in
+`options.json`. Use a bcrypt hash—`vitrine passwd` prompts for a password twice
+(with input hidden) and outputs the hash:
 
 ```sh
 vitrine passwd
-# in the Docker image:
+# Or using the Docker image:
 docker run --rm -it vitrine passwd
 ```
 
-Put the printed `$2a$12$...` string into `options.json`:
+Add the resulting `$2a$12$...` string to `options.json`:
 
 ```json
 {"passhash": "$2a$12$..."}
 ```
 
-Then run `vitrine validate -config <dir>` to check it. Notes:
+Then verify your config with `vitrine validate -config <dir>`. Notes:
 
-- Passwords are limited to 72 bytes, the limit of bcrypt.
-- The hash is a plain JSON string in `options.json`. Quote it with single
-  quotes if you set it from a shell, it contains `$`.
-- Hashes made by PHP's `password_hash()` (bcrypt, argon2) are accepted
-  too. Unsalted SHA512 hex digests still work but are weak, replace them
-  with a bcrypt hash.
-- After 5 failed logins within 15 minutes a client is locked out for 15
-  minutes; behind a proxy set `-trusted-proxy`, see below.
-- Changing or removing `passhash` ends every admin session once the
-  config is reloaded; the admins log in again with the new password.
+- Passwords are limited to 72 bytes (bcrypt's maximum input length).
+- The hash is a plain JSON string in `options.json`. If passing it in a shell
+  command, wrap it in single quotes so the `$` characters are not expanded.
+- Hashes produced by PHP's `password_hash()` (bcrypt or argon2) are also
+  accepted. Unsalted SHA-512 hex digests still work for legacy compatibility,
+  but are weak and should be replaced with bcrypt.
+- After 5 failed login attempts within 15 minutes, a client is locked out for 15
+  minutes. Behind a reverse proxy, make sure `-trusted-proxy` is configured.
+- Changing or removing `passhash` invalidates all active admin sessions as soon
+  as the configuration reloads.
 
 ## Security
 
-- The URL prefix `/-/` belongs to vitrine (the admin page at `/-/admin`,
-  below the `-base-path` if set). `-` is a reserved name: an entry called
-  `-` in the root of the shared folder is always hidden, is not served
-  and can't be downloaded, whatever `view.hidden` says. A `-` in a
-  subfolder is a normal entry.
-- Only entries of "managed" folders below the root are listed and
-  served. Entries matching `view.hidden` (by default dotfiles and
-  `_vitrine*` files) are neither listed nor served.
-- Symbolic links are followed only if their target is inside the root,
-  unless `-follow-symlinks` is set. The hidden rules always apply to the
-  path below the root and, for targets inside the root, to the target;
-  links to the cache or config folder are never served.
-- Shared HTML, SVG and XML files are served with
-  `Content-Security-Policy: sandbox`, PHP files as plain text. The type of
-  a file is never taken from its content as a page: a file without a known
-  extension (`.md`, no extension, ...) that looks like HTML or XML is sent as
-  plain text.
-- A file is opened once after the checks and has to be the checked file,
-  also in packaged downloads (which can run for hours): a file or folder that
-  was replaced by a symbolic link in between is not followed. The names in a
-  package have no backslash.
-- Thumbnails are made of the checked file too: on Linux and macOS ffmpeg and
-  ImageMagick get its open descriptor, not its path (on other systems they
-  get the path, and the result is dropped if the file changed meanwhile). A
-  custom header or footer larger than 1 MiB is ignored.
-- A cached thumbnail is only served while its source may be served: when the
-  file is deleted, hidden or in a folder that is not listed anymore, the
-  thumbnail is gone too. After a restart a thumbnail is served again once the
-  page asked for it, as it does every time a folder is shown.
-- The text of Markdown files and custom headers is sanitized (DOMPurify)
-  without style elements, `id` and `name` attributes; Markdown also without
-  style attributes.
-- The cache and config folders are never served, even inside the root.
-- Every response carries `X-Powered-By: vitrine/<version>`, with the
-  version of the program. It tells the world which version runs; see
-  [Hiding the X-Powered-By header](#hiding-the-x-powered-by-header) to
-  remove it in the reverse proxy.
+- **Reserved paths:** The `/-/` URL prefix is reserved for Vitrine (such as
+  `/-/admin`, located under `-base-path` if configured). `-` is also a reserved
+  name at the root of the shared directory: any top-level entry named `-` is
+  always hidden and cannot be viewed or downloaded, regardless of `view.hidden`.
+  Entries named `-` inside subdirectories behave normally.
+- **Managed & hidden entries:** Only entries inside managed folders under the
+  shared root are listed and served. Entries matching `view.hidden` (dotfiles
+  and `_vitrine*` files by default) are neither listed nor served.
+- **Symlink confinement:** Symbolic links are followed only when their targets
+  reside inside the shared root, unless `-follow-symlinks` is enabled. Hidden
+  rules apply both to the path under the root and (for internal targets) to the
+  resolved target. Symlinks pointing to the cache or config directory are never
+  served.
+- **Content isolation:** Shared HTML, SVG, and XML files are served with
+  `Content-Security-Policy: sandbox`, and PHP files are served as plain text.
+  MIME types are never inferred as active document types from file contents:
+  files without a recognized extension (such as `.md` or extensionless files)
+  whose content resembles HTML or XML are served as `text/plain`.
+- **TOCTOU protection:** Files are opened once after access checks and verified
+  to be the exact file that was checked—including during long-running archive
+  downloads. If a file or directory is swapped for a symlink between the check
+  and the read, it will not be followed. Backslashes in archive entry names are
+  sanitized.
+- **Verified thumbnail sources:** Thumbnails are also generated from the
+  verified file descriptor directly on Linux and macOS, rather than reopening by
+  path (on other platforms, they are opened by path and discarded if the source
+  file changed in the meantime). Custom headers and footers larger than 1 MiB
+  are ignored.
+- **Thumbnail access control:** Cached thumbnails are only served while their
+  source file remains servable. If a source file is deleted, hidden, or moved
+  into an unlisted folder, its thumbnail is no longer served. After a server
+  restart, thumbnails become servable again once requested by a directory
+  listing.
+- **HTML/Markdown sanitization:** Markdown files and custom HTML headers are
+  sanitized with DOMPurify, stripping `<style>` elements as well as `id` and
+  `name` attributes (Markdown previews also strip inline `style` attributes).
+- **Protected internal directories:** The cache and config directories are never
+  served, even if placed inside the shared root.
+- **Version header:** Every HTTP response includes
+  `X-Powered-By: vitrine/<version>`. Because this exposes the running version
+  publicly, see [Hiding the X-Powered-By header](#hiding-the-x-powered-by-header)
+  if you want to strip it at your reverse proxy.
 
 ### Behind a reverse proxy
 
-Vitrine only trusts `X-Real-IP`, `X-Forwarded-For` and `X-Forwarded-Proto`
-from the addresses given with `-trusted-proxy`. Set it to the address the
-proxy connects from, so login throttling and download limits see the real
-clients and session cookies get the `Secure` flag behind TLS:
+Vitrine only trusts `X-Real-IP`, `X-Forwarded-For`, and `X-Forwarded-Proto`
+headers sent from addresses listed in `-trusted-proxy`. Set this to the proxy's
+connecting address so login rate limiting and download limits track actual
+clients, and session cookies receive the `Secure` attribute behind TLS:
 
 ```sh
 vitrine -root /srv/share -listen 127.0.0.1:8080 -trusted-proxy 127.0.0.1
@@ -241,17 +272,17 @@ location / {
 }
 ```
 
-Don't compress video and other binary responses in the proxy, it breaks
-Range requests.
+Do not enable response compression for video or other binary responses in nginx;
+doing so breaks HTTP Range requests.
 
-To serve the vitrine below a path of an existing site, start it with
-`-base-path /files` and pass the path on unchanged:
+To host Vitrine under a subpath of an existing domain, start it with
+`-base-path /files` and forward the path unchanged:
 
 ```nginx
-absolute_redirect off;  # nginx's own /files -> /files/ redirect keeps the port
+absolute_redirect off;  # Keep the port in nginx's /files -> /files/ redirect
 
 location /files/ {
-    proxy_pass http://127.0.0.1:8080;   # no URI part: keep /files/
+    proxy_pass http://127.0.0.1:8080;   # No trailing URI: preserves /files/
     # proxy_set_header ... as above
 }
 ```
@@ -261,19 +292,19 @@ location /files/ {
 ```caddy
 files.example.com {
     reverse_proxy 127.0.0.1:8080 {
-        # Caddy sets X-Forwarded-For and -Proto itself, but passes a
-        # client's own X-Real-IP on: overwrite it
+        # Caddy sets X-Forwarded-For and X-Forwarded-Proto automatically,
+        # but passes through any client-supplied X-Real-IP; overwrite it here:
         header_up X-Real-IP {client_ip}
     }
 }
 ```
 
-Caddy gets the TLS certificate and sets `X-Forwarded-Proto`. `encode`
-may be used: Caddy only compresses text responses, so Range requests for
-media keep working.
+Caddy provisions the TLS certificate and sets `X-Forwarded-Proto`
+automatically. Using `encode` is safe here because Caddy only compresses text
+responses, leaving media Range requests intact.
 
-Below a path, with `-base-path /files`; use `handle`, not `handle_path`,
-which would strip the path vitrine expects:
+To host under a subpath with `-base-path /files`, use `handle` rather than
+`handle_path` (which strips the prefix that Vitrine expects):
 
 ```caddy
 example.com {
@@ -286,23 +317,22 @@ example.com {
 }
 ```
 
-If Caddy itself is behind another proxy or a CDN, list those in Caddy's
-`trusted_proxies` server option, so `{client_ip}` is the visitor.
+If Caddy sits behind another proxy or CDN, configure Caddy's `trusted_proxies`
+option so `{client_ip}` resolves to the real visitor IP.
 
 #### Hiding the X-Powered-By header
 
-vitrine sends `X-Powered-By: vitrine/<version>` (the running version) on every
-response. It is handy for debugging, but it also shows which version to
-attack, so a public site may want to drop it in the proxy in front:
+Vitrine includes `X-Powered-By: vitrine/<version>` on every response. While
+helpful for debugging, it also reveals the exact version in production. Public
+deployments can strip it at the reverse proxy:
 
-nginx, in the `location` (or `server`) that has the `proxy_pass`:
+In nginx, inside the `location` or `server` block containing `proxy_pass`:
 
 ```nginx
 proxy_hide_header X-Powered-By;
 ```
 
-Caddy, inside `reverse_proxy` (`header_down` changes the response of the
-upstream):
+In Caddy, inside `reverse_proxy` (`header_down` modifies upstream responses):
 
 ```caddy
 files.example.com {
@@ -313,24 +343,25 @@ files.example.com {
 }
 ```
 
-Check it with `curl -sI https://files.example.com/ | grep -i powered`,
-which should print nothing. Behind a CDN, remove the header there too if
-the CDN adds its own copy or passes it on (Cloudflare: a managed transform
-in Rules, "Remove X-Powered-By headers").
+Verify that the header is gone with
+`curl -sI https://files.example.com/ | grep -i powered`, which should produce no
+output. If you use a CDN, strip the header there as well if the CDN passes it
+through or injects its own (in Cloudflare, enable the "Remove X-Powered-By
+headers" managed transform under Rules).
 
 #### CDN and caching
 
-The addresses of the frontend files carry the version of vitrine as a
-parameter: `/_vitrine/public/js/scripts.js?v=0.4.7`, the same for the style
-sheet, the icons and every image. After an upgrade the URLs are new, so a CDN
-or browser that caches by address fetches the files again, without purging
-anything. The files are still sent with `Cache-Control: no-cache` and an
-`ETag`, so a cache that revalidates gets `304` as before.
+Frontend asset URLs include the running Vitrine version as a query parameter
+(e.g., `/_vitrine/public/js/scripts.js?v=0.4.7`), as do stylesheets, favicons,
+and icons. After an upgrade, those URLs change automatically, causing browsers
+and CDNs that cache by full URL to fetch fresh assets without a manual purge.
+Assets are still served with `Cache-Control: no-cache` and an `ETag`, so
+revalidating caches continue to receive `304 Not Modified`.
 
-Keep the query string in the cache key of the CDN (Cloudflare does by
-default, "Cache Level: Standard"); with "Ignore query string" the version
-has no effect. Not versioned: the thumbnails (`/_vitrine/thumbs/`, cached for
-5 minutes), the files of the `ext` folder and the shared files themselves.
+Make sure your CDN includes the query string in its cache key (Cloudflare does
+this by default under "Cache Level: Standard"; setting "Ignore Query String"
+defeats versioned URLs). Note that thumbnails (`/_vitrine/thumbs/`, cached for 5
+minutes), files in `ext/`, and the shared files themselves are not versioned.
 
 ## Development
 
@@ -339,18 +370,20 @@ go test -race ./...
 go run ./cmd/vitrine -root .
 ```
 
-The frontend sources are in [`frontend/`](frontend). CI uses Node.js 26
-LTS, and local builds require Node.js 24.18 or later. The build output
-in `web/public` is committed, so rebuild it after changes:
+The frontend sources live in [`frontend/`](frontend). CI uses Node.js 26 LTS,
+and local builds require Node.js 24.18 or later. Because the build output in
+`web/public` is committed to the repository, remember to rebuild it after
+modifying frontend files:
 
 ```sh
 cd frontend
-nvm use     # optional, selects Node.js 26 if you use nvm
+nvm use         # optional: selects Node.js 26 if you use nvm
 npm ci
 npm run lint && npm test
-npm run build   # writes ../web/public
+npm run build   # outputs to ../web/public
 ```
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The bundled frontend and icons come from h5ai (MIT); some Material Design icons are licensed under CC BY 4.0.
+MIT — see [LICENSE](LICENSE). The bundled frontend and icons originate from h5ai
+(MIT); some Material Design icons are licensed under CC BY 4.0.
