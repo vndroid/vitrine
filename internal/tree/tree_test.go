@@ -219,8 +219,9 @@ func TestUnmanagedIndex(t *testing.T) {
 func TestReadDir(t *testing.T) {
 	tr, root := fixture(t)
 	got := strings.Join(tr.ReadDir(root), ",")
-	// links leaving the root (file-out, link-out) are not listed
-	want := "a.txt,cache,link-hidden,link-in,my file#1.txt,site,sub"
+	// links leaving the root (file-out, link-out) and the excluded cache
+	// folder (and the link to it) are not listed
+	want := "a.txt,link-hidden,link-in,my file#1.txt,site,sub"
 	if got != want {
 		t.Errorf("ReadDir = %s\nwant      %s", got, want)
 	}
@@ -422,7 +423,7 @@ func TestFollowSymlinks(t *testing.T) {
 			t.Errorf("ResolveManagedFile(%s) = %v, want %v", rel, got, want)
 		}
 	}
-	if got := strings.Join(tr.ReadDir(root), ","); got != "a.txt,cache,file-out,link-hidden,link-in,link-out,my file#1.txt,site,sub" {
+	if got := strings.Join(tr.ReadDir(root), ","); got != "a.txt,file-out,link-hidden,link-in,link-out,my file#1.txt,site,sub" {
 		t.Errorf("ReadDir = %s", got)
 	}
 	if got := strings.Join(tr.ReadDir(filepath.Join(root, "link-out")), ","); got != "sub2,x.txt" {

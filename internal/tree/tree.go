@@ -172,10 +172,18 @@ func (t *Tree) ReadDir(path string) []string {
 	}
 	href, hrefOK := t.ToHref(path, true)
 	hideIf403 := t.cfg.Bool("view.hideIf403", false)
+	// the real folder, to leave out the cache and config folders inside it
+	realPath := ""
+	if len(t.excluded) > 0 {
+		realPath, _ = filepath.EvalSymlinks(path)
+	}
 	names := make([]string, 0, len(entries))
 	for _, e := range entries {
 		name := e.Name()
 		if t.isReserved(path, name) || t.cfg.IsHidden(name) || hrefOK && t.cfg.IsHidden(href+RawURLEncode(name)) {
+			continue
+		}
+		if e.IsDir() && realPath != "" && t.isExcluded(filepath.Join(realPath, name)) {
 			continue
 		}
 		if hideIf403 && !readable(filepath.Join(path, name)) {
