@@ -167,7 +167,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	rel, ok := s.relToBase(href)
 	if !ok {
 		if href == s.tree.Base() {
-			redirectSlash(w, r)
+			redirectSlash(w, r, href+"/")
 		} else {
 			s.notFound(w)
 		}
@@ -276,11 +276,20 @@ func (s *Server) serveShared(w http.ResponseWriter, r *http.Request, href string
 		return
 	}
 	if fi.IsDir() {
+		managed := s.tree.IsManagedPath(p)
 		if !strings.HasSuffix(href, "/") {
-			redirectSlash(w, r)
+			// only folders that can be shown are redirected, so the status
+			// doesn't tell whether a hidden folder exists; the target is
+			// built from the clean path, so "//host" can't leave the site
+			if target, ok := s.tree.ToHref(p, true); ok &&
+				(managed || s.tree.HasUnmanagedIndex(p)) {
+				redirectSlash(w, r, target)
+				return
+			}
+			s.notFound(w)
 			return
 		}
-		if s.tree.IsManagedPath(p) {
+		if managed {
 			// the path below the root, so links keep their hrefs
 			s.renderPage(w, r, "index", p)
 			return
@@ -299,11 +308,11 @@ func (s *Server) serveShared(w http.ResponseWriter, r *http.Request, href string
 	s.notFound(w)
 }
 
-// redirectSlash redirects folder requests without trailing slash. The
-// relative Location keeps the scheme and host the client used, which
-// matters behind TLS terminating proxies.
-func redirectSlash(w http.ResponseWriter, r *http.Request) {
-	target := r.URL.EscapedPath() + "/"
+// redirectSlash redirects folder requests without trailing slash to target,
+// an absolute path of the site with a single leading slash. The relative
+// Location keeps the scheme and host the client used, which matters behind
+// TLS terminating proxies.
+func redirectSlash(w http.ResponseWriter, r *http.Request, target string) {
 	if r.URL.RawQuery != "" {
 		target += "?" + r.URL.RawQuery
 	}

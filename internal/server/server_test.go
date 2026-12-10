@@ -231,6 +231,76 @@ func TestRedirects(t *testing.T) {
 	}
 }
 
+// The Location of a redirect is built from the clean path: a request with
+// a leading "//" must not send the browser to another host.
+func TestRedirectStaysOnTheSite(t *testing.T) {
+	s, root := newTestServer(t, fixtureOpts{})
+	os.MkdirAll(filepath.Join(root, "evil.example"), 0o755)
+	for target, want := range map[string]string{
+		"//evil.example":       "/evil.example/",
+		"///evil.example":      "/evil.example/",
+		"//evil.example?q=1":   "/evil.example/?q=1",
+		"/sub//":               "",
+		"//sub":                "/sub/",
+		"/my%20file%231.txt/x": "",
+	} {
+		req := httptest.NewRequest("GET", "/", nil)
+		req.URL.Path, req.URL.RawPath, req.URL.RawQuery = target, "", ""
+		if path, query, ok := strings.Cut(target, "?"); ok {
+			req.URL.Path, req.URL.RawQuery = path, query
+		}
+		rec := httptest.NewRecorder()
+		s.ServeHTTP(rec, req)
+		if want == "" {
+			if rec.Code == 301 {
+				t.Errorf("GET %s = 301 %q, want no redirect", target, rec.Header().Get("Location"))
+			}
+			continue
+		}
+		if rec.Code != 301 || rec.Header().Get("Location") != want {
+			t.Errorf("GET %s = %d %q, want 301 %q", target, rec.Code, rec.Header().Get("Location"), want)
+		}
+	}
+}
+
+// Folders that can't be shown answer 404 with or without the slash, like
+// folders that don't exist: the status must not confirm a hidden name.
+func TestHiddenFoldersAreNotRedirected(t *testing.T) {
+	s, root := newTestServer(t, fixtureOpts{})
+	os.MkdirAll(filepath.Join(root, ".git"), 0o755)
+	os.Symlink("../outside", filepath.Join(root, "out"))
+	for _, target := range []string{"/.git", "/.git/", "/.nope", "/sub/.hidden", "/sub/.hidden/", "/out", "/sub/%2Ehidden"} {
+		if rec := do(s, "GET", target, "", nil); rec.Code != 404 {
+			t.Errorf("GET %s = %d %q, want 404", target, rec.Code, rec.Header().Get("Location"))
+		}
+	}
+	// a folder that serves its index file is still redirected
+	if rec := do(s, "GET", "/site", "", nil); rec.Code != 301 || rec.Header().Get("Location") != "/site/" {
+		t.Errorf("GET /site = %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+}
+
+// An index file that is a link to a hidden entry of its folder is not
+// served in place of the listing.
+func TestIndexLinkToHiddenFile(t *testing.T) {
+	s, root := newTestServer(t, fixtureOpts{})
+	dir := filepath.Join(root, "site2")
+	os.MkdirAll(dir, 0o755)
+	os.WriteFile(filepath.Join(dir, ".env"), []byte("DB_PASSWORD=topsecret"), 0o644)
+	os.Symlink(".env", filepath.Join(dir, "index.html"))
+	rec := do(s, "GET", "/site2/", "", nil)
+	if rec.Code != 404 || strings.Contains(rec.Body.String(), "topsecret") {
+		t.Errorf("GET /site2/ = %d %q, want 404", rec.Code, rec.Body.String())
+	}
+	// a link to a visible file of the folder still works
+	os.WriteFile(filepath.Join(dir, "home.html"), []byte("<h1>home</h1>"), 0o644)
+	os.Remove(filepath.Join(dir, "index.html"))
+	os.Symlink("home.html", filepath.Join(dir, "index.html"))
+	if rec := do(s, "GET", "/site2/", "", nil); rec.Code != 200 || rec.Body.String() != "<h1>home</h1>" {
+		t.Errorf("GET /site2/ = %d %q, want the linked index", rec.Code, rec.Body.String())
+	}
+}
+
 func TestReservedPaths(t *testing.T) {
 	s, _ := newTestServer(t, fixtureOpts{})
 	rec := do(s, "GET", "/_vitrine/public/js/scripts.js", "", nil)
