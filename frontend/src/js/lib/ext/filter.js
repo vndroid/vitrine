@@ -17,7 +17,7 @@ const settings = Object.assign({
 const tpl =
         `<div id="filter" class="tool">
             <img src="${resource.image('filter')}" alt="filter"/>
-            <input class="l10n_ph-filter" type="text" value=""/>
+            <input class="l10n_ph-filter" type="text" name="filter" autocomplete="off" value=""/>
         </div>`;
 let inputIsVisible = false;
 let prevPattern = '';
