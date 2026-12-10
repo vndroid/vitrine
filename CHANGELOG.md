@@ -4,6 +4,11 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## 0.4.22 - 2026-12-10
+
+- Name the search and filter inputs and turn off their autocomplete, so
+  Chrome no longer reports a form field without an id or name.
+
 ## 0.4.21 - 2026-12-10
 
 - Stop serving a hidden file as the index of its folder when the index file
