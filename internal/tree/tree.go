@@ -173,14 +173,18 @@ func (t *Tree) ReadDir(path string) []string {
 	href, hrefOK := t.ToHref(path, true)
 	hideIf403 := t.cfg.Bool("view.hideIf403", false)
 	// the real folder, to leave out the cache and config folders inside it
-	realPath := ""
-	if len(t.excluded) > 0 {
-		realPath, _ = filepath.EvalSymlinks(path)
-	}
+	// and, when path is reached through a link (an alias of a folder inside
+	// the root), to apply the rules of the real folder too: an entry hidden
+	// by its full href must stay hidden under every alias
+	realPath, _ := filepath.EvalSymlinks(path)
+	alias := realPath != "" && realPath != path && within(realPath, t.root)
 	names := make([]string, 0, len(entries))
 	for _, e := range entries {
 		name := e.Name()
 		if t.isReserved(path, name) || t.cfg.IsHidden(name) || hrefOK && t.cfg.IsHidden(href+RawURLEncode(name)) {
+			continue
+		}
+		if alias && t.isHiddenEntry(realPath, name) {
 			continue
 		}
 		if e.IsDir() && realPath != "" && t.isExcluded(filepath.Join(realPath, name)) {
@@ -377,6 +381,13 @@ func (t *Tree) ResolveUnmanagedIndex(dir string) (string, bool) {
 	return real, ok
 }
 
+// HasUnmanagedIndex reports whether the folder has an index file that
+// ResolveUnmanagedIndex accepts.
+func (t *Tree) HasUnmanagedIndex(dir string) bool {
+	_, ok := t.ResolveUnmanagedIndex(dir)
+	return ok
+}
+
 // OpenUnmanagedIndex opens the file ResolveUnmanagedIndex finds, with the
 // guarantees of OpenManagedFile.
 func (t *Tree) OpenUnmanagedIndex(dir string) (*os.File, bool) {
@@ -396,8 +407,11 @@ func (t *Tree) resolveIndex(dir string) (string, fs.FileInfo, bool) {
 		if name == "" || strings.ContainsAny(name, "/\\") || t.isHiddenEntry(realDir, name) {
 			continue
 		}
+		// a link may point to another entry of the folder: that one has to
+		// be visible too, or the index would serve a hidden file
 		real, err := filepath.EvalSymlinks(filepath.Join(realDir, name))
-		if err != nil || filepath.Dir(real) != realDir {
+		if err != nil || filepath.Dir(real) != realDir || t.isExcluded(real) ||
+			t.isHiddenEntry(realDir, filepath.Base(real)) {
 			continue
 		}
 		if fi, err := os.Stat(real); err == nil && fi.Mode().IsRegular() {

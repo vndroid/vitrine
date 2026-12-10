@@ -216,6 +216,62 @@ func TestUnmanagedIndex(t *testing.T) {
 	}
 }
 
+func TestUnmanagedIndexLinkToHiddenEntry(t *testing.T) {
+	tr, root := fixture(t)
+	dir := filepath.Join(root, "site")
+	os.WriteFile(filepath.Join(dir, ".env"), []byte("secret"), 0o644)
+	os.Remove(filepath.Join(dir, "index.html"))
+	os.Symlink(".env", filepath.Join(dir, "index.html"))
+	if p, ok := tr.ResolveUnmanagedIndex(dir); ok {
+		t.Errorf("ResolveUnmanagedIndex served the hidden %q", p)
+	}
+	if f, ok := tr.OpenUnmanagedIndex(dir); ok {
+		f.Close()
+		t.Error("OpenUnmanagedIndex opened the hidden target")
+	}
+}
+
+// An entry hidden by its full href stays hidden when its folder is listed
+// through a link (an alias inside the root).
+func TestReadDirThroughAlias(t *testing.T) {
+	base := t.TempDir()
+	base, _ = filepath.EvalSymlinks(base)
+	root := filepath.Join(base, "root")
+	os.MkdirAll(filepath.Join(root, "a"), 0o755)
+	os.WriteFile(filepath.Join(root, "a", "secret.txt"), []byte("0123456789"), 0o644)
+	os.WriteFile(filepath.Join(root, "a", "ok.txt"), []byte("x"), 0o644)
+	os.Symlink("a", filepath.Join(root, "b"))
+	os.Symlink(".", filepath.Join(root, "top"))
+	os.Mkdir(filepath.Join(root, ReservedName), 0o755)
+	conf := filepath.Join(base, "conf")
+	os.MkdirAll(conf, 0o755)
+	os.WriteFile(filepath.Join(conf, "options.json"), []byte(`{"view": {"hidden": ["^\\.", "^/a/secret\\.txt$"]}}`), 0o644)
+	cfg, err := config.Load(conf, web.Conf())
+	if err != nil {
+		t.Fatal(err)
+	}
+	tr, err := New(root, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for dir, want := range map[string]string{"a": "ok.txt", "b": "ok.txt"} {
+		if got := strings.Join(tr.ReadDir(filepath.Join(root, dir)), ","); got != want {
+			t.Errorf("ReadDir(%s) = %q, want %q", dir, got, want)
+		}
+	}
+	// the reserved entry of the root stays hidden under an alias of the root
+	for _, name := range tr.ReadDir(filepath.Join(root, "top")) {
+		if name == ReservedName {
+			t.Error("the reserved entry is listed through an alias of the root")
+		}
+	}
+	for _, it := range tr.Items("/b/", 1) {
+		if strings.Contains(it.Href, "secret") {
+			t.Errorf("Items(/b/) lists %s", it.Href)
+		}
+	}
+}
+
 func TestReadDir(t *testing.T) {
 	tr, root := fixture(t)
 	got := strings.Join(tr.ReadDir(root), ",")
