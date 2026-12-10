@@ -4,6 +4,18 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## 0.4.21 - 2026-12-10
+
+- Stop serving a hidden file as the index of its folder when the index file
+  (e.g. `index.html`) is a symbolic link to it.
+- Keep entries hidden by their full path out of a folder listing reached
+  through a symbolic link to that folder; their name, time and size were
+  listed, though they were not served.
+- Build the trailing slash redirect from the clean path, so a request for
+  `//host` can no longer redirect a browser to another site.
+- Answer 404 instead of a redirect for hidden folders requested without a
+  trailing slash, so the status no longer confirms that they exist.
+
 ## 0.4.20 - 2026-12-09
 
 - Leave the cache and config directories out of folder listings and search
