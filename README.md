@@ -11,8 +11,9 @@ self-contained server that serves files directly.
 
 - **Flexible browsing:** Browse folders in details, grid, and icon views,
   complete with a directory tree, breadcrumbs, sorting, filtering, and search.
-- **Rich previews:** Preview images, audio, video (streamed with HTTP Range
-  support), plain text, Markdown, and source code directly in the browser.
+- **Rich previews:** Preview images, audio, video, PDF, plain text, Markdown,
+  and source code in the browser. The bundled PDF.js viewer supports page
+  navigation, zoom, and search. Disable it with `preview-pdf.enabled`.
 - **Thumbnail generation & caching:** Generate thumbnails for images (natively
   for JPEG, PNG, GIF, BMP, and WebP; via ImageMagick for AVIF, HEIC, TIFF, PSD,
   ICO, JPEG 2000, JPEG XL, and TGA; EXIF-orientation aware), videos (`ffmpeg`),
@@ -388,3 +389,4 @@ npm run build   # outputs to ../web/public
 
 MIT — see [LICENSE](LICENSE). The bundled frontend and icons originate from h5ai
 (MIT); some Material Design icons are licensed under CC BY 4.0.
+The bundled PDF.js viewer is licensed under [Apache 2.0](web/public/pdfjs/LICENSE).

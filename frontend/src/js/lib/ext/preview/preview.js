@@ -65,7 +65,7 @@ const updateGui = () => {
     const winWidth = docEl.clientWidth;
     const winHeight = docEl.clientHeight;
     const margin = isFullscreen ? 0 : 20;
-    const barHeight = isFullscreen ? 0 : 48;
+    const barHeight = isFullscreen && !dom('#pv-content-pdf')[0] ? 0 : 48;
 
     dom('#pv-container').css({
         width: winWidth - 2 * margin + 'px',
@@ -118,7 +118,12 @@ const userAlive = () => {
     win.clearTimeout(userAliveTimeoutId);
     $hof.show();
     if (isFullscreen) {
-        userAliveTimeoutId = win.setTimeout(() => $hof.hide(), 2000);
+        userAliveTimeoutId = win.setTimeout(() => {
+            // Pointer events inside the PDF iframe cannot reveal the outer toolbar.
+            if (!dom('#pv-content-pdf')[0]) {
+                $hof.hide();
+            }
+        }, 2000);
     }
 };
 
@@ -161,18 +166,11 @@ const onKeydown = ev => {
 };
 
 const enter = () => {
-    setLabels([]);
     dom('#pv-container').clr();
     dom('#pv-overlay').show();
     dom(win).on('keydown', onKeydown);
+    userAlive();
     updateGui();
-};
-
-const exit = () => {
-    setLabels([]);
-    dom('#pv-container').clr();
-    dom('#pv-overlay').hide();
-    dom(win).off('keydown', onKeydown);
 };
 
 const showSpinner = (show, src, delay) => {
@@ -200,6 +198,15 @@ const showSpinner = (show, src, delay) => {
     $spinner.show();
 };
 
+const exit = () => {
+    session = null;
+    showSpinner(false);
+    setLabels([]);
+    dom('#pv-container').clr();
+    dom('#pv-overlay').hide();
+    dom(win).off('keydown', onKeydown);
+};
+
 const Session = (items, idx, load, adjust) => {
     const inst = Object.assign(Object.create(Session.prototype), {items, load, adjust});
     inst.setIdx(idx);
@@ -218,6 +225,9 @@ Session.prototype = {
         const item = this.item;
         Promise.resolve()
             .then(() => {
+                if (session !== this || item !== this.item) {
+                    return null;
+                }
                 each(dom('#pv-container *'), el => {
                     if (typeof el.unload === 'function') {
                         el.unload();
@@ -225,12 +235,12 @@ Session.prototype = {
                 });
                 dom('#pv-container').hide().clr();
                 showSpinner(true, item.thumbSquare || item.icon, 200);
+                return this.load(item);
             })
-            .then(() => this.load(item))
             // delay for testing
             // .then(x => new Promise(resolve => setTimeout(() => resolve(x), 1000)))
             .then($content => {
-                if (item === this.item) {
+                if ($content && session === this && item === this.item) {
                     dom('#pv-container').clr().app($content).show();
                     showSpinner(false);
                     updateGui();

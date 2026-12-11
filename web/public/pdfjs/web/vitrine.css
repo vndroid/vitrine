@@ -1,0 +1,8 @@
+/* The Vitrine file list is the entry point for documents in the preview. */
+#secondaryOpenFile {
+    display: none;
+}
+
+#toolbarContainer {
+    border-radius: 0;
+}

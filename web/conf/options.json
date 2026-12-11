@@ -269,6 +269,13 @@
     },
 
     /*
+    Show PDF files in the preview overlay on click.
+    */
+    "preview-pdf": {
+        "enabled": true
+    },
+
+    /*
     Show text file preview on click.
 
     Available styles are:

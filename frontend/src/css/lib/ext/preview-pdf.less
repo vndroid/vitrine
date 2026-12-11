@@ -1,0 +1,12 @@
+#pv-content-pdf {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+}
+
+#pv-container:has(#pv-content-pdf) ~ #pv-prev-area,
+#pv-container:has(#pv-content-pdf) ~ #pv-next-area {
+    visibility: hidden;
+}

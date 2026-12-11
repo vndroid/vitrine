@@ -71,7 +71,8 @@ async function checkES2020(code) {
     }
 }
 
-await fs.rm(OUT, {recursive: true, force: true});
+// PDF.js is distributed separately from the ES2020 application bundle.
+await Promise.all(['js', 'css', 'images'].map(dir => fs.rm(path.join(OUT, dir), {recursive: true, force: true})));
 
 // js: pre.js (browser checks, plain script) runs before the bundle
 const mainJs = path.join(SRC, 'js', 'scripts.js');
