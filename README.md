@@ -357,8 +357,10 @@ Frontend asset URLs include the running vitrine version as a query parameter
 (e.g., `/_vitrine/public/js/scripts.js?v=0.4.7`), as do stylesheets, favicons,
 and icons. After an upgrade, those URLs change automatically, causing browsers
 and CDNs that cache by full URL to fetch fresh assets without a manual purge.
-Assets are still served with `Cache-Control: no-cache` and an `ETag`, so
-revalidating caches continue to receive `304 Not Modified`.
+The PDF.js viewer has the version in its path instead
+(`/_vitrine/public/pdfjs-0.4.7/`). Assets are still served with
+`Cache-Control: no-cache` and an `ETag`, so revalidating caches continue to
+receive `304 Not Modified`.
 
 Make sure your CDN includes the query string in its cache key (Cloudflare does
 this by default under "Cache Level: Standard"; setting "Ignore Query String"

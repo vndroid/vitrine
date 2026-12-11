@@ -4,6 +4,16 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Preview PDF files in the overlay with a bundled PDF.js viewer (page
+  navigation, zoom, search); turn it off with `preview-pdf.enabled`.
+- Open links in a previewed PDF in a new tab, let Esc close the preview from
+  inside the viewer, and offer the download when a PDF can't be opened.
+- Put the version into the path of the PDF.js files, so a CDN never mixes the
+  files of two releases after an upgrade.
+- Stop a preview that was closed while it was loading from appearing later.
+
 ## 0.4.22 - 2026-12-10
 
 - Name the search and filter inputs and turn off their autocomplete, so

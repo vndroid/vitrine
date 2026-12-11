@@ -26542,12 +26542,14 @@ function getViewerConfiguration() {
   };
 }
 function webViewerLoad() {
-  // Vitrine preview settings: read-only rendering and on-demand PDF ranges.
+  // Vitrine preview settings: read-only rendering, on-demand PDF ranges and
+  // links in a new tab (2 = LinkTarget.BLANK) instead of the embedding page.
   AppOptions.setAll({
     defaultUrl: "",
     disablePreferences: true,
     enableScripting: false,
     annotationEditorMode: -1,
+    externalLinkTarget: 2,
     disableAutoFetch: true,
     disableStream: true,
   });

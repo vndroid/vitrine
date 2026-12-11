@@ -92,3 +92,37 @@ func TestAssetVersionFallbackAndEscaping(t *testing.T) {
 		t.Errorf("version not escaped: %s", regexp.MustCompile(`css/styles.css[^"]*"`).FindString(body))
 	}
 }
+
+// The PDF.js viewer has the version in its path, which its relative
+// addresses inherit.
+func TestPDFViewerPathHasTheVersion(t *testing.T) {
+	s, _ := newTestServer(t, fixtureOpts{})
+	for target, want := range map[string]int{
+		"/_vitrine/public/pdfjs-test/web/viewer.html":       200,
+		"/_vitrine/public/pdfjs-test/build/pdf.worker.mjs":  200,
+		"/_vitrine/public/pdfjs-0.0.1/web/viewer.html":      404,
+		"/_vitrine/public/pdfjs-test/":                      404,
+		"/_vitrine/public/pdfjs-test/../js/scripts.js":      404,
+		"/_vitrine/public/pdfjs-test/%2e%2e/js/scripts.js":  404,
+		"/_vitrine/public/pdfjs-test/web/does-not-exist.js": 404,
+	} {
+		if rec := do(s, "GET", target, "", nil); rec.Code != want {
+			t.Errorf("%s = %d, want %d", target, rec.Code, want)
+		}
+	}
+}
+
+// An update of PDF.js must carry the options of vitrine forward.
+func TestPDFViewerOptions(t *testing.T) {
+	s, _ := newTestServer(t, fixtureOpts{})
+	body := do(s, "GET", "/_vitrine/public/pdfjs-test/web/viewer.mjs", "", nil).Body.String()
+	for _, want := range []string{
+		"enableScripting: false,",
+		"annotationEditorMode: -1,",
+		"externalLinkTarget: 2,",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("viewer.mjs misses %q", want)
+		}
+	}
+}

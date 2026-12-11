@@ -20,6 +20,7 @@ npm run build   # outputs to ../web/public, which is embedded into the Go binary
 - `../web/public/pdfjs/`: The self-hosted Mozilla PDF.js v6.5.438 legacy
   [release](https://github.com/mozilla/pdf.js/releases/tag/v6.5.438), embedded
   alongside the generated frontend. When updating, use the legacy distribution
-  archive and omit source maps and the sample PDF. Carry forward the Vitrine
-  options in `web/viewer.mjs` and the title, same-origin `connect-src`, and
-  `vitrine.css` link in `web/viewer.html`. Keep the included license files.
+  archive and omit source maps and the sample PDF. Carry forward the vitrine
+  options in `webViewerLoad` of `web/viewer.mjs` and the title, same-origin
+  `connect-src`, and `vitrine.css` link in `web/viewer.html`. Keep the included
+  license files.

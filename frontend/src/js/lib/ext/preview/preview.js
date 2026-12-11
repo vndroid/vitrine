@@ -305,6 +305,14 @@ const init = () => {
         .on('load', updateGui);
 };
 
+// Shows other content for the current item.
+const replace = $content => {
+    dom('#pv-container').clr().app($content);
+    win.focus();
+    userAlive();
+    updateGui();
+};
+
 // Content shown for files the browser can't open (unsupported format or
 // broken file): a message and a download link.
 const unsupported = item => {
@@ -322,6 +330,8 @@ export default {
     setLabels,
     register,
     unsupported,
+    replace,
+    exit,
     get item() {
         return session && session.item;
     }

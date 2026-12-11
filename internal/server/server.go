@@ -250,6 +250,12 @@ func (s *Server) serveReserved(w http.ResponseWriter, r *http.Request, rest stri
 		s.notFound(w)
 		return
 	}
+	// PDF.js loads its parts by relative addresses, which can't carry the "v"
+	// parameter: its folder has the version in the name. Another version is
+	// not found, so a cache never keeps these files under its address.
+	if file, ok := strings.CutPrefix(name, "public/pdfjs-"+s.assetVersion()+"/"); ok {
+		name = "public/pdfjs/" + file
+	}
 	switch {
 	case strings.HasPrefix(name, "public/ext/"):
 		s.serveExt(w, r, strings.TrimPrefix(name, "public/ext/"))
