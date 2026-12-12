@@ -4,6 +4,12 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Keep the real name of a folder or file in a packaged download that also
+  holds a link to it: the link no longer takes its place (a folder `sub`
+  with a link `link-in -> sub` next to it was packaged as `link-in/`).
+
 ## 0.5.0 - 2026-12-10
 
 - Preview PDF files in the overlay with a bundled PDF.js viewer (page

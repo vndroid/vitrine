@@ -66,6 +66,14 @@ type collector struct {
 	nFiles   int
 	deadline time.Time
 	aborted  bool
+	// links, packaged after every real entry, so that a folder or file
+	// keeps its own name even when a link to it comes first
+	links []pending
+}
+
+type pending struct {
+	real, archived string
+	depth          int
 }
 
 // Collect resolves the selected hrefs below the folder at baseHref. With
@@ -95,6 +103,11 @@ func Collect(tr *tree.Tree, baseHref string, hrefs []string, limits Limits) (*Pl
 	if requested == 0 && !c.aborted {
 		c.addDir(base, "", 0)
 	}
+	for len(c.links) > 0 && !c.aborted {
+		l := c.links[0]
+		c.links = c.links[1:]
+		c.addEntry(l.real, l.archived, l.depth)
+	}
 	if c.aborted || len(c.plan.Entries) == 0 {
 		return nil, ErrRejected
 	}
@@ -114,13 +127,21 @@ func (c *collector) addHref(href string) {
 	if err != nil || rel == "." || !filepath.IsLocal(rel) {
 		return
 	}
-	archived := entryName(filepath.ToSlash(rel))
-	fi, err := os.Stat(real)
-	if err != nil {
+	c.walk(real, entryName(filepath.ToSlash(rel)), 0)
+}
+
+// walk adds a folder or file, or keeps it for later when it is a link.
+func (c *collector) walk(real, archived string, depth int) {
+	if fi, err := os.Lstat(real); err == nil && fi.Mode()&os.ModeSymlink != 0 {
+		c.links = append(c.links, pending{real, archived, depth})
 		return
 	}
-	if fi.IsDir() {
-		c.addDir(real, archived, 0)
+	c.addEntry(real, archived, depth)
+}
+
+func (c *collector) addEntry(real, archived string, depth int) {
+	if fi, err := os.Stat(real); err == nil && fi.IsDir() {
+		c.addDir(real, archived, depth)
 	} else {
 		c.addFile(real, archived)
 	}
@@ -201,13 +222,7 @@ func (c *collector) addDir(real, archived string, depth int) {
 		if c.quotaExceeded() {
 			return
 		}
-		child := filepath.Join(real, name)
-		childName := path.Join(archived, entryName(name))
-		if fi, err := os.Stat(child); err == nil && fi.IsDir() {
-			c.addDir(child, childName, depth+1)
-		} else {
-			c.addFile(child, childName)
-		}
+		c.walk(filepath.Join(real, name), path.Join(archived, entryName(name)), depth+1)
 	}
 }
 

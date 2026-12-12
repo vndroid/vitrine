@@ -372,3 +372,39 @@ func TestRateWriterSetsDeadlineBeforeWrite(t *testing.T) {
 		t.Fatalf("failed deadline returned %d, %v", n, err)
 	}
 }
+
+// A link to a folder or file that the package also holds under its own
+// name must not take that name: the real entries come first, whatever
+// the order of the names.
+func TestCollectPrefersRealNamesOverLinks(t *testing.T) {
+	tr := fixture(t)
+	root := tr.Root()
+	os.Symlink("dir/sub", filepath.Join(root, "0sub"))
+	os.Symlink("a.txt", filepath.Join(root, "0a.txt"))
+	p, err := Collect(tr, "/", nil, DefaultLimits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := names(p)
+	if !strings.Contains(got, "dir/sub/c.txt") || strings.Contains(got, "0sub") {
+		t.Errorf("entries = %s, want dir/sub/c.txt and no 0sub", got)
+	}
+	tr.SetFollowSymlinks(true)
+	p, err = Collect(tr, "/", []string{"/0a.txt", "/0sub/", "/a.txt", "/dir/"}, DefaultLimits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got = names(p)
+	if !strings.Contains(got, "a.txt") || strings.Contains(got, "0a.txt") ||
+		!strings.Contains(got, "dir/sub/c.txt") || strings.Contains(got, "0sub") {
+		t.Errorf("entries = %s, want a.txt and dir/sub/ under their own names", got)
+	}
+	// a link selected on its own is still packaged under its name
+	p, err = Collect(tr, "/", []string{"/0sub/"}, DefaultLimits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := names(p); got != "0sub/,0sub/c.txt" {
+		t.Errorf("entries = %s", got)
+	}
+}
