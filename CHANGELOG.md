@@ -9,6 +9,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Keep the real name of a folder or file in a packaged download that also
   holds a link to it: the link no longer takes its place (a folder `sub`
   with a link `link-in -> sub` next to it was packaged as `link-in/`).
+- Serve the PDF.js files only below their versioned folder, not also
+  without the version, where a cache could keep them across upgrades.
 
 ## 0.5.0 - 2026-12-10
 

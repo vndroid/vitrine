@@ -102,6 +102,8 @@ func TestPDFViewerPathHasTheVersion(t *testing.T) {
 		"/_vitrine/public/pdfjs-test/build/pdf.worker.mjs":  200,
 		"/_vitrine/public/pdfjs-0.0.1/web/viewer.html":      404,
 		"/_vitrine/public/pdfjs-test/":                      404,
+		"/_vitrine/public/pdfjs/web/viewer.html":            404,
+		"/_vitrine/public/pdfjs/build/pdf.worker.mjs":       404,
 		"/_vitrine/public/pdfjs-test/../js/scripts.js":      404,
 		"/_vitrine/public/pdfjs-test/%2e%2e/js/scripts.js":  404,
 		"/_vitrine/public/pdfjs-test/web/does-not-exist.js": 404,
