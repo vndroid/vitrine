@@ -11,6 +11,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   with a link `link-in -> sub` next to it was packaged as `link-in/`).
 - Serve the PDF.js files only below their versioned folder, not also
   without the version, where a cache could keep them across upgrades.
+- Update `golang.org/x/crypto` to 0.62.0, `x/image` to 0.49.0, `x/term` to
+  0.49.0 and `x/sys` to 0.51.0 (no security fixes for vitrine); 24- and
+  32-bit BMP files with a color table now get thumbnails.
 
 ## 0.5.0 - 2026-12-10
 
