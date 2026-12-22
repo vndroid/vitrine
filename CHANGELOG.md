@@ -4,6 +4,12 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Update the bundled DOMPurify to 3.5.2 (hardening, no known hole in
+  vitrine) and marked to 18.4.4 (Markdown fixes), and the build and test
+  tools (eslint, glob, jsdom, postcss).
+
 ## 0.5.1 - 2026-12-18
 
 - Keep the real name of a folder or file in a packaged download that also
