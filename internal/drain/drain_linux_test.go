@@ -7,6 +7,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -79,11 +80,38 @@ func size(t *testing.T) int {
 	}
 }
 
-// unsent returns how many bytes the other side has not acknowledged.
-func unsent(c *net.TCPConn) (n int) {
-	rc, _ := c.SyscallConn()
-	rc.Control(func(fd uintptr) { n, _ = unix.IoctlGetInt(int(fd), unix.SIOCOUTQ) })
-	return n
+// delivered waits until the client has acknowledged everything: that may be
+// delayed.
+func delivered(t *testing.T, server *conn) {
+	t.Helper()
+	for i := 0; unsent(server.TCPConn) > 0; i++ {
+		if i == 500 {
+			t.Fatal("the client does not acknowledge the response")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// routes writes the routing tables of a container with the gateway 127.0.0.1
+// and fd00::1.
+func routes(t *testing.T) (proc string) {
+	t.Helper()
+	proc = t.TempDir()
+	if err := os.Mkdir(proc+"/net", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, table := range map[string]string{
+		"route": "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT       \n" +
+			"eth0\t00000000\t0100007F\t0003\t0\t0\t0\t00000000\t0\t0\t0                                \n" +
+			"eth0\t000011AC\t00000000\t0001\t0\t0\t0\t0000FFFF\t0\t0\t0                                \n",
+		"ipv6_route": "fd000000000000000000000000000000 40 00000000000000000000000000000000 00 00000000000000000000000000000000 00000100 00000001 00000000 00000001     eth0\n" +
+			"00000000000000000000000000000000 00 00000000000000000000000000000000 00 fd000000000000000000000000000001 00000400 00000001 00000000 00000003     eth0\n",
+	} {
+		if err := os.WriteFile(proc+"/net/"+name, []byte(table), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return proc
 }
 
 // ended reports whether Wait ends within d.
@@ -180,9 +208,7 @@ func TestNothingToDeliver(t *testing.T) {
 		if _, err := io.ReadFull(client, make([]byte, len(sent))); err != nil {
 			t.Fatal(err)
 		}
-		for i := 0; unsent(server.TCPConn) > 0 && i < 500; i++ {
-			time.Sleep(10 * time.Millisecond) // the acknowledgement may be delayed
-		}
+		delivered(t, server)
 		if err := server.Close(); err != nil {
 			t.Error(err)
 		}
@@ -192,29 +218,62 @@ func TestNothingToDeliver(t *testing.T) {
 	}
 }
 
-// A proxy takes everything at once, but its client may still be receiving.
+// docker-proxy takes everything at once, but its client may still be
+// receiving. Who is connected directly has what it has acknowledged.
 func TestLargeResponse(t *testing.T) {
-	for _, again := range []bool{false, true} {
-		ln, client, server := pair(t)
-		go server.Write(make([]byte, large))
-		if _, err := io.ReadFull(client, make([]byte, large)); err != nil {
-			t.Fatal(err)
+	for name, c := range map[string]struct {
+		size         int
+		proxy, again bool // again: the client has sent another request
+		waits        bool
+	}{
+		"docker-proxy":       {size: large, proxy: true, waits: true},
+		"next request":       {size: large, proxy: true, again: true},
+		"small":              {size: large - 1, proxy: true},
+		"connected directly": {size: large},
+	} {
+		t.Run(name, func(t *testing.T) {
+			ln, client, server := pair(t)
+			if c.proxy {
+				ln.proc = routes(t)
+			}
+			written := make(chan struct{})
+			go func() {
+				server.Write(make([]byte, c.size))
+				close(written)
+			}()
+			if _, err := io.ReadFull(client, make([]byte, c.size)); err != nil {
+				t.Fatal(err)
+			}
+			<-written
+			if c.again {
+				io.WriteString(client, "GET")
+				io.ReadFull(server, make([]byte, 3))
+			}
+			delivered(t, server)
+			server.Close()
+			if waits := !ended(ln, 200*time.Millisecond); waits != c.waits {
+				t.Errorf("waits for the client: %t, want %t", waits, c.waits)
+			}
+			client.Close()
+			if !ended(ln, 10*time.Second) {
+				t.Error("still waits after the client has closed")
+			}
+		})
+	}
+}
+
+func TestGateway(t *testing.T) {
+	ln := &Listener{proc: routes(t)}
+	for ip, want := range map[string]bool{
+		"127.0.0.1": true, "::ffff:127.0.0.1": true, "fd00::1": true,
+		"127.0.0.2": false, "172.17.0.0": false, "0.0.0.0": false, "fd00::": false, "fd00::2": false, "::": false,
+	} {
+		if got := ln.gateway(net.ParseIP(ip)); got != want {
+			t.Errorf("%s: %t", ip, got)
 		}
-		if again { // the next request: the large response has arrived
-			io.WriteString(client, "GET")
-			io.ReadFull(server, make([]byte, 3))
-		}
-		for i := 0; unsent(server.TCPConn) > 0 && i < 500; i++ {
-			time.Sleep(10 * time.Millisecond)
-		}
-		server.Close()
-		if got := ended(ln, 200*time.Millisecond); got != again {
-			t.Errorf("next request %t: ended %t", again, got)
-		}
-		client.Close()
-		if !ended(ln, 10*time.Second) {
-			t.Error("still waits after the client has closed")
-		}
+	}
+	if ln.proc = t.TempDir(); ln.gateway(net.ParseIP("127.0.0.1")) || ln.gateway(net.ParseIP("fd00::1")) {
+		t.Error("a gateway without routes")
 	}
 }
 

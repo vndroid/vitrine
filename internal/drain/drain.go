@@ -14,21 +14,29 @@ package drain
 
 import (
 	"context"
+	"encoding/binary"
+	"encoding/hex"
+	"fmt"
 	"io"
 	"net"
+	"os"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 )
 
-// large is the size from which on a response may be held up in a proxy like
-// docker-proxy, which took more than 2 MB before anything got lost in it.
-const large = 1 << 20
+// large is the size from which on docker-proxy may hold up a response: it
+// takes about 500 KB before anything gets lost in it. The files of the page
+// itself are smaller, so that a browser on the same host, which keeps its
+// connections open, does not hold up every stop.
+const large = 256 << 10
 
 // Listener accepts TCP connections that are closed as described above.
 type Listener struct {
 	net.Listener
 	limit   time.Duration  // how long a client may take for the rest
+	proc    string         // where the routes are
 	pending sync.WaitGroup // connections that wait for their client
 }
 
@@ -39,7 +47,7 @@ func Listen(addr string) (*Listener, error) {
 		return nil, err
 	}
 	// a slow client costs no more than an idle connection
-	return &Listener{Listener: ln, limit: 2 * time.Minute}, nil
+	return &Listener{Listener: ln, limit: 2 * time.Minute, proc: "/proc"}, nil
 }
 
 // Accept waits for the next connection.
@@ -63,6 +71,18 @@ func (l *Listener) Wait(ctx context.Context) {
 	case <-done:
 	case <-ctx.Done():
 	}
+}
+
+// gateway reports whether ip is the default gateway. In a container that is
+// the address docker-proxy connects from.
+func (l *Listener) gateway(ip net.IP) bool {
+	if ip4 := ip.To4(); ip4 != nil {
+		routes, _ := os.ReadFile(l.proc + "/net/route")
+		return strings.Contains(string(routes), fmt.Sprintf("\t00000000\t%08X\t", binary.NativeEndian.Uint32(ip4)))
+	}
+	routes, _ := os.ReadFile(l.proc + "/net/ipv6_route")
+	zero := strings.Repeat("0", 32) + " 00 "
+	return strings.Contains(string(routes), zero+zero+hex.EncodeToString(ip)+" ")
 }
 
 type conn struct {
@@ -111,7 +131,7 @@ func (c *conn) Close() error {
 // close does not block: net/http closes idle connections one by one.
 func (c *conn) close() error {
 	c.closed.Store(true)
-	if !behind(c.TCPConn, c.sent.Load() >= large) || c.CloseWrite() != nil {
+	if !c.behind() || c.CloseWrite() != nil {
 		return c.TCPConn.Close()
 	}
 	c.l.pending.Go(func() {
@@ -120,4 +140,15 @@ func (c *conn) close() error {
 		io.Copy(io.Discard, c.TCPConn) // until the client closes its side
 	})
 	return nil
+}
+
+// behind reports whether the client may not have received everything yet:
+// something is not acknowledged, or a large response went to docker-proxy,
+// which acknowledges what it still holds for its client.
+func (c *conn) behind() bool {
+	if unsent(c.TCPConn) > 0 {
+		return true
+	}
+	a, ok := c.RemoteAddr().(*net.TCPAddr)
+	return ok && c.sent.Load() >= large && c.l.gateway(a.IP)
 }
