@@ -52,6 +52,8 @@ const centerContent = () => {
         return;
     }
 
+    // centered with all the height it can have, see preview-pkg.js
+    content.style.maxHeight = '';
     const containerW = container.offsetWidth;
     const containerH = container.offsetHeight;
     const contentW = content.offsetWidth;
@@ -352,7 +354,6 @@ export default {
     register,
     unsupported,
     replace,
-    refresh: updateGui,
     exit,
     get item() {
         return session && session.item;

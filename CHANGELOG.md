@@ -31,6 +31,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Fit the columns of the list to the room beside the tree and the info panel
   from the start. In small windows the date covered the names until the window
   changed its size.
+- Keep the panel with the details of a package in its place when one of its
+  lists is opened or closed. It was centered again, so the line that was
+  clicked moved away from the mouse.
 
 ## 0.6.0 - 2026-12-23
 

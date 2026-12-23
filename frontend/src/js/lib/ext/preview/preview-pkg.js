@@ -69,8 +69,7 @@ const addRelation = ($relations, {name, items, total}) => {
     $details.find('.pkg-count').text(total > items.length ? `${items.length} / ${total}` : total);
     each(items, item => dom('<li></li>').text(item).appTo($details.find('ul')));
     $details[0].open = items.length <= maxOpenItems;
-    // the panel changes its height, center it again
-    $details.on('toggle', () => preview.refresh()).appTo($relations);
+    $details.appTo($relations);
 };
 
 const render = (item, info) => {
@@ -126,6 +125,12 @@ const load = item => {
 const adjust = () => {
     if (preview.item) {
         preview.setLabels([preview.item.label, format.formatSize(preview.item.size)]);
+    }
+    // The panel is centered now. When a list is opened it only grows down to
+    // the end of the container: the line that was clicked stays in its place.
+    const el = dom('#pv-content-pkg')[0];
+    if (el) {
+        el.style.maxHeight = el.parentNode.offsetHeight - el.offsetTop + 'px';
     }
 };
 
