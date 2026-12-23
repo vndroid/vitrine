@@ -6,10 +6,14 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 ## Unreleased
 
+- Show the details of rpm, deb and apk (Alpine) packages on click: version,
+  license, description, dependencies and more, with a button to download the
+  package. The signature is not verified. A click no longer downloads the
+  package at once; turn off `preview-pkg.enabled` to get that back.
+- Show the Alpine logo as the icon of apk files.
 - Scroll the text in a preview with the arrow, page, Home and End keys, and
   leave key combinations such as Ctrl+F, Cmd+F or Alt+Left to the browser
   while a preview is open; Ctrl+F toggled the fullscreen mode.
-- Show the Alpine logo as the icon of apk files.
 - Center the selection box between the edge of the row and the icon in the
   details view; it was stuck to the top left corner of the row.
 - Update the bundled DOMPurify to 3.5.2 (hardening, no known hole in

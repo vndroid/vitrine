@@ -19,6 +19,7 @@ const run = async () => {
     await import('./tests/unit/util/withVersion.js');
     await import('./tests/unit/util/sanitizeHtml.js');
     await import('./tests/unit/util/customHtml.js');
+    await import('./tests/unit/ext/previewPkg.js');
 
     pin.pin_html();
     const suite = await scar.test.run({sync: true});

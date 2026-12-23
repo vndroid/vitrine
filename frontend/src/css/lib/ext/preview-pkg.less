@@ -1,0 +1,201 @@
+#pv-content-pkg {
+    .raised;
+
+    position: absolute; // centered by the preview
+    box-sizing: border-box;
+    width: 760px;
+    max-width: calc(100% - 216px); // not below the arrows at the sides
+    max-height: 100%;
+    padding: 24px 28px 0 28px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    text-align: left;
+    line-height: 1.45;
+    background: @col-back-paper;
+    border-radius: 4px;
+
+    a, a:active, a:visited {
+        color: #1a6fd4;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    a:focus-visible, summary:focus-visible {
+        outline: 2px solid #1a6fd4;
+        outline-offset: 2px;
+    }
+
+    summary:focus-visible {
+        outline-offset: -2px;
+    }
+
+    .pkg-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .pkg-icon {
+        flex: none;
+        width: 56px;
+        height: 56px;
+    }
+
+    .pkg-title {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .pkg-name {
+        font-size: 1.7em;
+        font-weight: bold;
+        line-height: 1.2;
+    }
+
+    .pkg-version {
+        margin-top: 2px;
+        color: @col-text-secondary-black;
+        font-size: 1.1em;
+    }
+
+    .pkg-badges {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+
+        span {
+            max-width: 10em;
+            padding: 3px 10px;
+            border-radius: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            background: @col-grey-100;
+            color: @col-grey-700;
+            white-space: nowrap;
+        }
+    }
+
+    .pkg-summary {
+        margin: 18px 0 14px 0;
+        font-size: 1.15em;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    .pkg-fields {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 6px 20px;
+        margin: 0;
+        padding: 14px 0;
+        border-top: 1px solid @col-divider-black;
+
+        dt {
+            color: @col-text-secondary-black;
+        }
+
+        dd {
+            margin: 0;
+        }
+    }
+
+    .pkg-description {
+        padding: 14px 0;
+        border-top: 1px solid @col-divider-black;
+        white-space: pre-wrap;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    details {
+        border-top: 1px solid @col-divider-black;
+
+        summary {
+            padding: 10px 0;
+            cursor: pointer;
+        }
+
+        ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 0;
+            padding: 2px 0 14px 0;
+            list-style: none;
+        }
+
+        li {
+            padding: 2px 8px;
+            border-radius: 3px;
+            background: @col-grey-100;
+            font-family: @font-family-mono;
+        }
+    }
+
+    .pkg-rel {
+        font-weight: bold;
+    }
+
+    .pkg-count {
+        color: @col-text-secondary-black;
+    }
+
+    .pkg-foot {
+        position: sticky;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 0 -28px;
+        padding: 12px 28px;
+        border-top: 1px solid @col-divider-black;
+        background: @col-back-panel;
+        color: @col-text-secondary-black;
+    }
+
+    a.pkg-download, a.pkg-download:visited {
+        flex: none;
+        padding: 7px 16px;
+        border-radius: 3px;
+        background: #1a6fd4;
+        color: @col-white;
+
+        &::first-letter {
+            text-transform: uppercase;
+        }
+
+        &:hover {
+            background: #155cb0;
+            text-decoration: none;
+        }
+    }
+}
+
+@media only screen and (max-width: 700px) {
+    #pv-content-pkg {
+        max-width: 100%;
+        padding: 16px 16px 0 16px;
+
+        .pkg-head {
+            flex-wrap: wrap;
+        }
+
+        .pkg-title {
+            flex-basis: 60%; // no room for the badges next to it
+        }
+
+        .pkg-foot {
+            margin: 0 -16px;
+            padding: 10px 16px;
+        }
+    }
+}

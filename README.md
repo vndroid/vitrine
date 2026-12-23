@@ -14,6 +14,9 @@ self-contained server that serves files directly.
 - **Rich previews:** Preview images, audio, video, PDF, plain text, Markdown,
   and source code in the browser. The bundled PDF.js viewer supports page
   navigation, zoom, and search. Disable it with `preview-pdf.enabled`.
+- **Package details:** Click an RPM, Debian, or Alpine package to see its
+  version, license, description, and dependencies before downloading it. Disable
+  it with `preview-pkg.enabled`.
 - **Thumbnail generation & caching:** Generate thumbnails for images (natively
   for JPEG, PNG, GIF, BMP, and WebP; via ImageMagick for AVIF, HEIC, TIFF, PSD,
   ICO, JPEG 2000, JPEG XL, and TGA; EXIF-orientation aware), videos (`ffmpeg`),
@@ -242,6 +245,10 @@ Then verify your config with `vitrine validate -config <dir>`. Notes:
 - **HTML/Markdown sanitization:** Markdown files and custom HTML headers are
   sanitized with DOMPurify, stripping `<style>` elements as well as `id` and
   `name` attributes (Markdown previews also strip inline `style` attributes).
+- **Package metadata:** Only the start of an `.rpm`, `.deb`, or `.apk` file is
+  parsed, with limits on everything that is read, unpacked, and returned.
+  Nothing in a package is executed, and its values are shown as plain text.
+  Package signatures are **not** verified.
 - **Protected internal directories:** The cache and config directories are never
   served, even if placed inside the shared root.
 - **Version header:** Every HTTP response includes

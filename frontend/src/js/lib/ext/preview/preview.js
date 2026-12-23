@@ -5,7 +5,7 @@ import allsettings from '../../core/settings.js';
 import store from '../../core/store.js';
 const unsupportedTpl =
         `<div id="pv-content-unsupported">
-            <p class="l10n-previewUnsupported"></p>
+            <p></p>
             <a class="l10n-download"></a>
         </div>`;
 const {each, isFn, dom, includes, compact, stopEvent} = util;
@@ -34,7 +34,7 @@ const overlayTpl =
         </div>`;
 const storekey = 'ext/preview';
 // previews with text to select, copy and scroll
-const textPreviews = '#pv-content-txt';
+const textPreviews = '#pv-content-txt, #pv-content-pkg';
 
 let isFullscreen = store.get(storekey) || false;
 let userAliveTimeoutId = null;
@@ -68,7 +68,8 @@ const updateGui = () => {
     const winWidth = docEl.clientWidth;
     const winHeight = docEl.clientHeight;
     const margin = isFullscreen ? 0 : 20;
-    const barHeight = isFullscreen && !dom('#pv-content-pdf')[0] ? 0 : 48;
+    // the bar must not cover what is at the bottom of these
+    const barHeight = isFullscreen && !dom('#pv-content-pdf, #pv-content-pkg')[0] ? 0 : 48;
 
     dom('#pv-container').css({
         width: winWidth - 2 * margin + 'px',
@@ -149,9 +150,11 @@ const dropEvent = ev => {
 // Together with a modifier a key belongs to the browser, like "find".
 const hasModifier = ev => ev.ctrlKey || ev.metaKey || ev.altKey;
 
-// Enter opens the link that has the focus.
+// Enter opens the link that has the focus, enter and space open and close a
+// list.
 const isActivation = ({keyCode, target}) => {
-    return keyCode === 13 && target.closest && target.closest('#pv-overlay a');
+    const el = target.closest && target.closest('#pv-overlay a, #pv-overlay summary');
+    return el && (keyCode === 13 || keyCode === 32 && el.tagName === 'SUMMARY');
 };
 
 // Mouse and key events stay in the overlay, but the text of a preview keeps
@@ -334,10 +337,11 @@ const replace = $content => {
     updateGui();
 };
 
-// Content shown for files the browser can't open (unsupported format or
-// broken file): a message and a download link.
-const unsupported = item => {
+// Content shown for files that can't be opened (unsupported format or broken
+// file): a message, given by the key of its translation, and a download link.
+const unsupported = (item, message = 'previewUnsupported') => {
     const $el = dom(unsupportedTpl);
+    $el.find('p').addCls('l10n-' + message);
     $el.find('a').attr('href', item.absHref).attr('download', item.label);
     event.pub('l10n.refresh', $el);
     return $el;
@@ -348,6 +352,7 @@ export default {
     register,
     unsupported,
     replace,
+    refresh: updateGui,
     exit,
     get item() {
         return session && session.item;
