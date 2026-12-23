@@ -82,6 +82,13 @@ const createStyles = size => {
         `${iconsPrefix} .landscape .thumb {width: ${ilsize}px ${important}}`
     ];
 
+    // the selection box in the corner of a tile is 22px high and reaches down
+    // to the name in low tiles: long names end in front of it while it is shown
+    if (gsize < 60) {
+        const shown = '.item:is(:hover, .selected, .selecting)';
+        rules.push(`${gridPrefix} ${shown} .label:has(~ .selector) {width: 162px; padding-right: 26px}`);
+    }
+
     return rules.join('\n');
 };
 

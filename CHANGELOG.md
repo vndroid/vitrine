@@ -11,6 +11,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   which lost several megabytes that were still on their way. Downloads that
   need more than 9 seconds are still cut off; before it was 10 seconds, but
   that is when Docker kills the process.
+- Show the selection box of the grid view in the upper right corner of a tile.
+  In the left corner it covered almost a third of the icon. A long name ends in
+  front of the box while it is shown.
 
 ## 0.6.0 - 2026-12-23
 
