@@ -6,6 +6,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 ## Unreleased
 
+- Center the selection box between the edge of the row and the icon in the
+  details view; it was stuck to the top left corner of the row.
 - Update the bundled DOMPurify to 3.5.2 (hardening, no known hole in
   vitrine) and marked to 18.4.4 (Markdown fixes), and the build and test
   tools (eslint, glob, jsdom, postcss).

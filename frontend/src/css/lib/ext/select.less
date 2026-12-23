@@ -45,6 +45,15 @@ html.drag-select, html.drag-select * {
         }
     }
 
+    // rows: centered in the 24px in front of the icon, whatever their height;
+    // the other views keep the box in the corner of the icon
+    &.view-details .selector {
+        .rounded;
+        left: 1px;
+        bottom: 0;
+        margin: auto 0;
+    }
+
     .item:hover .selector {
         display: block;
     }
