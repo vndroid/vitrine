@@ -19,6 +19,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Keep the QR code of the info panel in its place. It moved when the panel
   changed between a file and the folder, and its size depended on the length of
   the address.
+- Show files only once after a quick change of the folder. When the answer for
+  the folder that was left came last, the next automatic refresh added all
+  files of the current folder a second time.
 
 ## 0.6.0 - 2026-12-23
 

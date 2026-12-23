@@ -7,7 +7,6 @@ import notification from '../view/notification.js';
 import Item from '../model/item.js';
 
 const {each, values, difference} = util;
-const {request} = server;
 
 const win = global.window;
 const doc = win.document;
@@ -81,8 +80,10 @@ const getItem = () => Item.get(absHref);
 const isCurrent = item => item.absHref === absHref;
 
 const load = () => {
-    return request({action: 'get', items: {href: absHref, what: 1}}).then(json => {
-        const item = Item.get(absHref);
+    // another folder may be shown when the answer comes
+    const href = absHref;
+    return server.request({action: 'get', items: {href, what: 1}}).then(json => {
+        const item = Item.get(href);
 
         if (json) {
             const found = {};

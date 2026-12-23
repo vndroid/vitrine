@@ -20,6 +20,7 @@ const run = async () => {
     await import('./tests/unit/util/sanitizeHtml.js');
     await import('./tests/unit/util/customHtml.js');
     await import('./tests/unit/ext/previewPkg.js');
+    await import('./tests/unit/core/location.js');
     await import('./tests/unit/view/viewmode.js');
 
     pin.pin_html();
