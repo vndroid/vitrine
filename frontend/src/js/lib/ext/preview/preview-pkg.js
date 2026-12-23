@@ -18,8 +18,7 @@ const errors = {
 };
 // longer lists start closed
 const maxOpenItems = 12;
-// the server reads only a few packages at a time
-const retryDelay = 300;
+// how often to ask a server that is busy (18 seconds)
 const maxRetries = 10;
 const tpl =
         `<div id="pv-content-pkg" tabindex="-1">
@@ -106,18 +105,9 @@ const render = (item, info) => {
     return $el;
 };
 
-const request = (item, retries = maxRetries) => {
-    return server.request({action: 'get', pkg: item.absHref}).then(json => {
-        if (json.err !== 'ERR_BUSY' || !retries) {
-            return json;
-        }
-        return new Promise(resolve => global.window.setTimeout(resolve, retryDelay))
-            .then(() => preview.item === item ? request(item, retries - 1) : json);
-    });
-};
-
 const load = item => {
-    return request(item).then(json => {
+    const query = {action: 'get', pkg: item.absHref};
+    return server.requestPatiently(query, () => preview.item === item, maxRetries).then(json => {
         return json.pkg ? render(item, json.pkg) : preview.unsupported(item, errors[json.err] || 'pkgErrFormat');
     });
 };

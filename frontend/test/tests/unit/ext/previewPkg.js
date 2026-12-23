@@ -134,14 +134,14 @@ test('ext.preview-pkg offers the download of other files', async () => {
 test('ext.preview-pkg asks a busy server again', async () => {
     const {requests} = await open(['a.deb', 'b.deb'], (href, count) => count < 3 ? {err: 'ERR_BUSY'} : {pkg: {...info, name: href}});
     assert.equal(dom('#pv-container').children().length, 0, 'no message in the meantime');
-    await wait(650);
+    await wait(850);
     assert.deepEqual(requests, ['/a.deb', '/a.deb', '/a.deb']);
     assert.equal(text('.pkg-name'), '/a.deb');
     preview.exit();
 
     const other = await open(['a.deb', 'b.deb'], href => href === '/a.deb' ? {err: 'ERR_BUSY'} : {pkg: {...info, name: href}});
     press(doc.body, 39);
-    await wait(650);
+    await wait(850);
     assert.deepEqual(other.requests, ['/a.deb', '/b.deb'], 'not for a package that was left');
     assert.equal(text('.pkg-name'), '/b.deb');
     preview.exit();

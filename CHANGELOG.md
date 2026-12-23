@@ -52,6 +52,13 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   correct them.
 - Translate the title of the info panel in the sidebar back to English when the
   language is changed to English.
+- Show all thumbnails of a folder even if the server is busy. It works on two
+  requests of a client at a time and refuses the others, and the page did not
+  ask again: after a quick reload, or with several visitors behind one address,
+  the thumbnails were missing until the page was loaded again. The same
+  happened to the rest of a request that took longer than 30 seconds, for
+  example in a folder with large scans. Pictures that are opened meanwhile wait
+  too, instead of loading the original file.
 
 ## 0.6.0 - 2026-12-23
 

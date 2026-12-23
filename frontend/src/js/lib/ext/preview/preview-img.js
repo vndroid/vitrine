@@ -31,16 +31,20 @@ const updateGui = () => {
     preview.setLabels(labels);
 };
 
-const requestSample = href => {
-    return server.request({
+// how often to ask a server that is busy (33 seconds)
+const maxRetries = 15;
+
+const requestSample = item => {
+    const query = {
         action: 'get',
         thumbs: [{
             type: 'img',
-            href,
+            href: item.absHref,
             width: settings.size,
             height: 0
         }]
-    }).then(json => {
+    };
+    return server.requestPatiently(query, () => preview.item === item, maxRetries).then(json => {
         return json && json.thumbs && json.thumbs[0] ? json.thumbs[0] : null;
     });
 };
@@ -49,9 +53,9 @@ const load = item => {
     return Promise.resolve(item.absHref)
         .then(href => {
             // without a sample (e.g. too large to scale) show the original
-            return settings.size ? requestSample(href).then(sample => sample || href) : href;
+            return settings.size ? requestSample(item).then(sample => sample || href) : href;
         })
-        .then(href => new Promise(resolve => {
+        .then(href => preview.item !== item ? null : new Promise(resolve => {
             const $el = dom(tpl);
             const el = $el[0];
             let timer = null;

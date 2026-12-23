@@ -68,13 +68,9 @@ const missingVariants = item => {
 
 const requestQueue = queued => {
     // drop requests for items that left the view while waiting to be sent
-    const reqs = queued.filter(req => {
-        if (!shown.has(req.item)) {
-            requested.get(req.item).delete(req.variant);
-            return false;
-        }
-        return true;
-    });
+    const isShown = req => shown.has(req.item);
+    each(queued.filter(req => !isShown(req)), req => requested.get(req.item).delete(req.variant));
+    const reqs = queued.filter(isShown);
     if (!reqs.length) {
         return Promise.resolve();
     }
@@ -88,16 +84,21 @@ const requestQueue = queued => {
         };
     });
 
-    return server.request({
-        action: 'get',
-        thumbs
-    }).then(json => {
-        each(reqs, (req, idx) => {
-            const src = json && json.thumbs ? json.thumbs[idx] : null;
+    return server.requestPatiently({action: 'get', thumbs}, () => reqs.some(isShown)).then(json => {
+        if (json && json.err === 'ERR_BUSY') {
+            // all of them left the view meanwhile
+            return requestQueue(reqs);
+        }
+        const srcs = json && json.thumbs || [];
+        each(srcs, (src, idx) => {
+            const req = reqs[idx];
             if (src && req.item.$view) {
                 setThumb(req.item, req.variant, src);
             }
         });
+        // The server answers with fewer when they take it too long. No answer
+        // at all means that it will not create them.
+        return srcs.length ? requestQueue(reqs.slice(srcs.length)) : null;
     });
 };
 

@@ -18,12 +18,14 @@ const (
 	maxThumbCallsPerClient = 2
 )
 
-// thumbCallTimeout bounds one request: later thumbnails are answered with
-// null (a variable for tests).
+// thumbCallTimeout bounds one request: the answer ends with the thumbnail
+// that was in progress, the client asks again for the others (a variable for
+// tests).
 var thumbCallTimeout = 30 * time.Second
 
-// thumbs answers the "thumbs" request of the client: one thumbnail href
-// (or null) per request.
+// thumbs answers the "thumbs" request of the client: one thumbnail href per
+// request, or null if there is none. It may answer only the first ones, see
+// thumbCallTimeout.
 func (s *Server) thumbs(r *http.Request, reqs []any) ([]*string, error) {
 	if len(reqs) > maxThumbRequests {
 		return []*string{}, nil
@@ -39,8 +41,9 @@ func (s *Server) thumbs(r *http.Request, reqs []any) ([]*string, error) {
 	defer release()
 	deadline := time.Now().Add(thumbCallTimeout)
 	for i, raw := range reqs {
-		if time.Now().After(deadline) {
-			break
+		// nobody waits for the rest once the page was closed or loaded again
+		if i > 0 && (time.Now().After(deadline) || r.Context().Err() != nil) {
+			return out[:i], nil
 		}
 		req, ok := raw.(map[string]any)
 		if !ok {

@@ -2,8 +2,10 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"image"
 	"image/png"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -77,12 +79,33 @@ func TestThumbsLimits(t *testing.T) {
 		t.Error("released slots must allow requests again")
 	}
 
-	// past the request deadline the remaining thumbnails are null
+	// Past the request deadline the answer is shorter, so that the client can
+	// tell "not yet" from "no thumbnail". It gets at least one every time.
+	three := `{"action":"get","thumbs":[` + strings.TrimSuffix(strings.Repeat(`{"type":"img","href":"/pic.png","width":240,"height":240},`, 3), ",") + `]}`
 	old := thumbCallTimeout
 	thumbCallTimeout = -time.Second
 	defer func() { thumbCallTimeout = old }()
-	if res := post(t, s, body); res["thumbs"].([]any)[0] != nil {
-		t.Error("thumbnails after the deadline must be null")
+	if got := post(t, s, three)["thumbs"].([]any); len(got) != 1 || got[0] == nil {
+		t.Errorf("after the deadline = %v, want the first thumbnail only", got)
+	}
+}
+
+// The slot of a page that was closed or loaded again is free after the
+// thumbnail in progress, not after the whole request.
+func TestThumbsEndWithTheClient(t *testing.T) {
+	s, root := newTestServer(t, fixtureOpts{})
+	var buf bytes.Buffer
+	png.Encode(&buf, image.NewRGBA(image.Rect(0, 0, 32, 32)))
+	os.WriteFile(filepath.Join(root, "pic.png"), buf.Bytes(), 0o644)
+	req := map[string]any{"type": "img", "href": "/pic.png", "width": "240", "height": "240"}
+	ctx, cancel := context.WithCancel(context.Background())
+	r := httptest.NewRequest("POST", "/", nil).WithContext(ctx)
+	if got, err := s.thumbs(r, []any{req, req, req}); err != nil || len(got) != 3 {
+		t.Errorf("thumbs = %d, %v", len(got), err)
+	}
+	cancel()
+	if got, err := s.thumbs(r, []any{req, req, req}); err != nil || len(got) != 1 {
+		t.Errorf("thumbs for a client that is gone = %d, %v", len(got), err)
 	}
 }
 
