@@ -100,7 +100,9 @@ type Server struct {
 	slots      *archive.Slots
 	// thumbCalls limits concurrent thumbnail requests
 	thumbCalls *archive.Slots
-	thumb      *thumb.Service
+	// pkgCalls limits concurrent reads of package metadata
+	pkgCalls *archive.Slots
+	thumb    *thumb.Service
 }
 
 // New creates a server.
@@ -120,6 +122,7 @@ func New(o Options) *Server {
 		loginSlots: archive.NewSlots(),
 		slots:      archive.NewSlots(),
 		thumbCalls: archive.NewSlots(),
+		pkgCalls:   archive.NewSlots(),
 	}
 	if s.log == nil {
 		s.log = slog.Default()

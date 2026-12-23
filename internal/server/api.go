@@ -25,6 +25,8 @@ const (
 	errUnsupported  = "ERR_UNSUPPORTED"
 	errLocked       = "ERR_LOCKED"
 	errBusy         = "ERR_BUSY"
+	errPkgAndroid   = "ERR_PKG_ANDROID" // an .apk that is an Android app
+	errPkgVersion   = "ERR_PKG_VERSION" // an .apk of a newer format
 )
 
 // apiError is sent as {"err": ..., "msg": ...} with status 200 like h5fs,
@@ -370,6 +372,21 @@ func (s *Server) onGet(r *http.Request, p params) (map[string]any, error) {
 			return nil, err
 		}
 		res["search"] = s.tree.Search(href, expr, p.boolean("search.ignorecase"))
+	}
+
+	if p.has("pkg") {
+		if !s.cfg.Bool("preview-pkg.enabled", false) {
+			return nil, fail(errDisabled, "package preview disabled")
+		}
+		href, err := p.str("pkg")
+		if err != nil {
+			return nil, err
+		}
+		info, err := s.pkgInfo(r, href)
+		if err != nil {
+			return nil, err
+		}
+		res["pkg"] = info
 	}
 
 	if p.has("thumbs") {

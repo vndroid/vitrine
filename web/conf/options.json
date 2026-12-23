@@ -276,6 +276,15 @@
     },
 
     /*
+    Show the details of rpm, deb and apk (Alpine) packages on click, like the
+    version and the dependencies. Signatures are not verified. Without it a
+    click downloads the package.
+    */
+    "preview-pkg": {
+        "enabled": true
+    },
+
+    /*
     Show text file preview on click.
 
     Available styles are:
