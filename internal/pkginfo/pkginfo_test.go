@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"io"
 	"math/rand/v2"
 	"reflect"
@@ -323,8 +324,38 @@ func TestRPMDamagedValues(t *testing.T) {
 	}
 }
 
-// Crafted packages must not use up memory or time: the allocations stand
-// for both, a slow loop over a value of 1 MiB showed as many GiB.
+// smallBlocks packs each byte in a block (xz) or frame (zstd) of its own.
+func smallBlocks(ext string, data []byte) []byte {
+	if ext == ".zst" {
+		var b []byte
+		for _, c := range data {
+			b = append(b, 0x28, 0xb5, 0x2f, 0xfd, 0, 14<<3, 1|1<<3, 0, 0, c)
+		}
+		return b
+	}
+	sum := func(b ...byte) []byte { return binary.LittleEndian.AppendUint32(b, crc32.ChecksumIEEE(b)) }
+	b := append([]byte("\xfd7zXZ\x00"), sum(0, 0)...) // no checksums
+	head := sum(2, 0, 0x21, 1, 28, 0, 0, 0)           // LZMA2, a dictionary of 64 MiB
+	for _, c := range data {
+		b = append(append(b, head...), 1, 0, 0, c, 0, 0, 0, 0) // a chunk of one byte, the end, padding
+	}
+	return b
+}
+
+// readCounter counts the reads: each one is a system call for a file.
+type readCounter struct {
+	io.ReaderAt
+	n int
+}
+
+func (c *readCounter) ReadAt(p []byte, off int64) (int, error) {
+	c.n++
+	return c.ReaderAt.ReadAt(p, off)
+}
+
+// Crafted packages must not use up memory or time. The allocations and the
+// reads stand for both: a slow loop over a value of 1 MiB showed as many GiB,
+// and small blocks as thousands of reads.
 func TestHostilePackagesAreCheap(t *testing.T) {
 	control := func(extra string) []byte {
 		return debFile(".gz", pack(".gz", tarball(true, "control", "Package: x\n"+extra), 0))
@@ -350,19 +381,25 @@ func TestHostilePackagesAreCheap(t *testing.T) {
 		{"many names", rpm, 64, nil},
 		{"xz with a large dictionary", debFile(".xz", pack(".xz", small, 64<<20)), 4, nil},
 		{"zstd with a large window", debFile(".zst", pack(".zst", small, 128<<20)), 24, nil},
+		{"xz in blocks of one byte", debFile(".xz", smallBlocks(".xz", small)), 64, nil},
+		{"zstd in frames of one byte", debFile(".zst", smallBlocks(".zst", small)), 24, nil},
 		{"empty gzip streams", bytes.Repeat(pack(".gz", nil, 0), 1<<20), 4, ErrFormat},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var before, after runtime.MemStats
+			file := &readCounter{ReaderAt: bytes.NewReader(tt.file)}
 			runtime.ReadMemStats(&before)
-			_, err := read(tt.file)
+			_, err := Read(file, int64(len(tt.file)))
 			runtime.ReadMemStats(&after)
 			if err != tt.err {
 				t.Errorf("err = %v, want %v", err, tt.err)
 			}
 			if used := (after.TotalAlloc - before.TotalAlloc) >> 20; used > tt.limit {
 				t.Errorf("allocated %d MiB, want at most %d", used, tt.limit)
+			}
+			if file.n > 2000 {
+				t.Errorf("%d reads", file.n)
 			}
 		})
 	}

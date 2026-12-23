@@ -2,6 +2,7 @@ package pkginfo
 
 import (
 	"archive/tar"
+	"bufio"
 	"bytes"
 	"compress/gzip"
 	"io"
@@ -57,7 +58,8 @@ func readDeb(r io.ReaderAt, size int64) (*Info, error) {
 			return nil, ErrFormat
 		}
 		if ext, ok := strings.CutPrefix(name, "control.tar"); ok && control == nil {
-			b, err := unpackControl(io.NewSectionReader(r, off, min(n, maxPacked)), ext)
+			// xz and zstd read a few bytes at a time
+			b, err := unpackControl(bufio.NewReader(io.NewSectionReader(r, off, min(n, maxPacked))), ext)
 			if err != nil {
 				return nil, err
 			}
