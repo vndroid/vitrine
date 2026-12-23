@@ -47,6 +47,11 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Add the time zone data to the Docker image, so that `TZ` works: it sets the
   time zone of the log and of the page for browsers without JavaScript. The
   default is still UTC.
+- Complete the translations of all 35 languages. The new texts, mostly those of
+  the package details, are machine translations; see the README for how to
+  correct them.
+- Translate the title of the info panel in the sidebar back to English when the
+  language is changed to English.
 
 ## 0.6.0 - 2026-12-23
 
