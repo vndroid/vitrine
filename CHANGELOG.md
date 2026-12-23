@@ -4,7 +4,7 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
-## Unreleased
+## 0.6.0 - 2026-12-23
 
 - Show the details of rpm, deb and apk (Alpine) packages on click: version,
   license, description, dependencies and more, with a button to download the
