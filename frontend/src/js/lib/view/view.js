@@ -68,9 +68,10 @@ const createStyles = size => {
         `${detailsPrefix} .square {width: ${dsize}px ${important} height: ${dsize}px ${important}}`,
         `${detailsPrefix} .square img {width: ${dsize}px ${important} height: ${dsize}px ${important}}`,
         `${detailsPrefix} .label {margin-left: ${dsize + 32}px ${important}}`,
-        // placeholder height of rows skipped by content-visibility (line
-        // height plus border), keeps the scrollbar right in long lists
-        `${detailsPrefix} .item {contain-intrinsic-size: auto ${dsize + 15}px}`,
+        // placeholder height of rows skipped by content-visibility (the line
+        // height, the border is added to it): with another one the rows
+        // would move when they are drawn
+        `${detailsPrefix} .item {contain-intrinsic-size: auto ${dsize + 14}px}`,
 
         `${gridPrefix} .item .label {line-height: ${gsize}px ${important}}`,
         `${gridPrefix} .square {width: ${gsize}px ${important} height: ${gsize}px ${important}}`,
@@ -263,6 +264,39 @@ const showItems = items => {
     showsLocation = false;
 };
 
+// The first row that is not above the visible part and stays in the view. The
+// rows are in order, so half of them can be left out with every look.
+const firstVisibleRow = removed => {
+    const rows = $items.find('.item');
+    const top = base.$content[0].getBoundingClientRect().top;
+    let from = 0;
+    let to = rows.length;
+    while (from < to) {
+        const middle = Math.floor((from + to) / 2);
+        if (rows[middle].getBoundingClientRect().bottom > top) {
+            to = middle;
+        } else {
+            from = middle + 1;
+        }
+    }
+    while (from < rows.length && includes(removed, rows[from]._item)) {
+        from += 1;
+    }
+    return rows[from];
+};
+
+// Runs a change of the rows. What is on screen stays there when rows above it
+// come or go; at the top of the list new rows are to be seen.
+const keepPosition = (removed, change) => {
+    const content = base.$content[0];
+    const row = content.scrollTop > 0 ? firstVisibleRow(removed) : null;
+    const top = row && row.getBoundingClientRect().top;
+    change();
+    if (row) {
+        content.scrollTop += row.getBoundingClientRect().top - top;
+    }
+};
+
 const onLocationRefreshed = (item, added, removed) => {
     // the location's content is up to date and shown when the results close
     if (!showsLocation) {
@@ -277,7 +311,11 @@ const onLocationRefreshed = (item, added, removed) => {
     });
 
     setHint('empty');
-    changeItems(add, removed);
+    if (add.length || removed.length) {
+        keepPosition(removed, () => changeItems(add, removed));
+    } else {
+        changeItems(add, removed);
+    }
 };
 
 const onResize = () => {
