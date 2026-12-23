@@ -14,6 +14,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Show the selection box of the grid view in the upper right corner of a tile.
   In the left corner it covered almost a third of the icon. A long name ends in
   front of the box while it is shown.
+- Close the sidebar after a click on one of its view modes. The size slider and
+  the other settings keep it open.
 
 ## 0.6.0 - 2026-12-23
 

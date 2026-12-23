@@ -51,6 +51,8 @@ const addSettings = () => {
             dom(modeTpl.replace(/\[MODE\]/g, mode))
                 .on('click', () => {
                     view.setMode(mode);
+                    // it covers a part of the list
+                    sidebar.close();
                 })
                 .appTo($viewBlock);
         });

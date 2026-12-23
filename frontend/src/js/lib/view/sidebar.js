@@ -3,10 +3,11 @@ import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import store from '../core/store.js';
 import base from './base.js';
-const {dom} = util;
+const {dom, stopEvent} = util;
 
 
 
+const doc = global.window.document;
 const settings = Object.assign({
     disableSidebar: false
 }, allsettings.view);
@@ -23,14 +24,7 @@ const init = () => {
     const $toggle = dom(toggleTpl);
     const $img = $toggle.find('img');
 
-    const update = toggle => {
-        let isVisible = store.get(storekey);
-
-        if (toggle) {
-            isVisible = !isVisible;
-            store.put(storekey, isVisible);
-        }
-
+    const update = isVisible => {
         if (isVisible) {
             $toggle.addCls('active');
             $img.attr('src', resource.image('back'));
@@ -42,14 +36,28 @@ const init = () => {
         }
     };
 
+    const setVisible = isVisible => {
+        store.put(storekey, isVisible);
+        update(isVisible);
+    };
+
+    // after a choice in the sidebar; the second click of a double click would
+    // otherwise open the folder that is now below the pointer
+    const close = () => {
+        setVisible(false);
+        doc.addEventListener('click', ev => ev.detail > 1 && stopEvent(ev), {capture: true, once: true});
+    };
+
     if (!settings.disableSidebar) {
         $sidebar.appTo(base.$mainrow);
-        $toggle.appTo(base.$toolbar).on('click', () => update(true));
-        update();
+        // what is on screen counts, another tab can have changed the store
+        $toggle.appTo(base.$toolbar).on('click', () => setVisible($sidebar.isHidden()));
+        update(store.get(storekey));
     }
 
     return {
-        $el: $sidebar
+        $el: $sidebar,
+        close
     };
 };
 
