@@ -41,6 +41,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   and the info panel in windows narrower than 992 pixels; it was 700 pixels for
   both, which left hardly any room for the list on tablets. Their buttons in
   the sidebar are hidden with them.
+- Show the download button at the right end of the top bar. It appeared in
+  front of the filter and search buttons and moved them and the breadcrumb with
+  every first and last selected file.
 
 ## 0.6.0 - 2026-12-23
 

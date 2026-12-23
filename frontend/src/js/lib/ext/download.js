@@ -65,7 +65,9 @@ const init = () => {
 
     $download = dom(tpl)
         .hide()
-        .appTo('#toolbar')
+        // on the right: it comes and goes with the selection and would
+        // move the other tools and the breadcrumb
+        .appTo('#topbar')
         .on('click', onClick);
 
     if (settings.alwaysVisible) {

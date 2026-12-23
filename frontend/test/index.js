@@ -22,6 +22,7 @@ const run = async () => {
     await import('./tests/unit/ext/previewPkg.js');
     await import('./tests/unit/core/location.js');
     await import('./tests/unit/ext/custom.js');
+    await import('./tests/unit/ext/download.js');
     await import('./tests/unit/view/position.js');
     await import('./tests/unit/view/viewmode.js');
 

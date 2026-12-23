@@ -7,13 +7,6 @@
     background: @col-back-panel;
     border-bottom: 1px solid @col-border;
     z-index: 1;
-}
-
-#toolbar {
-    overflow: hidden;
-    flex: 0 0 auto;
-    order: 1;
-    height: 48px;
 
     .tool {
         .eased-transition;
@@ -33,10 +26,27 @@
     }
 }
 
+// only shrinks when nothing is left of the breadcrumb: then the end of the
+// search input is cut off instead of the download button
+#toolbar {
+    overflow: hidden;
+    flex: 0 1 auto;
+    order: 1;
+    height: 48px;
+    white-space: nowrap;
+}
+
 #flowbar {
     overflow: hidden;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     order: 2;
+    height: 48px;
+}
+
+#download {
+    overflow: hidden;
+    flex: 0 0 auto;
+    order: 3;
     height: 48px;
 }
 
