@@ -7,11 +7,11 @@ const {map} = util;
 const win = global.window;
 const settings = Object.assign({
     enabled: false,
-    id: 'G-0000000000' // GA4 测量 ID (格式 G-XXXXXXXXXX)
+    id: 'G-0000000000' // GA4 measurement ID (format: G-XXXXXXXXXX)
 }, allsettings['google-tag-id']);
 
 const snippet = () => {
-    // 新的 GA4 gtag.js 代码段
+    // new gtag.js snippet for GA4
     const script = win.document.createElement('script');
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${settings.id}`;
@@ -32,18 +32,19 @@ const init = () => {
     snippet();
 
     const domain = win.location.hostname;
-    // GA4 配置（可用参数见 https://developers.google.com/analytics/devguides/collection/ga4/reference/config）
+    // GA4 configuration (for the available parameters, see
+    // https://developers.google.com/analytics/devguides/collection/ga4/reference/config)
     win.gtag('config', settings.id, {
-        send_page_view: false, // 禁用自动页面浏览事件
-        cookie_domain: domain, // 设置 cookie 域
-        cookie_flags: 'SameSite=None; Secure' // 设置 cookie 标志
+        send_page_view: false, // disable automatic page view events
+        cookie_domain: domain, // set the cookie domain
+        cookie_flags: 'SameSite=None; Secure' // set the cookie flags
     });
 
     event.sub('location.changed', item => {
         const loc = win.location;
         const pagePath = item.absHref;
 
-        // 发送 GA4 页面浏览事件
+        // send a GA4 page view event
         win.gtag('event', 'page_view', {
             page_title: map(item.getCrumb(), i => i.label).join(' > '),
             page_location: `${loc.protocol}//${loc.host}${pagePath}`,
