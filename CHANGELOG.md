@@ -8,9 +8,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 - Let slow clients receive the end of a download when vitrine is stopped in
   Docker: the network of the container disappears together with the process,
-  which lost several megabytes that were still on their way. Stopping still
-  takes at most 10 seconds, but may take them more often; downloads that
-  need longer are cut off as before.
+  which lost several megabytes that were still on their way. Downloads that
+  need more than 9 seconds are still cut off; before it was 10 seconds, but
+  that is when Docker kills the process.
 
 ## 0.6.0 - 2026-12-23
 
