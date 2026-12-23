@@ -79,13 +79,22 @@ const getAbsHref = () => absHref;
 const getItem = () => Item.get(absHref);
 const isCurrent = item => item.absHref === absHref;
 
-const load = () => {
+// The custom header and footer come with the items: an answer of their own
+// would move the list after it is shown.
+const load = withCustom => {
     // another folder may be shown when the answer comes
     const href = absHref;
-    return server.request({action: 'get', items: {href, what: 1}}).then(json => {
+    const query = {action: 'get', items: {href, what: 1}};
+    if (withCustom && allsettings.custom?.enabled) {
+        query.custom = href;
+    }
+    return server.request(query).then(json => {
         const item = Item.get(href);
 
         if (json) {
+            if (query.custom) {
+                item.custom = json.custom;
+            }
             const found = {};
 
             each(json.items, jsonItem => {
@@ -104,13 +113,13 @@ const load = () => {
     });
 };
 
-const refresh = () => {
+const refresh = withCustom => {
     const item = getItem();
     const oldItems = values(item.content);
 
     event.pub('location.beforeRefresh');
 
-    load().then(() => {
+    load(withCustom).then(() => {
         // the folder was left while loading: its changes would land in
         // the view of another folder
         if (!isCurrent(item)) {
@@ -144,10 +153,10 @@ const setLocation = (newAbsHref, keepBrowserUrl) => {
     const item = getItem();
     if (item.isLoaded) {
         event.pub('location.changed', item);
-        refresh();
+        refresh(true);
     } else {
         notification.set('loading...');
-        load().then(() => {
+        load(true).then(() => {
             item.isLoaded = true;
             // a later location wins, even if this folder answered last
             if (!isCurrent(item)) {

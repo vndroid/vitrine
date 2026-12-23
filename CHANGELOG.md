@@ -22,6 +22,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Show files only once after a quick change of the folder. When the answer for
   the folder that was left came last, the next automatic refresh added all
   files of the current folder a second time.
+- Show the custom header and footer together with the list. They came a moment
+  later and pushed the list down, and the ones of the last folder stayed too
+  long.
 
 ## 0.6.0 - 2026-12-23
 
