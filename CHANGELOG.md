@@ -16,6 +16,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   front of the box while it is shown.
 - Close the sidebar after a click on one of its view modes. The size slider and
   the other settings keep it open.
+- Keep the QR code of the info panel in its place. It moved when the panel
+  changed between a file and the folder, and its size depended on the length of
+  the address.
 
 ## 0.6.0 - 2026-12-23
 

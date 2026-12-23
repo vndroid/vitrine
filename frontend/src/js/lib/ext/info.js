@@ -104,7 +104,8 @@ const update = item => {
             fill: settings.qrFill,
             back: settings.qrBack,
             text: loc.protocol + '//' + loc.host + item.absHref,
-            crisp: true,
+            // whole pixels per module would let the size change with the text
+            crisp: false,
             quiet: 1
         }));
     }
