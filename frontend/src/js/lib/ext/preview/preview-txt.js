@@ -14,8 +14,8 @@ const settings = Object.assign({
 }, allsettings['preview-txt']);
 // larger code blocks are shown without highlighting
 const maxHighlightLength = 50000;
-const preTpl = '<pre id="pv-content-txt"></pre>';
-const divTpl = '<div id="pv-content-txt"></div>';
+const preTpl = '<pre id="pv-content-txt" tabindex="-1"></pre>';
+const divTpl = '<div id="pv-content-txt" tabindex="-1"></div>';
 
 const updateGui = () => {
     const el = dom('#pv-content-txt')[0];

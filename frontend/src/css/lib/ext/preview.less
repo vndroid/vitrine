@@ -108,7 +108,7 @@
         opacity: 0.7;
         cursor: pointer;
 
-        &:hover {
+        &:hover, &:focus-visible {
             opacity: 1.0;
             background: rgba(255,255,255,0.1);
         }
@@ -162,5 +162,10 @@
 
     a {
         color: #6cf;
+
+        &:focus-visible {
+            outline: 2px solid #6cf;
+            outline-offset: 2px;
+        }
     }
 }

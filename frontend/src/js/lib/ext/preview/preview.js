@@ -33,12 +33,15 @@ const overlayTpl =
             </div>
         </div>`;
 const storekey = 'ext/preview';
+// previews with text to select, copy and scroll
+const textPreviews = '#pv-content-txt';
 
 let isFullscreen = store.get(storekey) || false;
 let userAliveTimeoutId = null;
 let spinnerIsVisible = false;
 let spinnerTimeoutId = null;
 let session = null;
+let opener = null; // had the focus before
 
 const centerContent = () => {
     const $container = dom('#pv-container');
@@ -143,29 +146,41 @@ const dropEvent = ev => {
     ev.preventDefault();
 };
 
-// Mouse events stay in the overlay, but the text of a preview keeps its
-// default action: it can be selected with the mouse and copied.
-const dropMouseEvent = ev => stopEvent(ev, '#pv-content-txt');
+// Together with a modifier a key belongs to the browser, like "find".
+const hasModifier = ev => ev.ctrlKey || ev.metaKey || ev.altKey;
+
+// Enter opens the link that has the focus.
+const isActivation = ({keyCode, target}) => {
+    return keyCode === 13 && target.closest && target.closest('#pv-overlay a');
+};
+
+// Mouse and key events stay in the overlay, but the text of a preview keeps
+// their default action. Tab always does, so the focus can't get stuck.
+const dropMouseEvent = ev => stopEvent(ev, textPreviews);
+const dropKeyEvent = ev => {
+    stopEvent(ev, ev.key === 'Tab' || hasModifier(ev) || isActivation(ev) ? '*' : textPreviews);
+};
+
+const shortcuts = {
+    8: prev, // backspace
+    13: next, // enter
+    27: () => exit(), // eslint-disable-line no-use-before-define -- esc
+    32: next, // space
+    37: prev, // left
+    39: next, // right
+    70: toggleFullscreen // f
+};
 
 const onKeydown = ev => {
-    const key = ev.keyCode;
-
-    if (key === 27) { // esc
+    const action = shortcuts[ev.keyCode];
+    if (action && !hasModifier(ev) && !isActivation(ev)) {
         dropEvent(ev);
-        exit(); // eslint-disable-line no-use-before-define
-    } else if (key === 8 || key === 37) { // backspace, left
-        dropEvent(ev);
-        prev();
-    } else if (key === 13 || key === 32 || key === 39) { // enter, space, right
-        dropEvent(ev);
-        next();
-    } else if (key === 70) { // f
-        dropEvent(ev);
-        toggleFullscreen();
+        action();
     }
 };
 
 const enter = () => {
+    opener = win.document.activeElement;
     dom('#pv-container').clr();
     dom('#pv-overlay').show();
     dom(win).on('keydown', onKeydown);
@@ -205,6 +220,10 @@ const exit = () => {
     dom('#pv-container').clr();
     dom('#pv-overlay').hide();
     dom(win).off('keydown', onKeydown);
+    if (opener) {
+        opener.focus({preventScroll: true});
+        opener = null;
+    }
 };
 
 const Session = (items, idx, load, adjust) => {
@@ -244,6 +263,8 @@ Session.prototype = {
                     dom('#pv-container').clr().app($content).show();
                     showSpinner(false);
                     updateGui();
+                    // the keys scroll a text that has the focus
+                    dom(textPreviews).each(el => el.focus({preventScroll: true}));
                 }
             });
     },
@@ -291,8 +312,8 @@ const init = () => {
         })
         .on('mousedown', dropMouseEvent)
         .on('mousemove', dropMouseEvent)
-        .on('keydown', dropEvent)
-        .on('keypress', dropEvent);
+        .on('keydown', dropKeyEvent)
+        .on('keypress', dropKeyEvent);
 
     dom('#pv-spinner').hide();
     dom('#pv-bar-prev, #pv-prev-area').on('click', prev);

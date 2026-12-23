@@ -6,6 +6,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 ## Unreleased
 
+- Scroll the text in a preview with the arrow, page, Home and End keys, and
+  leave key combinations such as Ctrl+F, Cmd+F or Alt+Left to the browser
+  while a preview is open; Ctrl+F toggled the fullscreen mode.
 - Show the Alpine logo as the icon of apk files.
 - Center the selection box between the edge of the row and the icon in the
   details view; it was stuck to the top left corner of the row.
