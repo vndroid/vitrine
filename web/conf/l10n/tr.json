@@ -21,6 +21,12 @@
     "view": "Görünüm",
     "info": "Bilgi",
 
+    "close": "kapat",
+    "fullscreen": "tam ekran",
+    "next": "sonraki",
+    "previous": "önceki",
+    "openInTab": "yeni sekmede aç",
+
     "pkgLicense": "Lisans",
     "pkgHomepage": "Ana sayfa",
     "pkgMaintainer": "Bakımcı",

@@ -22,6 +22,12 @@
     "view": "Skats",
     "info": "Informācija",
 
+    "close": "aizvērt",
+    "fullscreen": "pilnekrāna režīms",
+    "next": "nākamais",
+    "previous": "iepriekšējais",
+    "openInTab": "atvērt jaunā cilnē",
+
     "pkgLicense": "Licence",
     "pkgHomepage": "Mājaslapa",
     "pkgMaintainer": "Uzturētājs",

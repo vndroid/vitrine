@@ -22,6 +22,12 @@
     "view": "ビュー",
     "info": "情報",
 
+    "close": "閉じる",
+    "fullscreen": "全画面表示",
+    "next": "次へ",
+    "previous": "前へ",
+    "openInTab": "新しいタブで開く",
+
     "pkgLicense": "ライセンス",
     "pkgHomepage": "ホームページ",
     "pkgMaintainer": "メンテナー",

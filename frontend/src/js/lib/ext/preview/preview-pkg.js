@@ -34,10 +34,7 @@ const tpl =
             <dl class="pkg-fields"></dl>
             <div class="pkg-description"></div>
             <div class="pkg-relations"></div>
-            <div class="pkg-foot">
-                <span class="l10n-pkgNote"></span>
-                <a class="pkg-download l10n-download"></a>
-            </div>
+            <div class="pkg-foot l10n-pkgNote"></div>
         </div>`;
 const relationTpl =
         `<details>
@@ -100,7 +97,6 @@ const render = (item, info) => {
     addField($fields, 'Compression', info.compression);
     each(info.relations || [], relation => addRelation($el.find('.pkg-relations'), relation));
 
-    $el.find('.pkg-download').attr('href', item.absHref).attr('download', item.label);
     event.pub('l10n.refresh', $el);
     return $el;
 };
@@ -125,5 +121,5 @@ const adjust = () => {
 };
 
 if (settings.preview?.enabled !== false && settings['preview-pkg']?.enabled) {
-    preview.register(['ar-apk', 'ar-deb', 'ar-rpm'], load, adjust);
+    preview.register(['ar-apk', 'ar-deb', 'ar-rpm'], load, adjust, true);
 }

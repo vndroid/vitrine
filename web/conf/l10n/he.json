@@ -22,6 +22,12 @@
     "view": "תצוגה",
     "info": "מידע",
 
+    "close": "סגירה",
+    "fullscreen": "מסך מלא",
+    "next": "הבא",
+    "previous": "הקודם",
+    "openInTab": "פתיחה בכרטיסייה חדשה",
+
     "pkgLicense": "רישיון",
     "pkgHomepage": "דף הבית",
     "pkgMaintainer": "מתחזק",

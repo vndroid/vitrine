@@ -22,6 +22,12 @@
     "view": "Visualização",
     "info": "Informações",
 
+    "close": "fechar",
+    "fullscreen": "tela cheia",
+    "next": "próximo",
+    "previous": "anterior",
+    "openInTab": "abrir em uma nova aba",
+
     "pkgLicense": "Licença",
     "pkgHomepage": "Página web",
     "pkgMaintainer": "Mantenedor",

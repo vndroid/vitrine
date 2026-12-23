@@ -22,6 +22,12 @@
     "view": "Vaade",
     "info": "Info",
 
+    "close": "sulge",
+    "fullscreen": "täisekraan",
+    "next": "järgmine",
+    "previous": "eelmine",
+    "openInTab": "ava uuel vahelehel",
+
     "pkgLicense": "Litsents",
     "pkgHomepage": "Koduleht",
     "pkgMaintainer": "Hooldaja",

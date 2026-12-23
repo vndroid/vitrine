@@ -22,6 +22,12 @@
     "view": "Zobrazení",
     "info": "Informace",
 
+    "close": "zavřít",
+    "fullscreen": "celá obrazovka",
+    "next": "další",
+    "previous": "předchozí",
+    "openInTab": "otevřít na nové kartě",
+
     "pkgLicense": "Licence",
     "pkgHomepage": "Domovská stránka",
     "pkgMaintainer": "Správce",

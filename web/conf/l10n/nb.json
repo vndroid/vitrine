@@ -21,6 +21,12 @@
     "view": "Visning",
     "info": "Info",
 
+    "close": "lukk",
+    "fullscreen": "fullskjerm",
+    "next": "neste",
+    "previous": "forrige",
+    "openInTab": "åpne i en ny fane",
+
     "pkgLicense": "Lisens",
     "pkgHomepage": "Hjemmeside",
     "pkgMaintainer": "Vedlikeholder",

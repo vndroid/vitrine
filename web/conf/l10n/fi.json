@@ -22,6 +22,12 @@
     "view": "Näkymä",
     "info": "Tiedot",
 
+    "close": "sulje",
+    "fullscreen": "koko näyttö",
+    "next": "seuraava",
+    "previous": "edellinen",
+    "openInTab": "avaa uudessa välilehdessä",
+
     "pkgLicense": "Lisenssi",
     "pkgHomepage": "Kotisivu",
     "pkgMaintainer": "Ylläpitäjä",

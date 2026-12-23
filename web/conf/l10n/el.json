@@ -22,6 +22,12 @@
     "view": "Προβολή",
     "info": "Πληροφορίες",
 
+    "close": "κλείσιμο",
+    "fullscreen": "πλήρης οθόνη",
+    "next": "επόμενο",
+    "previous": "προηγούμενο",
+    "openInTab": "άνοιγμα σε νέα καρτέλα",
+
     "pkgLicense": "Άδεια",
     "pkgHomepage": "Ιστοσελίδα",
     "pkgMaintainer": "Συντηρητής",

@@ -22,6 +22,12 @@
     "view": "Изглед",
     "info": "Информация",
 
+    "close": "затваряне",
+    "fullscreen": "цял екран",
+    "next": "следващ",
+    "previous": "предишен",
+    "openInTab": "отваряне в нов раздел",
+
     "pkgLicense": "Лиценз",
     "pkgHomepage": "Уебсайт",
     "pkgMaintainer": "Поддържа се от",

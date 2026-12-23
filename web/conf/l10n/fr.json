@@ -22,6 +22,12 @@
     "view": "Disposition",
     "info": "Informations",
 
+    "close": "fermer",
+    "fullscreen": "plein écran",
+    "next": "suivant",
+    "previous": "précédent",
+    "openInTab": "ouvrir dans un nouvel onglet",
+
     "pkgLicense": "Licence",
     "pkgHomepage": "Page d'accueil",
     "pkgMaintainer": "Responsable",

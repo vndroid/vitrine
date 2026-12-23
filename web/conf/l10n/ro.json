@@ -21,6 +21,12 @@
     "view": "Vizualizare",
     "info": "Informații",
 
+    "close": "închide",
+    "fullscreen": "ecran complet",
+    "next": "următorul",
+    "previous": "anteriorul",
+    "openInTab": "deschide într-o filă nouă",
+
     "pkgLicense": "Licență",
     "pkgHomepage": "Pagină web",
     "pkgMaintainer": "Responsabil",

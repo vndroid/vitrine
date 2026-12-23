@@ -22,6 +22,12 @@
     "view": "Ansicht",
     "info": "Info",
 
+    "close": "schließen",
+    "fullscreen": "Vollbild",
+    "next": "nächste",
+    "previous": "vorherige",
+    "openInTab": "in neuem Tab öffnen",
+
     "pkgLicense": "Lizenz",
     "pkgHomepage": "Homepage",
     "pkgMaintainer": "Betreuer",

@@ -22,6 +22,12 @@
     "view": "Prikaz",
     "info": "Informacije",
 
+    "close": "zatvori",
+    "fullscreen": "cijeli zaslon",
+    "next": "sljedeće",
+    "previous": "prethodno",
+    "openInTab": "otvori u novoj kartici",
+
     "pkgLicense": "Licenca",
     "pkgHomepage": "Početna stranica",
     "pkgMaintainer": "Održavatelj",

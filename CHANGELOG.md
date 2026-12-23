@@ -65,6 +65,13 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   others) to sRGB for thumbnails and previews. The profile was ignored, which
   changed the colors. Profiles that consist of tables, like those for CMYK, are
   still ignored. The thumbnails of all images are created again once.
+- Show the names of the buttons in the bar of the previews when the mouse is
+  over them.
+- Remove the download button from the panel with the details of a package. The
+  bar has the same button, so all previews work alike now. For a package it is
+  named "download", for other files "open in a new tab", and the bar stays
+  visible for packages in the fullscreen mode, where it was hidden after 2
+  seconds.
 
 ## 0.6.0 - 2026-12-23
 

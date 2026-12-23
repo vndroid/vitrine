@@ -22,6 +22,12 @@
     "view": "檢視",
     "info": "資訊",
 
+    "close": "關閉",
+    "fullscreen": "全螢幕",
+    "next": "下一個",
+    "previous": "上一個",
+    "openInTab": "在新分頁開啟",
+
     "pkgLicense": "授權條款",
     "pkgHomepage": "首頁",
     "pkgMaintainer": "維護者",

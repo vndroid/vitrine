@@ -22,6 +22,12 @@
     "view": "Pogled",
     "info": "Podatki",
 
+    "close": "zapri",
+    "fullscreen": "celozaslonski način",
+    "next": "naslednja",
+    "previous": "prejšnja",
+    "openInTab": "odpri v novem zavihku",
+
     "pkgLicense": "Licenca",
     "pkgHomepage": "Domača stran",
     "pkgMaintainer": "Vzdrževalec",

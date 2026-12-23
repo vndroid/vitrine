@@ -22,6 +22,12 @@
     "view": "दृश्य",
     "info": "जानकारी",
 
+    "close": "बंद करें",
+    "fullscreen": "पूर्ण स्क्रीन",
+    "next": "अगला",
+    "previous": "पिछला",
+    "openInTab": "नए टैब में खोलें",
+
     "pkgLicense": "लाइसेंस",
     "pkgHomepage": "होमपेज",
     "pkgMaintainer": "अनुरक्षक",

@@ -22,6 +22,12 @@
     "view": "보기",
     "info": "정보",
 
+    "close": "닫기",
+    "fullscreen": "전체 화면",
+    "next": "다음",
+    "previous": "이전",
+    "openInTab": "새 탭에서 열기",
+
     "pkgLicense": "라이선스",
     "pkgHomepage": "홈페이지",
     "pkgMaintainer": "관리자",

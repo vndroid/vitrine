@@ -22,6 +22,12 @@
     "view": "Układ",
     "info": "Informacje",
 
+    "close": "zamknij",
+    "fullscreen": "pełny ekran",
+    "next": "następny",
+    "previous": "poprzedni",
+    "openInTab": "otwórz w nowej karcie",
+
     "pkgLicense": "Licencja",
     "pkgHomepage": "Strona domowa",
     "pkgMaintainer": "Opiekun",

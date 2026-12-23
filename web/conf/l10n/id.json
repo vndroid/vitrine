@@ -22,6 +22,12 @@
     "view": "Tampil",
     "info": "Informasi",
 
+    "close": "tutup",
+    "fullscreen": "layar penuh",
+    "next": "berikutnya",
+    "previous": "sebelumnya",
+    "openInTab": "buka di tab baru",
+
     "pkgLicense": "Lisensi",
     "pkgHomepage": "Beranda",
     "pkgMaintainer": "Pemelihara",

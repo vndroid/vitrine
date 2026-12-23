@@ -22,6 +22,12 @@
     "view": "Vista",
     "info": "Información",
 
+    "close": "cerrar",
+    "fullscreen": "pantalla completa",
+    "next": "siguiente",
+    "previous": "anterior",
+    "openInTab": "abrir en una pestaña nueva",
+
     "pkgLicense": "Licencia",
     "pkgHomepage": "Página web",
     "pkgMaintainer": "Responsable",

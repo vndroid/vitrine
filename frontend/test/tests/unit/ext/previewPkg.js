@@ -21,6 +21,7 @@ Object.assign(config, {
 await import('../../../../src/js/lib/ext/l10n.js');
 const {default: preview} = await import('../../../../src/js/lib/ext/preview/preview.js');
 await import('../../../../src/js/lib/ext/preview/preview-pkg.js');
+preview.register(['img-png'], async () => dom('<img/>'));
 const overlay = doc.getElementById('pv-overlay');
 
 const info = {
@@ -43,7 +44,7 @@ const text = selector => dom(selector).text();
 
 // Shows a list with the packages and opens the first one; answer(href)
 // returns what the server sends.
-const open = async (names, answer) => {
+const open = async (names, answer, type = 'ar-deb') => {
     const requests = [];
     server.request = async ({pkg}) => {
         requests.push(pkg);
@@ -53,7 +54,7 @@ const open = async (names, answer) => {
     doc.body.appendChild(overlay);
     const items = names.map(label => {
         const $view = dom('<li class="item"><a href="#"></a></li>').appTo('#items');
-        const item = {label, type: 'ar-deb', absHref: '/' + label, size: 1000, icon: 'x.svg', $view};
+        const item = {label, type, absHref: '/' + label, size: 1000, icon: 'x.svg', $view};
         $view[0]._item = item;
         return item;
     });
@@ -83,9 +84,42 @@ test('ext.preview-pkg shows the metadata', async () => {
     assert.deepEqual(dom('.pkg-rel').map(el => el.textContent), ['Pre-Depends', 'Depends']);
     assert.deepEqual(dom('.pkg-count').map(el => el.textContent), ['1', '13 / 4213']);
     assert.deepEqual(dom('#pv-content-pkg details').map(el => el.open), [true, false], 'long lists start closed');
-    assert.equal(dom('.pkg-download').attr('href'), '/hello.deb');
-    assert.equal(dom('.pkg-download').attr('download'), 'hello.deb');
-    assert.equal(text('.pkg-download'), 'download');
+    preview.exit();
+});
+
+test('ext.preview shows what the buttons of the bar do', async () => {
+    const link = () => ['href', 'target', 'download'].map(key => dom('#pv-bar-raw a').attr(key));
+    const tips = () => dom('#pv-buttons .bar-tip').map(el => el.textContent);
+
+    await open(['hello.deb'], () => ({pkg: info}));
+    assert.deepEqual(link(), ['/hello.deb', null, 'hello.deb'], 'the browser can\'t show a package');
+    assert.deepEqual(tips(), ['close', 'download', 'full screen', 'next', 'previous']);
+    preview.exit();
+
+    await open(['photo.png'], () => ({}), 'img-png');
+    assert.deepEqual(link(), ['/photo.png', '_blank', null]);
+    assert.deepEqual(tips(), ['close', 'open in a new tab', 'full screen', 'next', 'previous']);
+    preview.exit();
+
+    await open(['hello.deb'], () => ({pkg: info}));
+    assert.deepEqual(link(), ['/hello.deb', null, 'hello.deb'], 'also after an image');
+    preview.exit();
+});
+
+test('ext.preview keeps the bar for a package in the fullscreen mode', async () => {
+    const isShown = () => !dom('#pv-bottombar').isHidden();
+
+    // the content of the first one comes when the bar is already hidden
+    await open(['a.deb', 'b.deb'], () => wait(2300).then(() => ({pkg: info})));
+    press(doc.body, 70);
+    await wait(2100);
+    assert.equal(isShown(), false, 'hidden after 2 seconds, like for an image');
+    await wait(400);
+    assert.equal(text('.pkg-name'), 'hello');
+    assert.equal(isShown(), true, 'back with the package');
+    await wait(2100);
+    assert.equal(isShown(), true, 'and it stays');
+    press(doc.body, 70);
     preview.exit();
 });
 
@@ -101,7 +135,7 @@ test('ext.preview-pkg shows untrusted values as text only', async () => {
     const $panel = dom('#pv-content-pkg');
     assert.equal($panel.length, 1);
     assert.equal($panel.find('img').length, 1, 'only the icon');
-    assert.deepEqual($panel.find('a').map(el => el.className), ['pkg-download l10n-download'], 'no other link');
+    assert.equal($panel.find('a').length, 0, 'no link');
     assert.equal($panel.find('.pkg-name').text(), evil + 'name');
     assert.equal($panel.find('li').text(), evil);
     assert.equal(dom('.pkg-fields dd').map(el => el.textContent).includes(script), true, 'the address is there as text');

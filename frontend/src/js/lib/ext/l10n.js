@@ -39,6 +39,12 @@ const defaultTranslations = {
     view: 'View',
     info: 'Info',
 
+    close: 'close',
+    fullscreen: 'full screen',
+    next: 'next',
+    previous: 'previous',
+    openInTab: 'open in a new tab',
+
     pkgLicense: 'License',
     pkgHomepage: 'Homepage',
     pkgMaintainer: 'Maintainer',

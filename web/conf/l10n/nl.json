@@ -22,6 +22,12 @@
     "view": "Bekijk",
     "info": "Info",
 
+    "close": "sluiten",
+    "fullscreen": "volledig scherm",
+    "next": "volgende",
+    "previous": "vorige",
+    "openInTab": "openen in een nieuw tabblad",
+
     "pkgLicense": "Licentie",
     "pkgHomepage": "Website",
     "pkgMaintainer": "Beheerder",

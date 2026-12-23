@@ -22,6 +22,12 @@
     "view": "Aansig",
     "info": "Inligting",
 
+    "close": "sluit",
+    "fullscreen": "volskerm",
+    "next": "volgende",
+    "previous": "vorige",
+    "openInTab": "open in 'n nuwe oortjie",
+
     "pkgLicense": "Lisensie",
     "pkgHomepage": "Tuisblad",
     "pkgMaintainer": "Instandhouer",

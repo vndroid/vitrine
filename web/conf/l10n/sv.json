@@ -21,6 +21,12 @@
     "view": "Vy",
     "info": "Information",
 
+    "close": "stäng",
+    "fullscreen": "helskärm",
+    "next": "nästa",
+    "previous": "föregående",
+    "openInTab": "öppna i en ny flik",
+
     "pkgLicense": "Licens",
     "pkgHomepage": "Webbplats",
     "pkgMaintainer": "Ansvarig",

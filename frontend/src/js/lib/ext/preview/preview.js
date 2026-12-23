@@ -23,18 +23,21 @@ const overlayTpl =
             <div id="pv-next-area" class="hof"><img src="${resource.image('preview-next')}"/></div>
             <div id="pv-bottombar" class="clearfix hof">
                 <ul id="pv-buttons">
-                    <li id="pv-bar-close" class="bar-right bar-button"><img src="${resource.image('preview-close')}"/></li>
-                    <li id="pv-bar-raw" class="bar-right"><a class="bar-button" target="_blank"><img src="${resource.image('preview-raw')}"/></a></li>
-                    <li id="pv-bar-fullscreen" class="bar-right bar-button"><img src="${resource.image('preview-fullscreen')}"/></li>
-                    <li id="pv-bar-next" class="bar-right bar-button"><img src="${resource.image('preview-next')}"/></li>
+                    <li id="pv-bar-close" class="bar-right bar-button"><img src="${resource.image('preview-close')}"/><span class="bar-tip l10n-close"></span></li>
+                    <li id="pv-bar-raw" class="bar-right"><a class="bar-button" target="_blank"><img src="${resource.image('preview-raw')}"/></a><span class="bar-tip"></span></li>
+                    <li id="pv-bar-fullscreen" class="bar-right bar-button"><img src="${resource.image('preview-fullscreen')}"/><span class="bar-tip l10n-fullscreen"></span></li>
+                    <li id="pv-bar-next" class="bar-right bar-button"><img src="${resource.image('preview-next')}"/><span class="bar-tip l10n-next"></span></li>
                     <li id="pv-bar-idx" class="bar-right bar-label"></li>
-                    <li id="pv-bar-prev" class="bar-right bar-button"><img src="${resource.image('preview-prev')}"/></li>
+                    <li id="pv-bar-prev" class="bar-right bar-button"><img src="${resource.image('preview-prev')}"/><span class="bar-tip l10n-previous"></span></li>
                 </ul>
             </div>
         </div>`;
 const storekey = 'ext/preview';
 // previews with text to select, copy and scroll
 const textPreviews = '#pv-content-txt, #pv-content-pkg';
+// previews that keep the bar in the fullscreen mode: the pointer events in the
+// iframe of a PDF can't show it again, and a package is downloaded with it
+const barPreviews = '#pv-content-pdf, #pv-content-pkg';
 
 let isFullscreen = store.get(storekey) || false;
 let userAliveTimeoutId = null;
@@ -71,7 +74,7 @@ const updateGui = () => {
     const winHeight = docEl.clientHeight;
     const margin = isFullscreen ? 0 : 20;
     // the bar must not cover what is at the bottom of these
-    const barHeight = isFullscreen && !dom('#pv-content-pdf, #pv-content-pkg')[0] ? 0 : 48;
+    const barHeight = isFullscreen && !dom(barPreviews)[0] ? 0 : 48;
 
     dom('#pv-container').css({
         width: winWidth - 2 * margin + 'px',
@@ -104,8 +107,18 @@ const setIndex = (idx, total) => {
     dom('#pv-bar-idx').text(`${idx}/${total}`).show();
 };
 
-const setRawLink = href => {
-    dom('#pv-bar-raw').show().find('a').attr('href', href);
+// The browser shows the file in a new tab. It can't show some files at all,
+// these are downloads.
+const setRawLink = (item, isDownload) => {
+    const $raw = dom('#pv-bar-raw').show();
+    const $link = $raw.find('a').attr('href', item.absHref);
+    if (isDownload) {
+        $link.rmAttr('target').attr('download', item.label);
+    } else {
+        $link.rmAttr('download').attr('target', '_blank');
+    }
+    $raw.find('.bar-tip').attr('class', 'bar-tip l10n-' + (isDownload ? 'download' : 'openInTab'));
+    event.pub('l10n.refresh', $raw);
 };
 
 const setLabels = labels => {
@@ -125,8 +138,7 @@ const userAlive = () => {
     $hof.show();
     if (isFullscreen) {
         userAliveTimeoutId = win.setTimeout(() => {
-            // Pointer events inside the PDF iframe cannot reveal the outer toolbar.
-            if (!dom('#pv-content-pdf')[0]) {
+            if (!dom(barPreviews)[0]) {
                 $hof.hide();
             }
         }, 2000);
@@ -231,8 +243,8 @@ const exit = () => {
     }
 };
 
-const Session = (items, idx, load, adjust) => {
-    const inst = Object.assign(Object.create(Session.prototype), {items, load, adjust});
+const Session = (items, idx, options) => {
+    const inst = Object.assign(Object.create(Session.prototype), {items, ...options});
     inst.setIdx(idx);
     return inst;
 };
@@ -243,7 +255,7 @@ Session.prototype = {
         this.item = this.items[this.idx];
 
         setIndex(this.idx + 1, this.items.length);
-        setRawLink(this.item.absHref);
+        setRawLink(this.item, this.isDownload);
         setLabels([this.item.label]);
 
         const item = this.item;
@@ -268,6 +280,9 @@ Session.prototype = {
                     dom('#pv-container').clr().app($content).show();
                     showSpinner(false);
                     updateGui();
+                    if (dom(barPreviews)[0]) {
+                        userAlive(); // the bar was hidden if it took long
+                    }
                     // the keys scroll a text that has the focus
                     dom(textPreviews).each(el => el.focus({preventScroll: true}));
                 }
@@ -279,7 +294,8 @@ Session.prototype = {
     }
 };
 
-const register = (types, load, adjust) => {
+// isDownload: the browser can't show these files itself
+const register = (types, load, adjust, isDownload = false) => {
     const initItem = item => {
         if (item.$view && includes(types, item.type)) {
             item.$view.find('a').on('click', ev => {
@@ -290,7 +306,7 @@ const register = (types, load, adjust) => {
                     return includes(types, matchedItem.type) ? matchedItem : null;
                 }));
 
-                session = Session(matchedItems, matchedItems.indexOf(item), load, adjust);
+                session = Session(matchedItems, matchedItems.indexOf(item), {load, adjust, isDownload});
                 enter();
             });
         }

@@ -22,6 +22,12 @@
     "view": "Nézet",
     "info": "Információ",
 
+    "close": "bezárás",
+    "fullscreen": "teljes képernyő",
+    "next": "következő",
+    "previous": "előző",
+    "openInTab": "megnyitás új lapon",
+
     "pkgLicense": "Licenc",
     "pkgHomepage": "Honlap",
     "pkgMaintainer": "Karbantartó",
