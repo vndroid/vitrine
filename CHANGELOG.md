@@ -44,6 +44,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Show the download button at the right end of the top bar. It appeared in
   front of the filter and search buttons and moved them and the breadcrumb with
   every first and last selected file.
+- Add the time zone data to the Docker image, so that `TZ` works: it sets the
+  time zone of the log and of the page for browsers without JavaScript. The
+  default is still UTC.
 
 ## 0.6.0 - 2026-12-23
 

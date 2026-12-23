@@ -18,7 +18,7 @@ RUN CGO_ENABLED=0 go build -trimpath -tags netgo -ldflags "-s -w \
 FROM alpine:3.24 AS runtime
 # ffmpeg: video thumbnails; imagemagick + ghostscript: pdf/ps thumbnails,
 # imagemagick-heic: AVIF/HEIC thumbnails, imagemagick-jpeg: jpeg output;
-# coreutils: "du" for foldersize.type "shell-du"
+# coreutils: "du" for foldersize.type "shell-du"; tzdata: time zones for TZ
 # vitrine runs as uid/gid 1000, which matches the first user of most hosts,
 # so mounted config files may stay private (0600). www-data (uid/gid 82,
 # the web server user of Alpine) exists too and vitrine is a member of its
@@ -26,7 +26,7 @@ FROM alpine:3.24 AS runtime
 # readable, and /cache is writable for both (setgid keeps the group).
 # "docker run --user www-data" runs vitrine as that user instead.
 RUN apk upgrade --no-cache \
- && apk add --no-cache --upgrade ffmpeg imagemagick imagemagick-heic imagemagick-jpeg ghostscript coreutils \
+ && apk add --no-cache --upgrade ffmpeg imagemagick imagemagick-heic imagemagick-jpeg ghostscript coreutils tzdata \
       libcrypto3 libssl3 zlib \
  && addgroup -S -g 1000 vitrine && adduser -S -u 1000 -G vitrine -H vitrine \
  && adduser -S -u 82 -G www-data -H www-data \

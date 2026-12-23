@@ -102,6 +102,9 @@ docker run -d -p 8080:8080 \
 The image bundles `ffmpeg`, ImageMagick, and Ghostscript for video and PDF
 thumbnails. The shared directory can safely be mounted read-only.
 
+Timestamps in the log and on the basic page for browsers without JavaScript are
+in UTC. Set `TZ` to use another time zone, e.g., `-e TZ=America/New_York`.
+
 #### User permissions & shared cache
 
 By default, the container runs as `vitrine` (UID/GID `1000`, matching the first
