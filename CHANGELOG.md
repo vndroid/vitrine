@@ -4,6 +4,14 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Let slow clients receive the end of a download when vitrine is stopped in
+  Docker: the network of the container disappears together with the process,
+  which lost several megabytes that were still on their way. Stopping still
+  takes at most 10 seconds, but may take them more often; downloads that
+  need longer are cut off as before.
+
 ## 0.6.0 - 2026-12-23
 
 - Show the details of rpm, deb and apk (Alpine) packages on click: version,

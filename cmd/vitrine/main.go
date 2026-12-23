@@ -3,6 +3,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"errors"
 	"flag"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/vndroid/vitrine/internal/auth"
 	"github.com/vndroid/vitrine/internal/config"
+	"github.com/vndroid/vitrine/internal/drain"
 	"github.com/vndroid/vitrine/internal/server"
 	"github.com/vndroid/vitrine/internal/tree"
 	"github.com/vndroid/vitrine/internal/validate"
@@ -151,7 +153,6 @@ func run(args []string) error {
 		handler = srv.AccessLog(srv, log)
 	}
 	httpSrv := &http.Server{
-		Addr:              *listen,
 		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second, // includes the API request body
@@ -180,10 +181,14 @@ func run(args []string) error {
 			}
 		}
 	}()
+	ln, err := drain.Listen(cmp.Or(*listen, ":http")) // the default of net/http
+	if err != nil {
+		return err
+	}
 	errc := make(chan error, 1)
 	go func() {
 		log.Info("vitrine started", "version", buildVersion(), "listen", *listen, "root", tr.Root(), "base", base+"/")
-		errc <- httpSrv.ListenAndServe()
+		errc <- httpSrv.Serve(ln)
 	}()
 	select {
 	case err := <-errc:
@@ -193,7 +198,11 @@ func run(args []string) error {
 	log.Info("shutting down")
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	return httpSrv.Shutdown(shutdownCtx)
+	if err := httpSrv.Shutdown(shutdownCtx); err != nil {
+		return err
+	}
+	ln.Wait(shutdownCtx) // slow clients are still receiving
+	return nil
 }
 
 // passwd reads a password (without echo on a terminal) and prints its
