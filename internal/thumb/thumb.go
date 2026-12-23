@@ -333,7 +333,7 @@ func writeAtomic(path string, write func(*os.File) error) error {
 }
 
 func (s *Service) thumb(real string, source *os.File, info os.FileInfo, fileType, category string, width, height int) (string, bool) {
-	id := sourceID(real, info)
+	id := sourceID(category, real, info)
 	src := checkedSource{id, real, source, info}
 	name := fmt.Sprintf("thumb-%s-%dx%d.jpg", id, width, height)
 	path := filepath.Join(s.dir, name)
@@ -426,7 +426,8 @@ func (s *Service) captureMov(src checkedSource, fileType string) (string, bool) 
 
 // captureImage converts images Go can't decode (AVIF, HEIC, ICO, JPEG 2000,
 // JPEG XL, TGA, TIFF, PSD) to JPEG with ImageMagick. Transparent areas
-// become white, CMYK is converted to sRGB.
+// become white, CMYK is converted to sRGB. Of the metadata only the color
+// profile is kept: render converts the colors.
 func (s *Service) captureImage(src checkedSource, format string) (string, bool) {
 	if src.info.Size() > maxMagickSourceBytes || !s.hasCmd("magick") {
 		return "", false
@@ -437,7 +438,7 @@ func (s *Service) captureImage(src checkedSource, format string) (string, bool) 
 		resize := fmt.Sprintf("%dx%d>", maxThumbDimension, maxThumbDimension)
 		args := append([]string{"magick"}, magickLimits...)
 		args = append(args, in, "-auto-orient", "-colorspace", "sRGB", "-background", "white", "-alpha", "remove", "-alpha", "off",
-			"-resize", resize, "-quality", "90", "-strip", "jpg:"+dest)
+			"-resize", resize, "-quality", "90", "+profile", "!icc,*", "+set", "comment", "jpg:"+dest)
 		return [][]string{args}
 	})
 }

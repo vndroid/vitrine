@@ -32,9 +32,10 @@ var errSource = errors.New("thumb: unsupported or too large image")
 // render decodes an image and returns a width x height thumbnail, cropped
 // like h5fs (horizontally centered, top aligned) on a white background.
 // A height of 0 returns a proportional sample of at most width pixels on
-// the longer side. EXIF orientation is applied. With useExif the JPEG's
-// embedded EXIF thumbnail is used instead of decoding the whole photo,
-// if it is large enough and has the photo's aspect ratio.
+// the longer side. EXIF orientation is applied and colors are converted to
+// sRGB. With useExif the JPEG's embedded EXIF thumbnail is used instead of
+// decoding the whole photo, if it is large enough and has the photo's
+// aspect ratio.
 func render(f *os.File, width, height int, useExif bool) (*image.RGBA, error) {
 	fi, err := f.Stat()
 	if err != nil || fi.Size() <= 0 || fi.Size() > maxSourceBytes {
@@ -46,17 +47,20 @@ func render(f *os.File, width, height int, useExif bool) (*image.RGBA, error) {
 		cfg.Width*cfg.Height > maxSourcePixels {
 		return nil, errSource
 	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return nil, err
+	}
 	o := 1
 	var src image.Image
+	var profile []byte
 	if format == "jpeg" {
-		if _, err := f.Seek(0, io.SeekStart); err != nil {
-			return nil, err
-		}
-		info := jpegExif(f)
-		o = info.orientation
+		info := jpegMetadata(f)
+		o, profile = info.orientation, info.profile
 		if useExif && height != 0 && info.thumb != nil {
 			src = embeddedThumb(info, cfg, width, height)
 		}
+	} else {
+		profile = embeddedProfile(f, format)
 	}
 	if src == nil {
 		if _, err := f.Seek(0, io.SeekStart); err != nil {
@@ -64,6 +68,9 @@ func render(f *os.File, width, height int, useExif bool) (*image.RGBA, error) {
 		}
 		if src, _, err = image.Decode(f); err != nil {
 			return nil, errSource
+		}
+		if format == "webp" {
+			expandRange(src)
 		}
 	}
 
@@ -106,12 +113,15 @@ func render(f *os.File, width, height int, useExif bool) (*image.RGBA, error) {
 	dst := image.NewRGBA(image.Rect(0, 0, pw, ph))
 	draw.Draw(dst, dst.Bounds(), image.NewUniform(color.White), image.Point{}, draw.Src)
 	xdraw.CatmullRom.Scale(dst, dst.Bounds(), src, crop, xdraw.Over, nil)
+	if t := parseProfile(profile); t != nil {
+		t.apply(dst)
+	}
 	return orient(dst, o), nil
 }
 
 // embeddedThumb decodes the EXIF thumbnail if it covers width x height
 // (no upscaling) and has the aspect ratio of the photo (no black bars).
-func embeddedThumb(info exifInfo, photo image.Config, width, height int) image.Image {
+func embeddedThumb(info jpegInfo, photo image.Config, width, height int) image.Image {
 	img, err := jpeg.Decode(bytes.NewReader(info.thumb))
 	if err != nil {
 		return nil
@@ -132,6 +142,35 @@ func embeddedThumb(info exifInfo, photo image.Config, width, height int) image.I
 		return nil
 	}
 	return img
+}
+
+// expandRange corrects the colors of a lossy WebP in place. They are stored
+// in the range of video (black is 16, white 235), but the decoder returns
+// them as if they used all 256 values like in a JPEG, which looks pale.
+func expandRange(img image.Image) {
+	var planes *image.YCbCr
+	switch m := img.(type) {
+	case *image.YCbCr:
+		planes = m
+	case *image.NYCbCrA:
+		planes = &m.YCbCr
+	default:
+		return // lossless: RGB
+	}
+	// from is stored for the value to, size values become 255
+	stretch := func(plane []uint8, from, to, size float64) {
+		var table [256]uint8
+		for i := range table {
+			v := (float64(i)-from)*255/size + to
+			table[i] = uint8(min(max(math.Round(v), 0), 255))
+		}
+		for i, v := range plane {
+			plane[i] = table[v]
+		}
+	}
+	stretch(planes.Y, 16, 0, 219)
+	stretch(planes.Cb, 128, 128, 224)
+	stretch(planes.Cr, 128, 128, 224)
 }
 
 func writeJPEG(path string, img image.Image) error {

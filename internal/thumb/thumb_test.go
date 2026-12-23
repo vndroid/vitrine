@@ -177,7 +177,7 @@ func TestEXIFOrientation(t *testing.T) {
 		// stored landscape, displayed portrait (rotate 90 degrees clockwise)
 		writeFile(t, p, jpegWithOrientation(t, quadrants(200, 100), 6, bo))
 		f, _ := os.Open(p)
-		if o := jpegExif(f).orientation; o != 6 {
+		if o := jpegMetadata(f).orientation; o != 6 {
 			t.Fatalf("orientation = %d", o)
 		}
 		f.Close()
@@ -858,7 +858,7 @@ func TestMagickTransparencyIsWhite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	capture, ok := s.captureImage(checkedSource{sourceID(p, info), p, source, info}, "tiff")
+	capture, ok := s.captureImage(checkedSource{sourceID("img", p, info), p, source, info}, "tiff")
 	if !ok {
 		t.Fatal("conversion failed")
 	}
@@ -991,7 +991,7 @@ func openSource(t *testing.T, path string) checkedSource {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return checkedSource{sourceID(path, info), path, f, info}
+	return checkedSource{sourceID("img", path, info), path, f, info}
 }
 
 // A converter reads the checked file, not whatever is at the path now, from

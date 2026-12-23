@@ -59,6 +59,12 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   happened to the rest of a request that took longer than 30 seconds, for
   example in a folder with large scans. Pictures that are opened meanwhile wait
   too, instead of loading the original file.
+- Show thumbnails and previews of lossy WebP images with full contrast. They
+  were pale: black was dark gray and white was light gray.
+- Convert the colors of images with a color profile (Display P3, Adobe RGB and
+  others) to sRGB for thumbnails and previews. The profile was ignored, which
+  changed the colors. Profiles that consist of tables, like those for CMYK, are
+  still ignored. The thumbnails of all images are created again once.
 
 ## 0.6.0 - 2026-12-23
 

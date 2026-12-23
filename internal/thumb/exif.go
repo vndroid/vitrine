@@ -8,15 +8,20 @@ import (
 	"io"
 )
 
-// exifInfo is what vitrine reads from the EXIF data of a JPEG.
-type exifInfo struct {
+// jpegInfo is what vitrine reads from the metadata of a JPEG.
+type jpegInfo struct {
 	orientation int    // 1-8
 	thumb       []byte // embedded JPEG thumbnail, if any
+	profile     []byte // ICC profile, if any
 }
 
-// jpegExif reads the EXIF orientation and embedded thumbnail of a JPEG.
-func jpegExif(r io.Reader) exifInfo {
-	info := exifInfo{orientation: 1}
+// jpegMetadata reads the EXIF orientation, the embedded thumbnail and the
+// color profile of a JPEG.
+func jpegMetadata(r io.Reader) (info jpegInfo) {
+	info.orientation = 1
+	seenExif := false
+	var profile [][]byte
+	defer func() { info.profile = joinProfile(profile) }()
 	br := bufio.NewReader(io.LimitReader(r, 1<<20))
 	var soi [2]byte
 	if _, err := io.ReadFull(br, soi[:]); err != nil || soi != [2]byte{0xFF, 0xD8} {
@@ -41,7 +46,7 @@ func jpegExif(r io.Reader) exifInfo {
 		if size < 0 {
 			return info
 		}
-		if marker != 0xE1 {
+		if marker != 0xE1 && marker != 0xE2 {
 			if _, err := br.Discard(size); err != nil {
 				return info
 			}
@@ -51,15 +56,19 @@ func jpegExif(r io.Reader) exifInfo {
 		if _, err := io.ReadFull(br, seg); err != nil {
 			return info
 		}
-		if parseExif(seg, &info) {
-			return info
+		if marker == 0xE2 {
+			if len(seg) >= 14 && bytes.HasPrefix(seg, []byte("ICC_PROFILE\x00")) {
+				profile = append(profile, seg)
+			}
+		} else if !seenExif {
+			seenExif = parseExif(seg, &info)
 		}
 	}
 }
 
 // parseExif reads an APP1 segment ("Exif\0\0" + TIFF): the orientation of
 // IFD0 and the thumbnail of IFD1. It reports whether seg was EXIF.
-func parseExif(seg []byte, info *exifInfo) bool {
+func parseExif(seg []byte, info *jpegInfo) bool {
 	tiff, ok := bytes.CutPrefix(seg, []byte("Exif\x00\x00"))
 	if !ok || len(tiff) < 8 {
 		return false
