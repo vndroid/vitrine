@@ -53,6 +53,23 @@ const loaded = {
 let currentLang = loaded.en;
 
 
+// Translates the elements below $root: a class like "l10n-name" stands for
+// the text, "l10n_ph-name" for the placeholder. One query finds them all, a
+// large folder has more than 100,000 elements.
+const translate = $root => {
+    $root.find('[class*="l10n"]').each(el => {
+        each(dom(el).cls(), cls => {
+            const [, placeholder, key] = (/^l10n(_ph)?-(.+)$/).exec(cls) || [];
+            const value = currentLang[key];
+            if (value !== undefined && placeholder) {
+                el.setAttribute('placeholder', value);
+            } else if (value !== undefined) {
+                el.textContent = value;
+            }
+        });
+    });
+};
+
 const update = lang => {
     if (lang) {
         currentLang = lang;
@@ -62,10 +79,7 @@ const update = lang => {
     dom('#langs option').rmAttr(sel).rmProp(sel);
     dom('#langs .' + currentLang.isoCode).attr(sel, '').prop(sel, true);
 
-    each(currentLang, (value, key) => {
-        dom('.l10n-' + key).text(value);
-        dom('.l10n_ph-' + key).attr('placeholder', value);
-    });
+    translate(dom(win.document));
     format.setDefaultDateFormat(currentLang.dateFormat);
 
     dom('#items .item').each(el => {
@@ -140,7 +154,7 @@ const init = () => {
         localize(langs, settings.lang, settings.useBrowserLang);
     });
     // content added later (e.g. previews) asks to be translated
-    event.sub('l10n.refresh', () => update());
+    event.sub('l10n.refresh', translate);
 };
 
 

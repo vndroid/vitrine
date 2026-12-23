@@ -5,8 +5,8 @@ import allsettings from '../../core/settings.js';
 import store from '../../core/store.js';
 const unsupportedTpl =
         `<div id="pv-content-unsupported">
-            <p class="l10n-previewUnsupported">The browser can't open this file.</p>
-            <a class="l10n-download">download</a>
+            <p class="l10n-previewUnsupported"></p>
+            <a class="l10n-download"></a>
         </div>`;
 const {each, isFn, dom, includes, compact, stopEvent} = util;
 
@@ -318,11 +318,7 @@ const replace = $content => {
 const unsupported = item => {
     const $el = dom(unsupportedTpl);
     $el.find('a').attr('href', item.absHref).attr('download', item.label);
-    global.window.setTimeout(() => {
-        event.pub('l10n.refresh');
-        // the translation changes the size, center it again
-        centerContent();
-    }, 0);
+    event.pub('l10n.refresh', $el);
     return $el;
 };
 
