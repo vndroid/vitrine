@@ -25,6 +25,12 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Show the custom header and footer together with the list. They came a moment
   later and pushed the list down, and the ones of the last folder stayed too
   long.
+- Give the tree a fixed width of 250 pixels. It was as wide as its longest name,
+  so the list beside it moved with every folder that was opened. Longer names
+  end with an ellipsis, a tooltip shows them.
+- Fit the columns of the list to the room beside the tree and the info panel
+  from the start. In small windows the date covered the names until the window
+  changed its size.
 
 ## 0.6.0 - 2026-12-23
 

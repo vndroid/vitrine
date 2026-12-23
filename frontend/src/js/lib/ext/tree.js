@@ -78,7 +78,7 @@ const update = item => {
     const $html = dom(itemTpl);
 
     $html.find('.indicator').on('click', onIndicatorClick);
-    $html.find('.label').text(item.label);
+    $html.find('.label').text(item.label).attr('title', item.label);
     location.setLink($html.find('a'), item);
 
     if (item.isCurrentFolder()) {

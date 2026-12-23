@@ -304,6 +304,10 @@ const init = () => {
     event.sub('location.refreshed', onLocationRefreshed);
     event.sub('resize', onResize);
     onResize();
+    // the tree and the info panel change the width without a resize
+    if (global.window.ResizeObserver) {
+        new global.window.ResizeObserver(onResize).observe(base.$content[0]);
+    }
 };
 
 init();

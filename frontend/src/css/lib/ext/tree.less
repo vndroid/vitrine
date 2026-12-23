@@ -5,11 +5,15 @@
 
     padding: 32px 32px 32px 16px;
     white-space: nowrap;
-    max-width: 250px;
+    // not the width of its content: the list beside it would move with every
+    // folder that is opened
+    width: 202px;
     overflow-x: hidden;
 
     a, a:active, a.visited {
         display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
         margin-left: 20px;
         padding: 3px 0;
         text-decoration: none;
