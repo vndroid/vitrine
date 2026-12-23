@@ -36,6 +36,11 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   clicked moved away from the mouse.
 - Keep the visible files in place when the automatic refresh adds or removes
   files above them.
+- Use the `md` and `lg` breakpoints of Bootstrap 5.3 for the layout, and list
+  them in the README. The tree is hidden in windows narrower than 768 pixels
+  and the info panel in windows narrower than 992 pixels; it was 700 pixels for
+  both, which left hardly any room for the list on tablets. Their buttons in
+  the sidebar are hidden with them.
 
 ## 0.6.0 - 2026-12-23
 

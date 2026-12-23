@@ -202,6 +202,7 @@
 
     /*
     Enable a generic info side bar.
+    It is not shown in windows narrower than 992 pixels.
 
     - show: boolean, initial visible to first time users
     - qrcode: boolean, show a QR-Code
@@ -443,6 +444,7 @@
     /*
     Show a folder tree.
     Note that this might affect performance significantly.
+    It is not shown in windows narrower than 768 pixels.
 
     - show: boolean, initial visible to first time users
     - maxSubfolders: number, max number of subfolders to show in tree

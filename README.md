@@ -207,6 +207,23 @@ Then verify your config with `vitrine validate -config <dir>`. Notes:
 - Changing or removing `passhash` invalidates all active admin sessions as soon
   as the configuration reloads.
 
+### Window widths
+
+The layout changes at the `md` and `lg` breakpoints of
+[Bootstrap 5.3](https://getbootstrap.com/docs/5.3/layout/breakpoints/):
+
+| Window width | Bootstrap | Layout |
+| --- | --- | --- |
+| Below 768 px | below `md` | File list only; the breadcrumb shows just the current folder, and previews have no arrows at the sides |
+| 768 px to 991 px | `md` | Folder tree and file list |
+| 992 px and wider | `lg` and up | Folder tree, file list and info panel |
+
+The folder tree and the info panel can also be switched off in the sidebar.
+
+The columns of the details view depend on the width of the file list, not of the
+window, so no Bootstrap breakpoint applies to them: the date is hidden when the
+list is narrower than 480 px, and the size too when it is narrower than 320 px.
+
 ## Security
 
 - **Reserved paths:** The `/-/` URL prefix is reserved for vitrine (such as

@@ -187,7 +187,7 @@ Please report this to https://github.com/markedjs/marked.`;if(e){let o="<p>An er
                 </div>
             </div>
             <div class="qrcode"/>
-        </div>`,C1=`<div class="block">
+        </div>`,C1=`<div id="info-settings" class="block">
             <h1 class="l10n-info">Info</h1>
             <div id="view-info" class="button view">
                 <img src="${pe.image("info-toggle")}" alt="view-info"/>
@@ -249,7 +249,7 @@ Please report this to https://github.com/markedjs/marked.`;if(e){let o="<p>An er
                 <span class="icon"><img src="${pe.icon("folder")}" alt="icon"/></span>
                 <span class="label"></span>
             </a>
-        </span>`,O0=`<div class="block">
+        </span>`,O0=`<div id="tree-settings" class="block">
             <h1 class="l10n-tree">Tree</h1>
             <div id="view-tree" class="button view">
                 <img src="${pe.image("tree-toggle")}" alt="view-tree"/>

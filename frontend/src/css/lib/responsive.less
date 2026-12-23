@@ -1,4 +1,4 @@
-@media only screen and (max-width: 700px) {
+@media only screen and (max-width: @below-md) {
     #crumbbar {
         .crumb:not(.active) {
             display: none;
@@ -15,7 +15,14 @@
         //     display: none;
         // }
     }
-    #tree, #info {
+    #tree, #tree-settings {
+        display: none !important;
+    }
+}
+
+// beside the tree and the info panel no room is left for the list
+@media only screen and (max-width: @below-lg) {
+    #info, #info-settings {
         display: none !important;
     }
 }
