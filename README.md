@@ -394,6 +394,28 @@ this by default under "Cache Level: Standard"; setting "Ignore Query String"
 defeats versioned URLs). Note that thumbnails (`/_vitrine/thumbs/`, cached for 5
 minutes), files in `ext/`, and the shared files themselves are not versioned.
 
+## Translations
+
+The interface is available in 35 languages. Each one has its own file,
+[`web/conf/l10n/<code>.json`](web/conf/l10n). English (`en.json`) is the
+reference: a text missing from another file is shown in English.
+
+**Native speakers wanted:** in every language except English and Chinese, the
+package details (`pkg...`), the message for files the browser can't open
+(`previewUnsupported`), and some other labels are machine translations that no
+native speaker has reviewed yet. If you speak one of these languages natively,
+your corrections are very welcome, even if it is just a single word:
+
+1. Edit the file of your language. Change only the text on the right, not the
+   name on the left. For a new language, copy `en.json` to `<code>.json` (e.g.,
+   `de` or `pt-br`) and set `lang` to the language's own name.
+2. To see the result, put the file in the `l10n` folder of your config directory
+   (see [Configuration](#configuration)) and choose the language in the sidebar.
+   `vitrine validate -config <dir>` finds syntax errors.
+3. Open a pull request, or
+   [open an issue](https://github.com/vndroid/vitrine/issues) with the corrected
+   texts if you prefer not to use Git.
+
 ## Development
 
 ```sh
