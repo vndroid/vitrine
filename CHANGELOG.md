@@ -18,6 +18,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   were `.bz2`, `.lzma`, and `.z` files, which have the type `ar` now. If you
   have your own `types.json`, move these files as well: they are no ZIP
   archives, so a click on them would only show that they can't be read.
+- Wrap long messages of the preview on phones. They were cut off on both sides,
+  like the one for Android apps in many languages.
 
 ## 0.6.3 - 2026-12-24
 
