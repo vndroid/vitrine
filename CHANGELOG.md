@@ -4,6 +4,12 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Add icons for ZIP, 7z, and RAR files.
+- Add the file type `ar-7z` for `.7z` files. They were of the type `ar-zip`, as
+  were `.bz2`, `.lzma`, and `.z` files, which have the type `ar` now.
+
 ## 0.6.3 - 2026-12-24
 
 - Add a dark color scheme. Pages follow the setting of the browser or operating
