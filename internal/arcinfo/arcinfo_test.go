@@ -310,9 +310,12 @@ func TestSevenZipHostile(t *testing.T) {
 			bytes.Repeat(num7(3<<20), 400), k7Digest, 0, pad),
 		"many parts": cat(folders(1, 1, 1, 0), bytes.Repeat(cat(k7SubStreams, k7NumUnpackStream, num7(1<<20), k7End), 100_000)),
 		"many properties": cat(k7Header, k7Files, num7(limit), k7EmptyStream, num7(125), pad[:125],
-			bytes.Repeat([]byte{k7EmptyFile, 0}, 1<<20), pad),
+			bytes.Repeat([]byte{k7EmptyFile, 0}, 1<<20), pad[:1<<20]),
 		"many files": cat(k7Header, k7Files, num7(1<<62), pad),
 	} {
+		if len(h) > maxHeader {
+			t.Fatalf("%s: a header of %d bytes is not read at all", name, len(h))
+		}
 		var before, after runtime.MemStats
 		runtime.ReadMemStats(&before)
 		start := time.Now()
