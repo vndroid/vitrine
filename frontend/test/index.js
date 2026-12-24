@@ -12,6 +12,7 @@ const run = async () => {
     await import('./tests/unit/core/event.js');
     await import('./tests/unit/core/format.js');
     await import('./tests/unit/core/store.js');
+    await import('./tests/unit/core/stylesheets.js');
     await import('./tests/unit/colors.js');
     await import('./tests/unit/pre.js');
     await import('./tests/unit/util/naturalCmp.js');

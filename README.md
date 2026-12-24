@@ -237,6 +237,40 @@ Leave the text color alone, or set one for each scheme with the CSS function
 `light-dark()`, e.g., `color: light-dark(#b00020, #ff8a80)`. Printed pages are
 always light.
 
+### Fonts
+
+Pages use the fonts Ubuntu and Ubuntu Mono, which browsers load from Google
+Fonts. A page waits for them for at most 0.3 seconds: if Google does not answer,
+visitors see the fonts of their system, and fonts that arrive later replace
+them.
+
+To load nothing from other servers and always use the fonts of the system:
+
+```json
+{"resources": {"styles": []}}
+```
+
+To use other fonts, or a mirror of Google Fonts, set the address of the
+stylesheet and the names of the fonts. Put fonts of the system at the end;
+`system-ui`, `sans-serif`, `serif`, and `monospace` are keywords for them:
+
+```json
+{
+    "resources": {
+        "styles": ["https://fonts.example.com/css2?family=Noto+Sans:wght@400;700&display=swap"]
+    },
+    "view": {"fonts": ["Noto Sans", "system-ui", "sans-serif"]}
+}
+```
+
+With `display=swap` in the address, text is visible while its font is on the
+way. Without it, Firefox shows no text for up to 3 seconds.
+
+This applies to all stylesheets of other servers in `resources.styles`: they
+take effect when they are loaded, and not at all without JavaScript. Put styles
+that a page needs from the start into `ext/`, together with your own fonts if
+you like.
+
 ### Window widths
 
 The layout changes at the `md` and `lg` breakpoints of

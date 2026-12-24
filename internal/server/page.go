@@ -57,7 +57,6 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, module, dir 
 		ColorSchemes: s.colorSchemes(),
 		Version:      s.version,
 		Homepage:     homepage,
-		HeadTags:     s.headTags(),
 	}
 	if module == "info" {
 		data.Title = "vitrine info page - " + s.version
@@ -66,6 +65,7 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, module, dir 
 		data.Fallback = s.isFallbackMode(r)
 		data.FallbackHTML = s.fallbackHTML(dir)
 	}
+	data.HeadTags = s.headTags(data.Fallback)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
 	if r.Method == http.MethodHead {
@@ -120,10 +120,24 @@ func (s *Server) fallbackHTML(dir string) template.HTML {
 
 // headTags renders "resources.styles", "resources.scripts" and the font
 // options. Relative resources point into the "ext" folder.
-func (s *Server) headTags() template.HTML {
+//
+// A browser shows nothing until all stylesheets are loaded, for up to a minute
+// if a server does not answer. The page must not depend on other servers, like
+// the one for the fonts: their stylesheets come with a media type that does not
+// apply, and the script (stylesheets.js) changes it when they are there. The
+// fallback mode has no script, so it has to do without them.
+func (s *Server) headTags(fallback bool) template.HTML {
 	var b strings.Builder
 	for _, href := range s.cfg.Strings("resources.styles") {
-		b.WriteString(`<link rel="stylesheet" href="` + html.EscapeString(s.extHref(href)) + `" class="x-head">`)
+		isOther := otherServerRe.MatchString(href)
+		if isOther && fallback {
+			continue
+		}
+		b.WriteString(`<link rel="stylesheet" href="` + html.EscapeString(s.extHref(href)) + `" class="x-head"`)
+		if isOther {
+			b.WriteString(` media="print" data-media="all"`)
+		}
+		b.WriteString(`>`)
 	}
 	for _, href := range s.cfg.Strings("resources.scripts") {
 		b.WriteString(`<script src="` + html.EscapeString(s.extHref(href)) + `" class="x-head"></script>`)
@@ -139,7 +153,10 @@ func (s *Server) headTags() template.HTML {
 	return template.HTML(b.String())
 }
 
-var absHrefRe = regexp.MustCompile(`(?i)^(https?://|/)`)
+var (
+	absHrefRe     = regexp.MustCompile(`(?i)^(https?://|/)`)
+	otherServerRe = regexp.MustCompile(`(?i)^(https?:)?//`)
+)
 
 func (s *Server) extHref(href string) string {
 	if absHrefRe.MatchString(href) {
@@ -148,11 +165,20 @@ func (s *Server) extHref(href string) string {
 	return s.publicHref() + "ext/" + href
 }
 
+// Keywords stand for a font of the system. In quotes they would be the name of
+// a font that does not exist, and the browser would take its standard font,
+// which has serifs.
+var fontKeywordRe = regexp.MustCompile(`(?i)^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-(serif|sans-serif|monospace|rounded))$`)
+
 // fontList quotes font names for CSS, dropping characters that could end
 // the string or the style element.
 func fontList(fonts []string) string {
 	quoted := make([]string, 0, len(fonts))
 	for _, f := range fonts {
+		if fontKeywordRe.MatchString(f) {
+			quoted = append(quoted, f)
+			continue
+		}
 		f = strings.Map(func(r rune) rune {
 			if r == '"' || r == '\\' || r == '<' || r == '>' || r < ' ' {
 				return -1

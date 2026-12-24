@@ -531,6 +531,41 @@ func TestHeadTagsEscaping(t *testing.T) {
 	}
 }
 
+// A server that does not answer must not hold up the page: the script applies
+// the stylesheets of other servers when they are loaded, and pages without a
+// script do not have them.
+func TestStylesOfOtherServers(t *testing.T) {
+	s, _ := newTestServer(t, fixtureOpts{options: `{"resources": {"styles": ["own.css", "/pub/a.css", "https://cdn.example/a.css?b&c", "//cdn.example/b.css", "HTTP://cdn.example/c.css"]}}`})
+	own := `<link rel="stylesheet" href="/_vitrine/public/ext/own.css" class="x-head"><link rel="stylesheet" href="/pub/a.css" class="x-head">`
+	other := `<link rel="stylesheet" href="https://cdn.example/a.css?b&amp;c" class="x-head" media="print" data-media="all">` +
+		`<link rel="stylesheet" href="//cdn.example/b.css" class="x-head" media="print" data-media="all">` +
+		`<link rel="stylesheet" href="HTTP://cdn.example/c.css" class="x-head" media="print" data-media="all">`
+	for _, target := range []string{"/", AdminPath} {
+		if body := do(s, "GET", target, "", nil).Body.String(); !strings.Contains(body, own+other+`<style`) {
+			t.Errorf("%s has other styles: %s", target, body)
+		}
+	}
+	body := do(s, "GET", "/", "", map[string]string{"User-Agent": "w3m"}).Body.String()
+	if !strings.Contains(body, own+`<style`) || strings.Contains(body, "cdn.example") {
+		t.Errorf("fallback has other styles: %s", body)
+	}
+}
+
+func TestFontList(t *testing.T) {
+	for _, tt := range []struct {
+		fonts []string
+		want  string
+	}{
+		{[]string{"Ubuntu", "Noto Sans TC", "system-ui", "sans-serif"}, `"Ubuntu","Noto Sans TC",system-ui,sans-serif`},
+		{[]string{"Monospace", "monospace 2", "serif;}", "ui-monospace"}, `Monospace,"monospace 2","serif;}",ui-monospace`},
+		{[]string{`a"b\c`, "</style>"}, `"abc","/style"`},
+	} {
+		if got := fontList(tt.fonts); got != tt.want {
+			t.Errorf("fontList(%q) = %s, want %s", tt.fonts, got, tt.want)
+		}
+	}
+}
+
 // The styles depend on the attribute of the page, the script replaces it with
 // the choice of the visitor if that one is allowed.
 func TestColorSchemes(t *testing.T) {

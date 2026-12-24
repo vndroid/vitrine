@@ -14,6 +14,18 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   and what visitors can select: `["light"]` keeps all pages as they were.
   Custom headers, footers, and stylesheets with fixed colors may need a change,
   see "Color scheme" in the README.
+- Do not leave pages blank while the server of the fonts does not answer. They
+  waited for up to a minute, now it is 0.3 seconds at most; then they use the
+  fonts of the system, and fonts that arrive later replace them. The same
+  applies to all stylesheets of other servers in `resources.styles`. Without
+  JavaScript, pages no longer use these.
+- Use the fonts of the system when Ubuntu is not available. Before, it was
+  Roboto, Helvetica, or Arial, and a font with serifs without them: keywords
+  like `sans-serif` and `monospace` in `view.fonts` and `view.fontsMono` had no
+  effect.
+- Add `display=swap` to the default address of the fonts, so text is visible
+  while its font is on the way. If your `options.json` has a copy of the old
+  address in `resources.styles`, replace it, see "Fonts" in the README.
 
 ## 0.6.2 - 2026-12-23
 

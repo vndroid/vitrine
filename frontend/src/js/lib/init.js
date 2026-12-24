@@ -1,5 +1,6 @@
 import util from './util/index.js';
 import config from './config.js';
+import stylesheets from './core/stylesheets.js';
 
 const {dom, awaitReady} = util;
 
@@ -24,6 +25,5 @@ if (name === 'index') {
     throw new Error(`no-main-module: '${name}'`);
 }
 
-config._update(query)
-    .then(() => awaitReady())
+Promise.all([config._update(query), awaitReady().then(stylesheets.ready)])
     .then(() => mains[name]());
