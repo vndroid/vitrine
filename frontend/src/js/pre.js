@@ -46,5 +46,16 @@
     define(win.Array.prototype, 'at', at);
     define(win.String.prototype, 'at', stringAt);
     define(win.Object, 'hasOwn', (obj, key) => Object.prototype.hasOwnProperty.call(obj, key));
+
+    // The color scheme this visitor has chosen (view/colorscheme.js), set here
+    // before anything is drawn. The page comes with the default one, and with
+    // the allowed ones at this script.
+    try {
+        var schemes = win.document.currentScript.getAttribute('data-color-schemes').split(' ');
+        var scheme = JSON.parse(win.localStorage.getItem('_vitrine')).colorScheme;
+        if (schemes.indexOf(scheme) >= 0) {
+            doc_el.setAttribute('data-color-scheme', scheme);
+        }
+    } catch {/* nothing is stored, or the storage is blocked */}
 }(this));
 /* eslint-enable */

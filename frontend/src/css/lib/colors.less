@@ -4,43 +4,221 @@
 @col-pink-a200: #ff4081;
 
 @col-white: #ffffff;
-@col-grey-50: #fafafa;
-@col-grey-100: #f5f5f5;
-@col-grey-300: #e0e0e0;
-@col-grey-700: #616161;
 @col-grey-900: #212121;
 
-@col-text-primary-black: rgba(0,0,0,0.87);
-@col-text-secondary-black: rgba(0,0,0,0.54);
-@col-text-disabled-black: rgba(0,0,0,0.26);
-@col-divider-black: rgba(0,0,0,0.12);
-
+// on dark bars and colored backgrounds, the same in every color scheme
 @col-text-primary-white: rgba(255,255,255,1.0);
-@col-text-secondary-white: rgba(255,255,255,0.7);
-@col-text-disabled-white: rgba(255,255,255,0.3);
-@col-divider-white: rgba(255,255,255,0.12);
 
 @col-text-selected: @col-text-primary-white;
-@col-back-selected: @col-blue-400;
 
 @col-text-native-selection: @col-text-primary-white;
 @col-back-native-selection: @col-pink-a200;
 
-@col-text: @col-text-primary-black;
-@col-back: @col-white;
-@col-back-paper: @col-white;
-@col-back-panel: @col-grey-50;
-@col-text-hover: @col-blue-400;
-@col-back-hover: rgba(0,0,0,0.03);
-@col-border: rgba(0,0,0,0.05);
-@col-border-strong: rgba(0,0,0,0.15);
-@col-border-stronger: rgba(0,0,0,0.3);
+// Everything below depends on the color scheme. The two lists have the same
+// names in the same order.
 
-@col-okay: @col-green-500;
-@col-error: @col-red-500;
+.light-colors() {
+    color-scheme: light;
 
-@col-link: @col-blue-400;
-@col-link-hover: @col-grey-900;
+    --col-text: rgba(0,0,0,0.87);
+    --col-text-secondary: rgba(0,0,0,0.54);
+    --col-text-disabled: rgba(0,0,0,0.26);
+    --col-text-hover: #42a5f5;
 
-@col-range-back: @col-grey-300;
-@col-range-thumb: @col-grey-700;
+    --col-back: #ffffff;
+    --col-back-paper: #ffffff;
+    --col-back-popup: #ffffff;
+    --col-back-panel: #fafafa;
+    --col-back-hover: rgba(0,0,0,0.03);
+    --col-back-selected: #42a5f5;
+    --col-back-rect: rgba(0,0,0,0.1);
+
+    --col-border: rgba(0,0,0,0.05);
+    --col-border-row: rgba(0,0,0,0.07);
+    --col-border-strong: rgba(0,0,0,0.15);
+    --col-border-thumb: rgba(0,0,0,0.2);
+    --col-divider: rgba(0,0,0,0.12);
+    --col-shadow: rgba(0,0,0,0.5);
+    --col-shadow-active: rgba(0,0,0,0.4);
+
+    --col-okay: #4caf50;
+    --col-error: #f44336;
+
+    --col-link: #42a5f5;
+    --col-link-hover: #212121;
+
+    --col-back-button: #42a5f5;
+    --col-range-back: #e0e0e0;
+    --col-range-thumb: #616161;
+
+    --col-fallback-text: #aaaaaa;
+    --col-fallback-border: #f0f0f0;
+
+    --col-txt-link: #2080ff;
+    --col-txt-link-hover: #68a9ff;
+    --col-txt-code: #008200;
+    --col-txt-back-code: #f6f8fa;
+
+    --col-code-name: #2196f3;
+    --col-code-number: #ec407a;
+    --col-code-string: #43a047;
+    --col-code-regexp: #ef6c00;
+    --col-code-sign: #666666;
+    --col-code-keyword: #555555;
+    --col-code-comment: #aaaaaa;
+
+    --col-pkg-link: #1a6fd4;
+    --col-pkg-chip: #616161;
+    --col-pkg-back-chip: #f5f5f5;
+
+    --col-pdf-back: #ffffff;
+
+    --opacity-header: 0.4;
+
+    --filter-icon-gray: none;
+    --filter-icon-color: none;
+    --filter-icon-black: none;
+    --filter-qrcode: none;
+}
+
+.dark-colors() {
+    color-scheme: dark;
+
+    --col-text: rgba(255,255,255,0.87);
+    --col-text-secondary: rgba(255,255,255,0.6);
+    --col-text-disabled: rgba(255,255,255,0.38);
+    --col-text-hover: #64b5f6;
+
+    --col-back: #181818;
+    --col-back-paper: #181818;
+    --col-back-popup: #222222;
+    --col-back-panel: #242424;
+    --col-back-hover: rgba(255,255,255,0.07);
+    --col-back-selected: #1565c0;
+    --col-back-rect: rgba(255,255,255,0.1);
+
+    --col-border: rgba(255,255,255,0.08);
+    --col-border-row: rgba(255,255,255,0.09);
+    --col-border-strong: rgba(255,255,255,0.3);
+    --col-border-thumb: rgba(255,255,255,0.3);
+    --col-divider: rgba(255,255,255,0.14);
+    --col-shadow: rgba(0,0,0,0.8);
+    --col-shadow-active: rgba(255,255,255,0.35);
+
+    --col-okay: #66bb6a;
+    --col-error: #ef5350;
+
+    --col-link: #64b5f6;
+    --col-link-hover: #ffffff;
+
+    --col-back-button: #1976d2;
+    --col-range-back: #4a4a4a;
+    --col-range-thumb: #bdbdbd;
+
+    --col-fallback-text: #909090;
+    --col-fallback-border: #2e2e2e;
+
+    --col-txt-link: #64b5f6;
+    --col-txt-link-hover: #90caf9;
+    --col-txt-code: #81c784;
+    --col-txt-back-code: #2e2e2e;
+
+    --col-code-name: #64b5f6;
+    --col-code-number: #f48fb1;
+    --col-code-string: #81c784;
+    --col-code-regexp: #ffb74d;
+    --col-code-sign: #a0a0a0;
+    --col-code-keyword: #e0e0e0;
+    --col-code-comment: #8a8a8a;
+
+    --col-pkg-link: #64b5f6;
+    --col-pkg-chip: #d0d0d0;
+    --col-pkg-back-chip: #3a3a3a;
+
+    --col-pdf-back: #2a2a2e; // of the viewer
+
+    --opacity-header: 0.55;
+
+    --filter-icon-gray: invert(1);
+    --filter-icon-color: brightness(1.2);
+    --filter-icon-black: invert(1) hue-rotate(180deg); // red stays red
+    --filter-qrcode: brightness(0.65) contrast(2); // softer, but easy to scan
+}
+
+// The attribute is set by the server (the default) and by pre.js (the choice
+// of the visitor). Paper is white: no other scheme is used for printing.
+:root {
+    .light-colors();
+}
+
+@media screen {
+    :root[data-color-scheme="dark"] {
+        .dark-colors();
+    }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    :root[data-color-scheme="auto"] {
+        .dark-colors();
+    }
+}
+
+@col-text: var(--col-text);
+@col-text-secondary: var(--col-text-secondary);
+@col-text-disabled: var(--col-text-disabled);
+@col-text-hover: var(--col-text-hover);
+
+@col-back: var(--col-back);
+@col-back-paper: var(--col-back-paper);
+@col-back-popup: var(--col-back-popup);
+@col-back-panel: var(--col-back-panel);
+@col-back-hover: var(--col-back-hover);
+@col-back-selected: var(--col-back-selected);
+@col-back-rect: var(--col-back-rect);
+
+@col-border: var(--col-border);
+@col-border-row: var(--col-border-row);
+@col-border-strong: var(--col-border-strong);
+@col-border-thumb: var(--col-border-thumb);
+@col-divider: var(--col-divider);
+@col-shadow: var(--col-shadow);
+@col-shadow-active: var(--col-shadow-active);
+
+@col-okay: var(--col-okay);
+@col-error: var(--col-error);
+
+@col-link: var(--col-link);
+@col-link-hover: var(--col-link-hover);
+
+@col-back-button: var(--col-back-button);
+@col-range-back: var(--col-range-back);
+@col-range-thumb: var(--col-range-thumb);
+
+@col-fallback-text: var(--col-fallback-text);
+@col-fallback-border: var(--col-fallback-border);
+
+@col-txt-link: var(--col-txt-link);
+@col-txt-link-hover: var(--col-txt-link-hover);
+@col-txt-code: var(--col-txt-code);
+@col-txt-back-code: var(--col-txt-back-code);
+
+@col-code-name: var(--col-code-name);
+@col-code-number: var(--col-code-number);
+@col-code-string: var(--col-code-string);
+@col-code-regexp: var(--col-code-regexp);
+@col-code-sign: var(--col-code-sign);
+@col-code-keyword: var(--col-code-keyword);
+@col-code-comment: var(--col-code-comment);
+
+@col-pkg-link: var(--col-pkg-link);
+@col-pkg-chip: var(--col-pkg-chip);
+@col-pkg-back-chip: var(--col-pkg-back-chip);
+
+@col-pdf-back: var(--col-pdf-back);
+
+@opacity-header: var(--opacity-header);
+
+@filter-icon-gray: var(--filter-icon-gray);
+@filter-icon-color: var(--filter-icon-color);
+@filter-icon-black: var(--filter-icon-black);
+@filter-qrcode: var(--filter-qrcode);

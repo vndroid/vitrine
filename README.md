@@ -24,6 +24,8 @@ self-contained server that serves files directly.
   and PDF/PostScript files (ImageMagick and Ghostscript). Cached thumbnails are
   bounded by total size (`thumbnails.maxCacheSize`) and can optionally expire
   after a configurable period of inactivity (`thumbnails.maxCacheTime`).
+- **Dark mode:** Pages follow the light or dark setting of the system, and
+  visitors can choose one in the sidebar (see [Color scheme](#color-scheme)).
 - **Streaming archive downloads:** Download multiple files and folders as
   streamed `tar` or `zip` archives with configurable limits.
 - **Customization & localization:** Supports custom per-folder headers and
@@ -210,6 +212,30 @@ Then verify your config with `vitrine validate -config <dir>`. Notes:
   minutes. Behind a reverse proxy, make sure `-trusted-proxy` is configured.
 - Changing or removing `passhash` invalidates all active admin sessions as soon
   as the configuration reloads.
+
+### Color scheme
+
+Pages are light or dark, whichever the browser or operating system of the
+visitor is set to. Visitors can choose the other one in the sidebar, and their
+browser remembers it. The `view.colorSchemes` option sets what is available; its
+first value is the default:
+
+| `view.colorSchemes` | Color scheme |
+| --- | --- |
+| `["auto", "light", "dark"]` | Follows the system, visitors can change it (default) |
+| `["light", "dark"]` | Light, visitors can change it |
+| `["light"]` | Always light, no buttons in the sidebar |
+
+For example, to always show light pages:
+
+```json
+{"view": {"colorSchemes": ["light"]}}
+```
+
+Custom headers, footers, and stylesheets have to work on a dark background too.
+Leave the text color alone, or set one for each scheme with the CSS function
+`light-dark()`, e.g., `color: light-dark(#b00020, #ff8a80)`. Printed pages are
+always light.
 
 ### Window widths
 

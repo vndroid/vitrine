@@ -80,7 +80,7 @@ func TestOptions(t *testing.T) {
   "passhash": "nope",
   "serach": {},
   "hasCustomPasshash": true,
-  "view": {"hidden": ["(?=x)"], "modes": [], "theme": "x", "unmanaged": ["a/b"]},
+  "view": {"hidden": ["(?=x)"], "colorSchemes": ["dark", "blue"], "modes": [], "theme": "x", "unmanaged": ["a/b"]},
   "download": {"enabled": 1, "type": "7z", "minRate": "32768"},
   "thumbnails": {"size": 0, "img": ["img-nope"], "doc": ["x-pdf", "img-jpg"]},
   "preview-img": {"size": 5000},
@@ -95,6 +95,7 @@ func TestOptions(t *testing.T) {
 		`options.json:3:3: warning: unknown option "serach" (did you mean "search"?), it is ignored`,
 		`options.json:4:3: warning: hasCustomPasshash: set by vitrine`,
 		`error: view.hidden[0]: pattern "(?=x)" is not supported`,
+		`error: view.colorSchemes[1]: "blue" is not one of auto, light, dark`,
 		`error: view.modes: must not be empty`,
 		`error: view.theme: unknown theme "x", available: comity, default`,
 		`warning: view.unmanaged[0]: "a/b" is no plain file name`,
@@ -114,7 +115,7 @@ func TestOptions(t *testing.T) {
 			t.Errorf("missing %q in\n%s", want, got)
 		}
 	}
-	if Errors(issues) != 11 || len(issues) != 18 {
+	if Errors(issues) != 12 || len(issues) != 19 {
 		t.Errorf("%d errors, %d issues:\n%s", Errors(issues), len(issues), got)
 	}
 }

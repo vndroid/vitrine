@@ -12,6 +12,7 @@ const run = async () => {
     await import('./tests/unit/core/event.js');
     await import('./tests/unit/core/format.js');
     await import('./tests/unit/core/store.js');
+    await import('./tests/unit/colors.js');
     await import('./tests/unit/pre.js');
     await import('./tests/unit/util/naturalCmp.js');
     await import('./tests/unit/util/parsePatten.js');
@@ -26,6 +27,7 @@ const run = async () => {
     await import('./tests/unit/ext/thumbnails.js');
     await import('./tests/unit/view/position.js');
     await import('./tests/unit/view/viewmode.js');
+    await import('./tests/unit/view/colorscheme.js');
 
     pin.pin_html();
     const suite = await scar.test.run({sync: true});

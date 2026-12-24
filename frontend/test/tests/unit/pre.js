@@ -43,3 +43,44 @@ test('pre.js keeps native built-ins', () => {
     vm.runInContext(source, context);
     assert.ok(vm.runInContext('Array.prototype.at === nativeAt', context));
 });
+
+// the color scheme of a page that allows some, with this in the storage
+const colorScheme = (allowed, stored) => {
+    let scheme = allowed.split(' ')[0];
+    const context = vm.createContext({
+        console,
+        XMLHttpRequest: () => {},
+        document: {
+            documentElement: {setAttribute: (name, value) => {
+                assert.equal(name, 'data-color-scheme');
+                scheme = value;
+            }},
+            currentScript: {getAttribute: name => name === 'data-color-schemes' ? allowed : null}
+        },
+        get localStorage() {
+            if (stored instanceof Error) {
+                throw stored;
+            }
+            return {getItem: key => key === '_vitrine' ? stored : null};
+        }
+    });
+    vm.runInContext('this.window = this;', context);
+    vm.runInContext(source, context);
+    return scheme;
+};
+
+test('pre.js applies the color scheme the visitor has chosen', () => {
+    ['auto', 'light', 'dark'].forEach(scheme => {
+        assert.equal(colorScheme('auto light dark', JSON.stringify({view: {}, colorScheme: scheme})), scheme);
+        assert.equal(colorScheme('dark auto light', JSON.stringify({colorScheme: scheme})), scheme);
+    });
+});
+
+test('pre.js keeps the default color scheme without a usable choice', () => {
+    [null, '', '{', 'null', '[]', '7', '{}', '{"colorScheme":null}', '{"colorScheme":7}', '{"colorScheme":"blue"}',
+        '{"colorScheme":""}', '{"colorScheme":"light dark"}', new Error('blocked')].forEach(stored => {
+        assert.equal(colorScheme('dark light', stored), 'dark', String(stored));
+    });
+    // chosen before the config allowed only one
+    assert.equal(colorScheme('light', '{"colorScheme":"dark"}'), 'light');
+});

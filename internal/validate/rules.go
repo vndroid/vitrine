@@ -24,6 +24,7 @@ var rules = map[string]rule{
 	"sort.folders":                    intRange(0, 2),
 	"tree.maxSubfolders":              intRange(0, -1),
 	"view.maxIconSize":                intRange(1, -1),
+	"view.colorSchemes":               nonEmptySubset("auto", "light", "dark"),
 	"view.modes":                      nonEmptySubset("details", "grid", "icons"),
 	"view.sizes":                      eachInt(1, 1000),
 	"view.theme":                      theme,

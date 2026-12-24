@@ -96,7 +96,7 @@ func TestIndexPage(t *testing.T) {
 		t.Fatalf("GET / = %d %s", rec.Code, rec.Header().Get("Content-Type"))
 	}
 	for _, want := range []string{
-		`<script src="/_vitrine/public/js/scripts.js?v=test" data-module="index">`,
+		`<script src="/_vitrine/public/js/scripts.js?v=test" data-module="index" `,
 		`<div id="fallback"><table>`,
 		`<a href="/a.txt">a.txt</a>`,
 		`<a href="/my%20file%231.txt">my file#1.txt</a>`,
@@ -528,6 +528,38 @@ func TestHeadTagsEscaping(t *testing.T) {
 	}
 	if !strings.Contains(string(body), `href="/_vitrine/public/ext/x.css&#34;&gt;&lt;script&gt;"`) {
 		t.Errorf("relative resource should point to ext")
+	}
+}
+
+// The styles depend on the attribute of the page, the script replaces it with
+// the choice of the visitor if that one is allowed.
+func TestColorSchemes(t *testing.T) {
+	for _, tt := range []struct{ options, def, allowed, meta string }{
+		{``, "auto", "auto light dark", "light dark"},
+		{`{"view": {"colorSchemes": ["dark", "auto"]}}`, "dark", "dark auto", "dark"},
+		{`{"view": {"colorSchemes": ["light"]}}`, "light", "light", "light"},
+		{`{"view": {"colorSchemes": ["blue", 1, "\"><script>", "dark"]}}`, "dark", "dark", "dark"},
+		{`{"view": {"colorSchemes": []}}`, "auto", "auto", "light dark"},
+		{`{"view": {"colorSchemes": "dark"}}`, "auto", "auto", "light dark"},
+	} {
+		s, _ := newTestServer(t, fixtureOpts{options: tt.options})
+		for _, target := range []string{"/", AdminPath} {
+			body := do(s, "GET", target, "", nil).Body.String()
+			for _, want := range []string{
+				`<html class="no-js" lang="en" data-color-scheme="` + tt.def + `">`,
+				`<meta name="color-scheme" content="` + tt.meta + `">`,
+				` data-color-schemes="` + tt.allowed + `"></script>`,
+			} {
+				if !strings.Contains(body, want) {
+					t.Errorf("%s with %s misses %s", target, tt.options, want)
+				}
+			}
+		}
+		// the plain listing has no script, but the same styles
+		body := do(s, "GET", "/", "", map[string]string{"User-Agent": "w3m"}).Body.String()
+		if !strings.Contains(body, ` data-color-scheme="`+tt.def+`">`) || strings.Contains(body, "data-color-schemes") {
+			t.Errorf("the plain listing with %s is wrong", tt.options)
+		}
 	}
 }
 

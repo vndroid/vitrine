@@ -29,14 +29,14 @@
         position: relative;
         white-space: nowrap;
         display: list-item;
-        border-bottom: 1px solid rgba(0,0,0,0.07);
+        border-bottom: 1px solid @col-border-row;
         border-radius: 2px 2px 0 0;
 
         .label, .date, .size {
             .eased-transition;
             line-height: 24px;
             padding: 0px 8px 16px 8px;
-            opacity: 0.4;
+            opacity: @opacity-header;
             outline: 0;
 
             &:hover {
@@ -67,7 +67,7 @@
 
     .item {
         overflow: hidden;
-        border-bottom: 1px solid rgba(0,0,0,0.07);
+        border-bottom: 1px solid @col-border-row;
 
         &:hover {
             .raised;
@@ -88,7 +88,7 @@
 
         .thumb {
             .rounded;
-            box-shadow: 0 0 1px 0 rgba(0,0,0,0.2);
+            box-shadow: 0 0 1px 0 @col-border-thumb;
         }
     }
 

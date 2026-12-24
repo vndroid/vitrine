@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"net/http"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -13,8 +14,8 @@ const homepage = "https://github.com/vndroid/vitrine"
 
 // The markup matches the h5fs page template: the bundled frontend relies on
 // its ids and classes.
-var pageTmpl = template.Must(template.New("page").Parse(`<!DOCTYPE html>
-<html class="no-js" lang="en"><head><meta charset="utf-8"><meta http-equiv="x-ua-compatible" content="ie=edge"><title>{{.Title}}</title><meta name="description" content="{{.Title}}"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="shortcut icon" href="{{.PublicHref}}images/favicon/favicon-16-32.ico?v={{.AssetVersion}}"><link rel="apple-touch-icon-precomposed" type="image/png" href="{{.PublicHref}}images/favicon/favicon-152.png?v={{.AssetVersion}}"><link rel="stylesheet" href="{{.PublicHref}}css/styles.css?v={{.AssetVersion}}">{{if not .Fallback}}<script src="{{.PublicHref}}js/scripts.js?v={{.AssetVersion}}" data-module="{{.Module}}"></script>{{end}}
+var pageTmpl = template.Must(template.New("page").Funcs(template.FuncMap{"join": strings.Join}).Parse(`<!DOCTYPE html>
+<html class="no-js" lang="en" data-color-scheme="{{index .ColorSchemes 0}}"><head><meta charset="utf-8"><meta http-equiv="x-ua-compatible" content="ie=edge"><title>{{.Title}}</title><meta name="description" content="{{.Title}}"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="{{if eq (index .ColorSchemes 0) "auto"}}light dark{{else}}{{index .ColorSchemes 0}}{{end}}"><link rel="shortcut icon" href="{{.PublicHref}}images/favicon/favicon-16-32.ico?v={{.AssetVersion}}"><link rel="apple-touch-icon-precomposed" type="image/png" href="{{.PublicHref}}images/favicon/favicon-152.png?v={{.AssetVersion}}"><link rel="stylesheet" href="{{.PublicHref}}css/styles.css?v={{.AssetVersion}}">{{if not .Fallback}}<script src="{{.PublicHref}}js/scripts.js?v={{.AssetVersion}}" data-module="{{.Module}}" data-color-schemes="{{join .ColorSchemes " "}}"></script>{{end}}
 {{.HeadTags}}</head><body class="{{.Module}}" id="root"><div id="fallback-hints">{{if not .Fallback}}<span class="noJsMsg">Works best with JavaScript enabled!</span><span class="noBrowserMsg">Works best in <a href="http://browsehappy.com">modern browsers</a>!</span>{{end}}<span class="backlink"><a href="{{.Homepage}}" title="vitrine {{.Version}}">powered by vitrine</a></span></div>
 {{- if eq .Module "info"}}<div id="content"><h1 id="header"><a href="{{.Homepage}}">vitrine</a></h1></div>
 {{- else}}<div id="fallback">{{.FallbackHTML}}</div>{{end}}</body></html>
@@ -30,6 +31,7 @@ type pageData struct {
 	Module       string
 	PublicHref   string
 	AssetVersion string
+	ColorSchemes []string // the first one is the default
 	Version      string
 	Homepage     string
 	Fallback     bool
@@ -52,6 +54,7 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, module, dir 
 		Module:       module,
 		PublicHref:   s.publicHref(),
 		AssetVersion: s.assetVersion(),
+		ColorSchemes: s.colorSchemes(),
 		Version:      s.version,
 		Homepage:     homepage,
 		HeadTags:     s.headTags(),
@@ -71,6 +74,17 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, module, dir 
 	if err := pageTmpl.Execute(w, data); err != nil {
 		s.log.Error("render page", "err", err)
 	}
+}
+
+// colorSchemes returns the usable values of "view.colorSchemes", at least one.
+func (s *Server) colorSchemes() []string {
+	schemes := slices.DeleteFunc(s.cfg.Strings("view.colorSchemes"), func(name string) bool {
+		return name != "auto" && name != "light" && name != "dark"
+	})
+	if len(schemes) == 0 {
+		return []string{"auto"}
+	}
+	return schemes
 }
 
 // fallbackHTML renders the plain listing shown without JavaScript and to

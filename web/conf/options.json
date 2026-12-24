@@ -40,6 +40,12 @@
     General view options.
 
     - binaryPrefix: boolean, set to true uses 1024B=1KiB when formatting file sizes (see http://en.wikipedia.org/wiki/Binary_prefix)
+    - colorSchemes: array of strings, subset of ["auto", "light", "dark"]
+        the first value indicates the default color scheme, "auto" follows the
+        setting of the browser or the operating system. If only one value is
+        given the color scheme is fixed and the selector buttons are hidden.
+        The user selected color scheme is also stored local in modern browsers
+        so that it will be persistent.
     - disableSidebar: boolean, hides sidebar and toggle button
     - fallbackMode: boolean, serve fallback mode
     - fastBrowsing: boolean, use History API if available (no need to reload the whole page)
@@ -70,6 +76,7 @@
     */
     "view": {
         "binaryPrefix": false,
+        "colorSchemes": ["auto", "light", "dark"],
         "disableSidebar": false,
         "fallbackMode": false,
         "fastBrowsing": true,

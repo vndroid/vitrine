@@ -1,4 +1,5 @@
 import '../view/viewmode.js';
+import '../view/colorscheme.js';
 import '../ext/autorefresh.js';
 import '../ext/contextmenu.js';
 import '../ext/crumb.js';

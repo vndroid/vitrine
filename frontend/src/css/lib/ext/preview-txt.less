@@ -4,18 +4,18 @@
     box-sizing: border-box;
     max-width: 960px;
     text-align: left;
-    background: @col-back-paper;
+    background: @col-back-popup;
     margin: 0 auto;
     padding: 8px;
     overflow: auto;
 
     a, a:active, a:visited {
-        color: #2080FF;
+        color: @col-txt-link;
         text-decoration: none;
         cursor: pointer;
 
         &:hover {
-            color: #68A9FF;
+            color: @col-txt-link-hover;
         }
     }
 }
@@ -39,14 +39,23 @@ div#pv-content-txt {
 
     // inline code; code blocks are highlighted like source files
     :not(pre) > code {
-        color: #008200;
+        color: @col-txt-code;
     }
 
     pre {
         padding: 8px 12px;
         overflow-x: auto;
-        background: #f6f8fa;
+        background: @col-txt-back-code;
         border-radius: 4px;
         line-height: 1.3em;
     }
 }
+
+// source code: lolight brings a style element with colors for a light page
+.ll-nam { color: @col-code-name; }
+.ll-num { color: @col-code-number; }
+.ll-str { color: @col-code-string; }
+.ll-rex { color: @col-code-regexp; }
+.ll-pct { color: @col-code-sign; }
+.ll-key { color: @col-code-keyword; }
+.ll-com { color: @col-code-comment; }

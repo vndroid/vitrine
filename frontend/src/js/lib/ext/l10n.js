@@ -37,6 +37,7 @@ const defaultTranslations = {
     size: 'Size',
     tree: 'Tree',
     view: 'View',
+    appearance: 'Appearance',
     info: 'Info',
 
     close: 'close',

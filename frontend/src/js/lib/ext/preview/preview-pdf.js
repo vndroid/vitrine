@@ -1,5 +1,6 @@
 import util from '../../util/index.js';
 import settings from '../../core/settings.js';
+import colorscheme from '../../view/colorscheme.js';
 import preview from './preview.js';
 const {dom} = util;
 
@@ -52,6 +53,9 @@ const onViewerLoaded = ev => {
     if (!el || !viewerWin || el.contentWindow !== viewerWin) {
         return;
     }
+
+    // 0 (the default) follows the browser
+    viewerWin.PDFViewerApplicationOptions.set('viewerCssTheme', {light: 1, dark: 2}[colorscheme.get()] || 0);
 
     const item = preview.item;
     const app = viewerWin.PDFViewerApplication;

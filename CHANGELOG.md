@@ -4,6 +4,17 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Add a dark color scheme. Pages follow the setting of the browser or operating
+  system, so they turn dark with this version for visitors who have set that.
+  Visitors can switch to light or dark in the sidebar, and their browser
+  remembers it. The PDF viewer uses the same color scheme, printed pages are
+  always light. With the new option `view.colorSchemes`, you choose the default
+  and what visitors can select: `["light"]` keeps all pages as they were.
+  Custom headers, footers, and stylesheets with fixed colors may need a change,
+  see "Color scheme" in the README.
+
 ## 0.6.2 - 2026-12-23
 
 - Show the details of packages in the format of apk-tools 3, which OpenWrt uses

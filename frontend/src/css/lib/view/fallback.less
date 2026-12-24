@@ -14,10 +14,10 @@
         padding: 6px;
         text-align: left;
         border: none;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid @col-fallback-border;
     }
     th {
-        color: #aaa;
+        color: @col-fallback-text;
         font-weight: normal;
         line-height: 36px;
     }
@@ -74,7 +74,7 @@
         .eased-transition;
         display: inline-block;
         line-height: 48px;
-        color: @col-text-secondary-black;
+        color: @col-text-secondary;
         text-decoration: none;
         outline: 0;
 

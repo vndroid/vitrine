@@ -11,11 +11,11 @@
     overflow-wrap: anywhere;
     text-align: left;
     line-height: 1.45;
-    background: @col-back-paper;
+    background: @col-back-popup;
     border-radius: 4px;
 
     a, a:active, a:visited {
-        color: #1a6fd4;
+        color: @col-pkg-link;
         text-decoration: none;
 
         &:hover {
@@ -24,7 +24,7 @@
     }
 
     a:focus-visible, summary:focus-visible {
-        outline: 2px solid #1a6fd4;
+        outline: 2px solid @col-pkg-link;
         outline-offset: 2px;
     }
 
@@ -57,7 +57,7 @@
 
     .pkg-version {
         margin-top: 2px;
-        color: @col-text-secondary-black;
+        color: @col-text-secondary;
         font-size: 1.1em;
     }
 
@@ -73,8 +73,8 @@
             border-radius: 12px;
             overflow: hidden;
             text-overflow: ellipsis;
-            background: @col-grey-100;
-            color: @col-grey-700;
+            background: @col-pkg-back-chip;
+            color: @col-pkg-chip;
             white-space: nowrap;
         }
     }
@@ -94,10 +94,10 @@
         gap: 6px 20px;
         margin: 0;
         padding: 14px 0;
-        border-top: 1px solid @col-divider-black;
+        border-top: 1px solid @col-divider;
 
         dt {
-            color: @col-text-secondary-black;
+            color: @col-text-secondary;
         }
 
         dd {
@@ -107,7 +107,7 @@
 
     .pkg-description {
         padding: 14px 0;
-        border-top: 1px solid @col-divider-black;
+        border-top: 1px solid @col-divider;
         white-space: pre-wrap;
 
         &:empty {
@@ -116,7 +116,7 @@
     }
 
     details {
-        border-top: 1px solid @col-divider-black;
+        border-top: 1px solid @col-divider;
 
         summary {
             padding: 10px 0;
@@ -135,7 +135,7 @@
         li {
             padding: 2px 8px;
             border-radius: 3px;
-            background: @col-grey-100;
+            background: @col-pkg-back-chip;
             font-family: @font-family-mono;
         }
     }
@@ -145,7 +145,7 @@
     }
 
     .pkg-count {
-        color: @col-text-secondary-black;
+        color: @col-text-secondary;
     }
 
     .pkg-foot {
@@ -153,9 +153,9 @@
         bottom: 0;
         margin: 0 -28px;
         padding: 12px 28px;
-        border-top: 1px solid @col-divider-black;
+        border-top: 1px solid @col-divider;
         background: @col-back-panel;
-        color: @col-text-secondary-black;
+        color: @col-text-secondary;
     }
 }
 
