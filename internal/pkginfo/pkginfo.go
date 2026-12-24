@@ -1,6 +1,6 @@
-// Package pkginfo reads the metadata of rpm, deb and apk (Alpine) packages,
-// such as the name, the version and the dependencies. Only the start of a
-// file is read, nothing in it is executed and signatures are not verified.
+// Package pkginfo reads the metadata of rpm, deb and apk (Alpine, OpenWrt)
+// packages, such as the name, the version and the dependencies. Only the start
+// of a file is read, nothing in it is executed and signatures are not verified.
 // Packages are not trusted: whatever is read, unpacked or returned is
 // limited, so a crafted file can't use up time or memory.
 package pkginfo
@@ -29,7 +29,7 @@ var (
 	ErrFormat = errors.New("not a readable package")
 	// ErrAndroid is returned for an Android app, which is named .apk too.
 	ErrAndroid = errors.New("an Android app, not an Alpine package")
-	// ErrVersion is returned for the package format of apk-tools 3.
+	// ErrVersion is returned for an apk of a version that is not known yet.
 	ErrVersion = errors.New("this version of the apk format is not supported")
 )
 
@@ -43,7 +43,7 @@ type Relation struct {
 // Info is the metadata of a package. Values a package does not have are
 // empty.
 type Info struct {
-	Format      string     `json:"format"` // rpm, deb or apk
+	Format      string     `json:"format"` // rpm, deb, apk or apk3
 	Name        string     `json:"name"`
 	Version     string     `json:"version"`
 	Arch        string     `json:"arch"`
@@ -78,11 +78,14 @@ func Read(r io.ReaderAt, size int64) (*Info, error) {
 	case bytes.HasPrefix(magic, []byte{0x1f, 0x8b}):
 		info, err = readAPK(io.NewSectionReader(r, 0, min(size, maxPacked)))
 	case bytes.HasPrefix(magic, []byte("ADB")):
-		return nil, ErrVersion
+		info, err = readAPK3(r)
 	case bytes.HasPrefix(magic, []byte("PK\x03\x04")):
 		return nil, ErrAndroid
 	default:
 		return nil, ErrFormat
+	}
+	if errors.Is(err, ErrVersion) {
+		return nil, err
 	}
 	if err != nil || info.Name == "" {
 		return nil, ErrFormat

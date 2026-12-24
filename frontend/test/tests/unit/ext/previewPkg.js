@@ -87,6 +87,15 @@ test('ext.preview-pkg shows the metadata', async () => {
     preview.exit();
 });
 
+test('ext.preview-pkg names the format', async () => {
+    const formats = {rpm: 'RPM', deb: 'DEB', apk: 'Alpine', apk3: 'APK v3'};
+    for (const format of Object.keys(formats)) {
+        await open(['hello'], () => ({pkg: {...info, format}}));
+        assert.deepEqual(dom('.pkg-badges span').map(el => el.textContent), [formats[format], 'amd64']);
+        preview.exit();
+    }
+});
+
 test('ext.preview shows what the buttons of the bar do', async () => {
     const link = () => ['href', 'target', 'download'].map(key => dom('#pv-bar-raw a').attr(key));
     const tips = () => dom('#pv-buttons .bar-tip').map(el => el.textContent);

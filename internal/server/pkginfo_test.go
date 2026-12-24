@@ -32,7 +32,7 @@ func TestAPIPkg(t *testing.T) {
 	for name, content := range map[string]string{
 		"hello #1.apk":          pkg,
 		"app.apk":               "PK\x03\x04 a zip file",
-		"next.apk":              "ADBd compressed",
+		"next.apk":              "ADBz compressed",
 		"broken.apk":            pkg[:20],
 		".hidden.apk":           pkg,
 		"site/hello.apk":        pkg, // the folder has an index

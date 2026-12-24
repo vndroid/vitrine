@@ -6,8 +6,8 @@ import (
 	"strings"
 )
 
-// readAPK reads the file ".PKGINFO" of an Alpine package: gzip streams with
-// the signature, the metadata and the files, which together form one tar.
+// readAPK reads the file ".PKGINFO" of a package of apk-tools 2: gzip streams
+// with the signature, the metadata and the files, which together form one tar.
 func readAPK(r io.Reader) (*Info, error) {
 	z, err := gzip.NewReader(r)
 	if err != nil {
@@ -25,29 +25,40 @@ func readAPK(r io.Reader) (*Info, error) {
 			fields[k] = append(fields[k], strings.TrimSpace(v))
 		}
 	}
+	return apkMeta("apk", "gzip", fields), nil
+}
+
+// apkMeta returns the metadata in the fields of ".PKGINFO". Packages of
+// apk-tools 3 have the same fields, see readAPK3.
+func apkMeta(format, compression string, fields map[string][]string) *Info {
 	get := func(key string) string {
 		if v := fields[key]; len(v) > 0 {
-			return line(v[0])
+			return v[0]
 		}
 		return ""
 	}
 
 	info := &Info{
-		Format:      "apk",
-		Name:        get("pkgname"),
-		Version:     get("pkgver"),
-		Arch:        get("arch"),
-		Summary:     get("pkgdesc"),
-		License:     get("license"),
-		URL:         get("url"),
-		Maintainer:  get("maintainer"),
-		Source:      get("origin"),
-		Compression: "gzip",
+		Format:      format,
+		Name:        line(get("pkgname")),
+		Version:     line(get("pkgver")),
+		Arch:        line(get("arch")),
+		License:     line(get("license")),
+		URL:         line(get("url")),
+		Maintainer:  line(get("maintainer")),
+		Source:      line(get("origin")),
+		Compression: compression,
 		Size:        number(get("size")),
 		Built:       number(get("builddate")),
 	}
 	if info.Maintainer == "" {
-		info.Maintainer = get("packager")
+		info.Maintainer = line(get("packager"))
+	}
+	// there is no other description, some packages have a long text here
+	if desc := get("pkgdesc"); len(desc) > maxLine {
+		info.Description = text(desc)
+	} else {
+		info.Summary = line(desc)
 	}
 	var depends, conflicts []string
 	for _, d := range fields["depend"] {
@@ -58,9 +69,10 @@ func readAPK(r io.Reader) (*Info, error) {
 		}
 	}
 	info.relate("Depends", depends)
+	info.relate("Recommends", fields["recommends"])
 	info.relate("Provides", fields["provides"])
 	info.relate("Conflicts", conflicts)
 	info.relate("Replaces", fields["replaces"])
 	info.relate("InstallIf", fields["install_if"])
-	return info, nil
+	return info
 }

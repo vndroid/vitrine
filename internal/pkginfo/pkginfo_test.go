@@ -13,6 +13,7 @@ import (
 	"math/rand/v2"
 	"reflect"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -187,6 +188,10 @@ func samples() map[string][]byte {
 	for _, ext := range []string{"", ".gz", ".xz", ".zst"} {
 		s["deb"+ext] = debFile(ext, pack(ext, control, 1<<20))
 	}
+	s["apk3"] = adbFile(adbMeta)
+	for _, start := range []string{deflated, zstdNamed} {
+		s["apk3 "+start[:4]] = packADB(start, s["apk3"], 1<<20)
+	}
 	return s
 }
 
@@ -271,7 +276,6 @@ func TestNoPackage(t *testing.T) {
 		{"empty", nil, ErrFormat},
 		{"text", []byte("some text, no package"), ErrFormat},
 		{"Android app", []byte("PK\x03\x04 a zip file"), ErrAndroid},
-		{"apk-tools 3", []byte("ADBd compressed"), ErrVersion},
 		{"static library", arFile("/", "symbols", "x.o/", "object"), ErrFormat},
 		{"ar with a wrong size", bytes.Replace(debFile("", tarball(true, "control", debControl)), []byte("100644  4 "), []byte("100644  99"), 1), ErrFormat},
 		{"unknown compression", debFile(".lz4", []byte("x")), ErrFormat},
@@ -370,6 +374,17 @@ func TestHostilePackagesAreCheap(t *testing.T) {
 		i := bytes.LastIndex(rpm[:4096], binary.BigEndian.AppendUint32(nil, rel.names))
 		binary.BigEndian.PutUint32(rpm[i+12:], 4<<20)
 	}
+	// items of an apk3 can share their texts, and there can be any number
+	w := make(adbWriter, 8)
+	text := strings.Repeat("a", 1<<16)
+	list := w.value(slices.Repeat([]any{w.value([]any{text, text, adbLess})}, 3<<20))
+	endless := w.add(adbObject, 4, []byte{255, 255, 255, 255, 0, 0, 0, 0})
+	shared := map[int]any{}
+	for i := range adbFields {
+		shared[i] = list
+	}
+	shared[0x01], shared[0x10] = "x", endless
+	apk3 := w.file(shared)
 	tests := []struct {
 		name  string
 		file  []byte
@@ -384,6 +399,12 @@ func TestHostilePackagesAreCheap(t *testing.T) {
 		{"xz in blocks of one byte", debFile(".xz", smallBlocks(".xz", small)), 64, nil},
 		{"zstd in frames of one byte", debFile(".zst", smallBlocks(".zst", small)), 24, nil},
 		{"empty gzip streams", bytes.Repeat(pack(".gz", nil, 0), 1<<20), 4, ErrFormat},
+		{"apk3 with many long names", apk3, 80, nil},
+		{"apk3 that claims a block of 16 MiB", adbHeader(maxMeta - 12), 17, ErrFormat},
+		{"apk3 that claims a block of 1 GiB", adbHeader(1<<30 - 5), 1, ErrFormat},
+		{"apk3 with a large window", packADB(zstdNamed, adbFile(adbMeta), 128<<20), 24, nil},
+		{"apk3 in frames of one byte", append([]byte(zstdNamed), smallBlocks(".zst", adbFile(adbMeta))...), 24, nil},
+		{"apk3 of empty blocks", append([]byte(deflated), bytes.Repeat([]byte{0, 0, 0, 255, 255}, 4<<20)...), 1, ErrFormat},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

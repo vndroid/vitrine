@@ -4,6 +4,12 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Show the details of packages in the format of apk-tools 3, which OpenWrt uses
+  since version 25.12. Before, the preview only said that this version of the
+  apk format is not supported. These packages are marked "APK v3".
+
 ## 0.6.1 - 2026-12-23
 
 - Let slow clients receive the end of a download when vitrine is stopped in

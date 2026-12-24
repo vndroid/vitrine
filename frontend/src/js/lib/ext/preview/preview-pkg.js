@@ -10,7 +10,8 @@ const {dom, each} = util;
 const formats = {
     rpm: 'RPM',
     deb: 'DEB',
-    apk: 'Alpine' // Android apps are named .apk too
+    apk: 'Alpine', // Android apps are named .apk too
+    apk3: 'APK v3' // of OpenWrt and others
 };
 const errors = {
     ERR_PKG_ANDROID: 'pkgErrAndroid',

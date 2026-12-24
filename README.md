@@ -14,9 +14,9 @@ self-contained server that serves files directly.
 - **Rich previews:** Preview images, audio, video, PDF, plain text, Markdown,
   and source code in the browser. The bundled PDF.js viewer supports page
   navigation, zoom, and search. Disable it with `preview-pdf.enabled`.
-- **Package details:** Click an RPM, Debian, or Alpine package to see its
-  version, license, description, and dependencies before downloading it. Disable
-  it with `preview-pkg.enabled`.
+- **Package details:** Click an RPM, Debian, Alpine, or OpenWrt (25.12 or later)
+  package to see its version, license, description, and dependencies before
+  downloading it. Disable it with `preview-pkg.enabled`.
 - **Thumbnail generation & caching:** Generate thumbnails for images (natively
   for JPEG, PNG, GIF, BMP, and WebP; via ImageMagick for AVIF, HEIC, TIFF, PSD,
   ICO, JPEG 2000, JPEG XL, and TGA; EXIF-orientation aware), videos (`ffmpeg`),
