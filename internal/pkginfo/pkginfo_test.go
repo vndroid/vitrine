@@ -389,7 +389,7 @@ func TestHostilePackagesAreCheap(t *testing.T) {
 	list := w.value(slices.Repeat([]any{w.value([]any{text, text, adbLess})}, 3<<20))
 	endless := w.add(adbObject, 4, []byte{255, 255, 255, 255, 0, 0, 0, 0})
 	shared := map[int]any{}
-	for i := range adbFields {
+	for i := 1; i < len(adbFields); i++ {
 		shared[i] = list
 	}
 	shared[0x01], shared[0x10] = "x", endless
@@ -411,7 +411,7 @@ func TestHostilePackagesAreCheap(t *testing.T) {
 		{"zstd in frames of one byte", debFile(".zst", smallBlocks(".zst", small)), 24, nil},
 		{"empty gzip streams", bytes.Repeat(pack(".gz", nil, 0), 1<<20), 4, ErrFormat},
 		{"gzip blocks with large tables", append([]byte("\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03"), tables...), 1, ErrFormat},
-		{"apk3 with many long names", apk3, 80, nil},
+		{"apk3 with many long names", apk3, 24, nil},
 		{"apk3 that claims a block of 16 MiB", adbHeader(maxMeta - 12), 17, ErrFormat},
 		{"apk3 that claims a block of 1 GiB", adbHeader(1<<30 - 5), 1, ErrFormat},
 		{"apk3 with a large window", packADB(zstdNamed, adbFile(adbMeta), 128<<20), 24, nil},

@@ -10,7 +10,7 @@ import (
 
 const (
 	adbPacked = 8 << 20 // bytes that are unpacked, enough for 160000 files
-	adbItems  = 1 << 20 // bytes of the items of a relation
+	adbItems  = 1 << 20 // bytes of the items of all relations
 )
 
 // Compressions of a file.
@@ -41,8 +41,8 @@ const (
 	adbConflict = 1 << 4
 )
 
-// adbFields are the slots of the metadata and the names in ".PKGINFO".
-var adbFields = map[int]string{
+// adbFields are the names in ".PKGINFO" by the slots of the metadata.
+var adbFields = [...]string{
 	0x01: "pkgname",
 	0x02: "pkgver",
 	0x04: "pkgdesc",
@@ -79,9 +79,11 @@ func readAPK3(r io.ReaderAt) (*Info, error) {
 	}
 	pkg := uint32(b.num(4, 4)) // follows the versions of the format
 	meta := b.slot(pkg, 1)
-	fields := map[string][]string{}
+	fields, size := map[string][]string{}, 0
 	for i, name := range adbFields {
-		fields[name] = b.texts(b.slot(meta, i))
+		if name != "" {
+			fields[name] = b.texts(b.slot(meta, i), &size)
+		}
 	}
 	return apkMeta("apk3", compression, fields), nil
 }
@@ -177,18 +179,18 @@ func (b adb) slot(v uint32, i int) uint32 {
 }
 
 // texts returns the items of a list of dependencies, or another value as the
-// only item.
-func (b adb) texts(v uint32) []string {
+// only item. Items can share their texts, so a small file may have any number
+// of long ones: size counts the bytes of all lists, which end at adbItems.
+func (b adb) texts(v uint32, size *int) []string {
 	n := b.slots(v)
 	if n == 0 {
 		return []string{b.text(v)}
 	}
 	var items []string
-	// items may share their texts, so their number says nothing about the size
-	for i, size := 1, 0; i < n && size < adbItems; i++ {
+	for i := 1; i < n && *size < adbItems; i++ {
 		item := b.dependency(b.slot(v, i))
 		items = append(items, item)
-		size += len(item) + 16
+		*size += len(item) + 16 // of the string itself
 	}
 	return items
 }
