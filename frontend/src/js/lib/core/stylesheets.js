@@ -8,7 +8,7 @@ const attr = 'data-media';
 // The page starts without them, and without their fonts, if they need longer
 // than this (ms, from the start of the script): a server that does not answer
 // must not keep it blank. Fonts from the cache are there at once.
-const limit = 300;
+const limit = 200;
 const started = win.performance.now();
 let onSettled = () => {};
 

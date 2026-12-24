@@ -15,7 +15,7 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   Custom headers, footers, and stylesheets with fixed colors may need a change,
   see "Color scheme" in the README.
 - Do not leave pages blank while the server of the fonts does not answer. They
-  waited for up to a minute, now it is 0.3 seconds at most; then they use the
+  waited for up to a minute, now it is 0.2 seconds at most; then they use the
   fonts of the system, and fonts that arrive later replace them. The same
   applies to all stylesheets of other servers in `resources.styles`. Without
   JavaScript, pages no longer use these.

@@ -288,7 +288,7 @@ always light.
 ### Fonts
 
 Pages use the fonts Ubuntu and Ubuntu Mono, which browsers load from Google
-Fonts. A page waits for them for at most 0.3 seconds: if Google does not answer,
+Fonts. A page waits for them for at most 0.2 seconds: if Google does not answer,
 visitors see the fonts of their system, and fonts that arrive later replace
 them.
 

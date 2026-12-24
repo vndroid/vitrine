@@ -37,7 +37,7 @@ const turn = () => new Promise(resolve => setTimeout(resolve, 5));
 test('core.stylesheets starts at once without stylesheets of other servers', async () => {
     const {links, ready, state, requested} = await load(own);
     await ready;
-    assert.ok(state.time < 200);
+    assert.ok(state.time < 100);
     assert.equal(links[0].media, '');
     assert.deep_equal(requested, ['16px Ubuntu, sans-serif', 'bold 16px Ubuntu, sans-serif']);
 });
@@ -53,7 +53,7 @@ test('core.stylesheets applies them when they are loaded', async () => {
     assert.equal(state.ready, false, 'one is missing');
     fire(links[2], 'error');
     await ready;
-    assert.ok(state.time < 200);
+    assert.ok(state.time < 100);
     assert.deep_equal(links.map(link => link.media), ['all', '', 'print']);
     assert.equal(links.some(link => link.hasAttribute('data-media')), false);
 });
@@ -68,7 +68,7 @@ test('core.stylesheets waits for the fonts', async () => {
     assert.equal(state.ready, false);
     done([]);
     await ready;
-    assert.ok(state.time < 200);
+    assert.ok(state.time < 100);
 });
 
 test('core.stylesheets does not wait long for a server or a font', async () => {
@@ -77,7 +77,7 @@ test('core.stylesheets does not wait long for a server or a font', async () => {
     const noFonts = await load(other, {loading: never});
     noFonts.fire(noFonts.links[0], 'load');
     await Promise.all([silent.ready, noFonts.ready]);
-    [silent, noFonts].forEach(({state}) => assert.ok(state.time > 150 && state.time < 1000, `${state.time} ms`));
+    [silent, noFonts].forEach(({state}) => assert.ok(state.time > 100 && state.time < 1000, `${state.time} ms`));
 
     // it still applies when it comes late
     silent.fire(silent.links[0], 'load');
@@ -88,7 +88,7 @@ test('core.stylesheets starts without a font that fails', async () => {
     const {links, fire, ready, state} = await load(other, {loading: Promise.reject(new Error('no font'))});
     fire(links[0], 'load');
     await ready;
-    assert.ok(state.time < 200);
+    assert.ok(state.time < 100);
 });
 
 test('core.stylesheets shows text while its font is on the way', async () => {
