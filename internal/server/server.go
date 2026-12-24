@@ -100,29 +100,29 @@ type Server struct {
 	slots      *archive.Slots
 	// thumbCalls limits concurrent thumbnail requests
 	thumbCalls *archive.Slots
-	// pkgCalls limits concurrent reads of package metadata
-	pkgCalls *archive.Slots
-	thumb    *thumb.Service
+	// detailCalls limits concurrent reads of packages and archives
+	detailCalls *archive.Slots
+	thumb       *thumb.Service
 }
 
 // New creates a server.
 func New(o Options) *Server {
 	s := &Server{
-		tree:       o.Tree,
-		cfg:        o.Config,
-		assets:     &assets{fsys: o.Public, cache: map[string]*asset{}},
-		public:     o.Public,
-		cacheDir:   o.CacheDir,
-		version:    o.Version,
-		poweredBy:  poweredBy(o.Version),
-		trusted:    o.TrustedProxies,
-		log:        o.Logger,
-		sessions:   auth.NewSessions(),
-		throttle:   auth.NewThrottle(),
-		loginSlots: archive.NewSlots(),
-		slots:      archive.NewSlots(),
-		thumbCalls: archive.NewSlots(),
-		pkgCalls:   archive.NewSlots(),
+		tree:        o.Tree,
+		cfg:         o.Config,
+		assets:      &assets{fsys: o.Public, cache: map[string]*asset{}},
+		public:      o.Public,
+		cacheDir:    o.CacheDir,
+		version:     o.Version,
+		poweredBy:   poweredBy(o.Version),
+		trusted:     o.TrustedProxies,
+		log:         o.Logger,
+		sessions:    auth.NewSessions(),
+		throttle:    auth.NewThrottle(),
+		loginSlots:  archive.NewSlots(),
+		slots:       archive.NewSlots(),
+		thumbCalls:  archive.NewSlots(),
+		detailCalls: archive.NewSlots(),
 	}
 	if s.log == nil {
 		s.log = slog.Default()

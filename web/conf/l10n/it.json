@@ -56,5 +56,13 @@
     "pkgNote": "Letto dal pacchetto stesso, la firma non è verificata.",
     "pkgErrFormat": "Impossibile leggere questo pacchetto.",
     "pkgErrVersion": "Questa versione del formato apk non è supportata.",
-    "pkgErrAndroid": "Questa è un'app Android, non un pacchetto Linux."
+    "pkgErrAndroid": "Questa è un'app Android, non un pacchetto Linux.",
+
+    "arUnpacked": "Dimensione estratta",
+    "arPassword": "password",
+    "arTooMany": "Troppi file e cartelle per elencarli qui.",
+    "arIncomplete": "L’elenco è incompleto: l’archivio è danneggiato oppure la lettura richiede troppo tempo.",
+    "arVolume": "Questa è una parte di un archivio più grande, sono elencati solo i file che contiene.",
+    "arErrFormat": "Impossibile leggere questo archivio.",
+    "arErrEncrypted": "I nomi dei file sono cifrati, per l’elenco serve la password."
 }

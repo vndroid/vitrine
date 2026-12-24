@@ -55,5 +55,13 @@
     "pkgNote": "Citit din pachetul însuși, semnătura nu este verificată.",
     "pkgErrFormat": "Acest pachet nu poate fi citit.",
     "pkgErrVersion": "Această versiune a formatului apk nu este acceptată.",
-    "pkgErrAndroid": "Aceasta este o aplicație Android, nu un pachet Linux."
+    "pkgErrAndroid": "Aceasta este o aplicație Android, nu un pachet Linux.",
+
+    "arUnpacked": "Dimensiunea dezarhivată",
+    "arPassword": "parolă",
+    "arTooMany": "Sunt prea multe fișiere și dosare pentru a fi afișate aici.",
+    "arIncomplete": "Lista este incompletă: arhiva este deteriorată sau citirea ei durează prea mult.",
+    "arVolume": "Aceasta este o parte a unei arhive mai mari, sunt afișate doar fișierele din ea.",
+    "arErrFormat": "Această arhivă nu poate fi citită.",
+    "arErrEncrypted": "Numele fișierelor sunt criptate, pentru listă este necesară parola."
 }

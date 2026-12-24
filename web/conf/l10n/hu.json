@@ -56,5 +56,13 @@
     "pkgNote": "Magából a csomagból olvasva, az aláírás nincs ellenőrizve.",
     "pkgErrFormat": "Ez a csomag nem olvasható.",
     "pkgErrVersion": "Az apk formátumnak ez a verziója nem támogatott.",
-    "pkgErrAndroid": "Ez egy Android-alkalmazás, nem Linux-csomag."
+    "pkgErrAndroid": "Ez egy Android-alkalmazás, nem Linux-csomag.",
+
+    "arUnpacked": "Kicsomagolt méret",
+    "arPassword": "jelszó",
+    "arTooMany": "Túl sok a fájl és a mappa ahhoz, hogy itt megjelenjenek.",
+    "arIncomplete": "A lista hiányos: az archívum sérült, vagy túl sokáig tart a beolvasása.",
+    "arVolume": "Ez egy nagyobb archívum egyik része, csak a benne lévő fájlok láthatók.",
+    "arErrFormat": "Ez az archívum nem olvasható.",
+    "arErrEncrypted": "A fájlnevek titkosítva vannak, a listához a jelszó szükséges."
 }

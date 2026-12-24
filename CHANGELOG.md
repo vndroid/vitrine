@@ -6,9 +6,18 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 ## Unreleased
 
+- Show the content of ZIP, 7z, and RAR archives on click: a tree of the folders
+  and files in it, with sizes and dates. Before, a click downloaded the
+  archive, now the download button is in the bar of the preview. Archives with
+  more than 1000 files and folders only show their number, change it with
+  `preview-ar.maxFiles`. If the names in an archive are encrypted, there is
+  only a message. Set `preview-ar.enabled` to `false` to download archives on
+  click as before.
 - Add icons for ZIP, 7z, and RAR files.
 - Add the file type `ar-7z` for `.7z` files. They were of the type `ar-zip`, as
-  were `.bz2`, `.lzma`, and `.z` files, which have the type `ar` now.
+  were `.bz2`, `.lzma`, and `.z` files, which have the type `ar` now. If you
+  have your own `types.json`, move these files as well: they are no ZIP
+  archives, so a click on them would only show that they can't be read.
 
 ## 0.6.3 - 2026-12-24
 

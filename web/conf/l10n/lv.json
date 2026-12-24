@@ -56,5 +56,13 @@
     "pkgNote": "Nolasīts no pašas pakotnes, paraksts nav pārbaudīts.",
     "pkgErrFormat": "Šo pakotni nevar nolasīt.",
     "pkgErrVersion": "Šī apk formāta versija netiek atbalstīta.",
-    "pkgErrAndroid": "Šī ir Android lietotne, nevis Linux pakotne."
+    "pkgErrAndroid": "Šī ir Android lietotne, nevis Linux pakotne.",
+
+    "arUnpacked": "Izmērs pēc atpakošanas",
+    "arPassword": "parole",
+    "arTooMany": "Failu un mapju ir pārāk daudz, lai tos šeit parādītu.",
+    "arIncomplete": "Saraksts nav pilnīgs: arhīvs ir bojāts vai tā nolasīšana aizņem pārāk ilgu laiku.",
+    "arVolume": "Šī ir viena daļa no lielāka arhīva, parādīti tikai tajā esošie faili.",
+    "arErrFormat": "Šo arhīvu nevar nolasīt.",
+    "arErrEncrypted": "Failu nosaukumi ir šifrēti, sarakstam ir vajadzīga parole."
 }

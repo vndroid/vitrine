@@ -3,26 +3,54 @@ package server
 import (
 	"errors"
 	"net/http"
+	"os"
 
 	"github.com/vndroid/vitrine/internal/pkginfo"
 )
 
-// package reads in progress, globally and per client
+// packages and archives that are read at the same time, globally and per client
 const (
-	maxPkgCalls          = 4
-	maxPkgCallsPerClient = 2
+	maxDetailCalls          = 4
+	maxDetailCallsPerClient = 2
 )
+
+func (s *Server) acquireDetails(r *http.Request) (release func(), ok bool) {
+	return s.detailCalls.Acquire(ClientID(s.clientOf(r).addr), maxDetailCalls, maxDetailCallsPerClient)
+}
+
+// openDetails opens a file to read the details in it, if it may be served.
+func (s *Server) openDetails(href string) (*os.File, int64, bool) {
+	path, err := s.tree.ToPath(href)
+	if err != nil {
+		return nil, 0, false
+	}
+	f, ok := s.tree.OpenManagedFile(path)
+	if !ok {
+		return nil, 0, false
+	}
+	fi, err := f.Stat()
+	if err != nil {
+		f.Close()
+		return nil, 0, false
+	}
+	return f, fi.Size(), true
+}
 
 // pkgInfo returns the metadata of an rpm, deb or apk package. A file that
 // may not be served gets the same answer as one that is no package.
 func (s *Server) pkgInfo(r *http.Request, href string) (*pkginfo.Info, error) {
-	release, ok := s.pkgCalls.Acquire(ClientID(s.clientOf(r).addr), maxPkgCalls, maxPkgCallsPerClient)
+	release, ok := s.acquireDetails(r)
 	if !ok {
 		return nil, &apiError{errBusy, "too many package requests", http.StatusTooManyRequests}
 	}
 	defer release()
 
-	info, err := s.readPkg(href)
+	f, size, ok := s.openDetails(href)
+	if !ok {
+		return nil, fail(errUnsupported, pkginfo.ErrFormat.Error())
+	}
+	defer f.Close()
+	info, err := pkginfo.Read(f, size)
 	switch {
 	case errors.Is(err, pkginfo.ErrAndroid):
 		return nil, fail(errPkgAndroid, err.Error())
@@ -32,21 +60,4 @@ func (s *Server) pkgInfo(r *http.Request, href string) (*pkginfo.Info, error) {
 		return nil, fail(errUnsupported, pkginfo.ErrFormat.Error())
 	}
 	return info, nil
-}
-
-func (s *Server) readPkg(href string) (*pkginfo.Info, error) {
-	path, err := s.tree.ToPath(href)
-	if err != nil {
-		return nil, err
-	}
-	f, ok := s.tree.OpenManagedFile(path)
-	if !ok {
-		return nil, pkginfo.ErrFormat
-	}
-	defer f.Close()
-	fi, err := f.Stat()
-	if err != nil {
-		return nil, err
-	}
-	return pkginfo.Read(f, fi.Size())
 }

@@ -56,5 +56,13 @@
     "pkgNote": "信息读取自软件包本身，未验证签名。",
     "pkgErrFormat": "无法读取此软件包。",
     "pkgErrVersion": "不支持此版本的 apk 格式。",
-    "pkgErrAndroid": "这是 Android 应用，不是 Linux 软件包。"
+    "pkgErrAndroid": "这是 Android 应用，不是 Linux 软件包。",
+
+    "arUnpacked": "解压后大小",
+    "arPassword": "有密码",
+    "arTooMany": "文件和文件夹太多，不在这里列出。",
+    "arIncomplete": "列表不完整：压缩包已损坏，或读取时间过长。",
+    "arVolume": "这是分卷压缩包的其中一卷，只列出这一卷里的文件。",
+    "arErrFormat": "无法读取这个压缩包。",
+    "arErrEncrypted": "文件名已加密，需要密码才能列出内容。"
 }

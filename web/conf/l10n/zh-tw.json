@@ -56,5 +56,13 @@
     "pkgNote": "資訊讀取自套件本身，未驗證簽章。",
     "pkgErrFormat": "無法讀取此套件。",
     "pkgErrVersion": "不支援此版本的 apk 格式。",
-    "pkgErrAndroid": "這是 Android 應用程式，不是 Linux 套件。"
+    "pkgErrAndroid": "這是 Android 應用程式，不是 Linux 套件。",
+
+    "arUnpacked": "解壓縮後大小",
+    "arPassword": "有密碼",
+    "arTooMany": "檔案和資料夾太多，不在這裡列出。",
+    "arIncomplete": "清單不完整：壓縮檔已損壞，或讀取時間過長。",
+    "arVolume": "這是分卷壓縮檔的其中一卷，只列出這一卷裡的檔案。",
+    "arErrFormat": "無法讀取這個壓縮檔。",
+    "arErrEncrypted": "檔案名稱已加密，需要密碼才能列出內容。"
 }

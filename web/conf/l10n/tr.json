@@ -55,5 +55,13 @@
     "pkgNote": "Paketin kendisinden okundu, imza doğrulanmadı.",
     "pkgErrFormat": "Bu paket okunamıyor.",
     "pkgErrVersion": "apk biçiminin bu sürümü desteklenmiyor.",
-    "pkgErrAndroid": "Bu bir Android uygulaması, Linux paketi değil."
+    "pkgErrAndroid": "Bu bir Android uygulaması, Linux paketi değil.",
+
+    "arUnpacked": "Açılmış boyut",
+    "arPassword": "parola",
+    "arTooMany": "Burada listelenemeyecek kadar çok dosya ve klasör var.",
+    "arIncomplete": "Liste eksik: arşiv hasarlı veya okunması çok uzun sürüyor.",
+    "arVolume": "Bu, daha büyük bir arşivin bir parçasıdır, yalnızca içindeki dosyalar listelenir.",
+    "arErrFormat": "Bu arşiv okunamıyor.",
+    "arErrEncrypted": "Dosya adları şifrelenmiş, liste için parola gerekiyor."
 }

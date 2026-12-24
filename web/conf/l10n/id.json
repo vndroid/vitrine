@@ -56,5 +56,13 @@
     "pkgNote": "Dibaca dari paket itu sendiri, tanda tangan tidak diverifikasi.",
     "pkgErrFormat": "Paket ini tidak dapat dibaca.",
     "pkgErrVersion": "Versi format apk ini tidak didukung.",
-    "pkgErrAndroid": "Ini adalah aplikasi Android, bukan paket Linux."
+    "pkgErrAndroid": "Ini adalah aplikasi Android, bukan paket Linux.",
+
+    "arUnpacked": "Ukuran setelah diekstrak",
+    "arPassword": "kata sandi",
+    "arTooMany": "Terlalu banyak berkas dan pelipat untuk ditampilkan di sini.",
+    "arIncomplete": "Daftar tidak lengkap: arsip rusak, atau terlalu lama untuk dibaca.",
+    "arVolume": "Ini adalah satu bagian dari arsip yang lebih besar, hanya berkas di dalamnya yang ditampilkan.",
+    "arErrFormat": "Arsip ini tidak dapat dibaca.",
+    "arErrEncrypted": "Nama berkas dienkripsi, daftar ini memerlukan kata sandi."
 }

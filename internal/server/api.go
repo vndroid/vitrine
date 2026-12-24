@@ -25,8 +25,9 @@ const (
 	errUnsupported  = "ERR_UNSUPPORTED"
 	errLocked       = "ERR_LOCKED"
 	errBusy         = "ERR_BUSY"
-	errPkgAndroid   = "ERR_PKG_ANDROID" // an .apk that is an Android app
-	errPkgVersion   = "ERR_PKG_VERSION" // an .apk of a newer format
+	errPkgAndroid   = "ERR_PKG_ANDROID"  // an .apk that is an Android app
+	errPkgVersion   = "ERR_PKG_VERSION"  // an .apk of a newer format
+	errArcEncrypted = "ERR_AR_ENCRYPTED" // the names in an archive are encrypted
 )
 
 // apiError is sent as {"err": ..., "msg": ...} with status 200 like h5fs,
@@ -387,6 +388,21 @@ func (s *Server) onGet(r *http.Request, p params) (map[string]any, error) {
 			return nil, err
 		}
 		res["pkg"] = info
+	}
+
+	if p.has("ar") {
+		if !s.cfg.Bool("preview-ar.enabled", false) {
+			return nil, fail(errDisabled, "archive preview disabled")
+		}
+		href, err := p.str("ar")
+		if err != nil {
+			return nil, err
+		}
+		list, err := s.arcInfo(r, href)
+		if err != nil {
+			return nil, err
+		}
+		res["ar"] = list
 	}
 
 	if p.has("thumbs") {

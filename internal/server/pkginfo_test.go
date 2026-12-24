@@ -97,8 +97,8 @@ func TestAPIPkgLimits(t *testing.T) {
 
 	// httptest requests come from 192.0.2.1: occupy its two slots
 	var releases []func()
-	for range maxPkgCallsPerClient {
-		release, _ := s.pkgCalls.Acquire("192.0.2.1", maxPkgCalls, maxPkgCallsPerClient)
+	for range maxDetailCallsPerClient {
+		release, _ := s.detailCalls.Acquire("192.0.2.1", maxDetailCalls, maxDetailCallsPerClient)
 		releases = append(releases, release)
 	}
 	rec := do(s, "POST", "/", body, map[string]string{"Content-Type": "application/json"})
@@ -108,7 +108,7 @@ func TestAPIPkgLimits(t *testing.T) {
 	for _, release := range releases {
 		release()
 	}
-	for range 2 * maxPkgCalls { // every call has to free its slot
+	for range 2 * maxDetailCalls { // every call has to free its slot
 		if res := post(t, s, body); res["pkg"] == nil {
 			t.Fatalf("after the release = %v", res)
 		}

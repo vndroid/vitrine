@@ -56,5 +56,13 @@
     "pkgNote": "Uit het pakket zelf gelezen, de handtekening is niet gecontroleerd.",
     "pkgErrFormat": "Dit pakket kan niet worden gelezen.",
     "pkgErrVersion": "Deze versie van het apk-formaat wordt niet ondersteund.",
-    "pkgErrAndroid": "Dit is een Android-app, geen Linux-pakket."
+    "pkgErrAndroid": "Dit is een Android-app, geen Linux-pakket.",
+
+    "arUnpacked": "Uitgepakte grootte",
+    "arPassword": "wachtwoord",
+    "arTooMany": "Te veel bestanden en mappen om hier weer te geven.",
+    "arIncomplete": "De lijst is onvolledig: het archief is beschadigd of het lezen duurt te lang.",
+    "arVolume": "Dit is een deel van een groter archief, alleen de bestanden daarin worden weergegeven.",
+    "arErrFormat": "Dit archief kan niet worden gelezen.",
+    "arErrEncrypted": "De bestandsnamen zijn versleuteld, voor de lijst is het wachtwoord nodig."
 }

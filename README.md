@@ -18,6 +18,10 @@ self-contained server that serves files directly.
   license, description, and dependencies before downloading it. APK stands for
   the v2 and v3 formats of Linux distributions like Alpine and OpenWrt, not for
   Android apps. Disable it with `preview-pkg.enabled`.
+- **Archive contents:** Click a ZIP, 7z, or RAR archive to see the files and
+  folders in it, with sizes and dates, before downloading it. For archives with
+  more than 1000 entries (`preview-ar.maxFiles`), only the number is shown.
+  Disable it with `preview-ar.enabled`.
 - **Thumbnail generation & caching:** Generate thumbnails for images (natively
   for JPEG, PNG, GIF, BMP, and WebP; via ImageMagick for AVIF, HEIC, TIFF, PSD,
   ICO, JPEG 2000, JPEG XL, and TGA; EXIF-orientation aware), videos (`ffmpeg`),
@@ -378,6 +382,10 @@ list is narrower than 480 px, and the size too when it is narrower than 320 px.
   parsed, with limits on everything that is read, unpacked, and returned.
   Nothing in a package is executed, and its values are shown as plain text.
   Package signatures are **not** verified.
+- **Archive contents:** Only the headers of ZIP, 7z, and RAR archives are read,
+  no file in them is unpacked. The size of the headers, the memory they need
+  when unpacked, and the time to read them are limited, and the names are shown
+  as plain text.
 - **Protected internal directories:** The cache and config directories are never
   served, even if placed inside the shared root.
 - **Version header:** Every HTTP response includes

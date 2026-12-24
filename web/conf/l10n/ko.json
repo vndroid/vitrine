@@ -56,5 +56,13 @@
     "pkgNote": "패키지 자체에서 읽은 정보이며 서명은 확인되지 않았습니다.",
     "pkgErrFormat": "이 패키지를 읽을 수 없습니다.",
     "pkgErrVersion": "이 버전의 apk 형식은 지원되지 않습니다.",
-    "pkgErrAndroid": "이것은 Android 앱이며 Linux 패키지가 아닙니다."
+    "pkgErrAndroid": "이것은 Android 앱이며 Linux 패키지가 아닙니다.",
+
+    "arUnpacked": "압축을 푼 크기",
+    "arPassword": "암호 있음",
+    "arTooMany": "파일과 폴더가 너무 많아 여기에 표시하지 않습니다.",
+    "arIncomplete": "목록이 완전하지 않습니다. 압축 파일이 손상되었거나 읽는 데 시간이 너무 오래 걸립니다.",
+    "arVolume": "분할된 압축 파일의 일부입니다. 여기에 들어 있는 파일만 표시합니다.",
+    "arErrFormat": "이 압축 파일을 읽을 수 없습니다.",
+    "arErrEncrypted": "파일 이름이 암호화되어 있어 목록을 보려면 암호가 필요합니다."
 }

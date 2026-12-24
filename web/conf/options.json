@@ -288,6 +288,18 @@
     },
 
     /*
+    Show the files in zip, 7z and rar archives on click. Without it a click
+    downloads the archive.
+
+    - maxFiles: number, for archives with more files and folders only their
+        number is shown. Several thousand make the panel slow.
+    */
+    "preview-ar": {
+        "enabled": true,
+        "maxFiles": 1000
+    },
+
+    /*
     Show the details of rpm, deb and apk (Alpine, OpenWrt) packages on click,
     like the version and the dependencies. Signatures are not verified. Without
     it a click downloads the package.

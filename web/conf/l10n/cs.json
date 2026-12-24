@@ -56,5 +56,13 @@
     "pkgNote": "Načteno ze samotného balíčku, podpis není ověřen.",
     "pkgErrFormat": "Tento balíček nelze přečíst.",
     "pkgErrVersion": "Tato verze formátu apk není podporována.",
-    "pkgErrAndroid": "Toto je aplikace pro Android, ne balíček pro Linux."
+    "pkgErrAndroid": "Toto je aplikace pro Android, ne balíček pro Linux.",
+
+    "arUnpacked": "Velikost po rozbalení",
+    "arPassword": "heslo",
+    "arTooMany": "Příliš mnoho souborů a složek na to, aby se tu vypsaly.",
+    "arIncomplete": "Seznam není úplný: archiv je poškozený nebo jeho čtení trvá příliš dlouho.",
+    "arVolume": "Toto je jedna část většího archivu, vypsány jsou jen soubory v ní.",
+    "arErrFormat": "Tento archiv nelze přečíst.",
+    "arErrEncrypted": "Názvy souborů jsou zašifrované, k vypsání seznamu je potřeba heslo."
 }

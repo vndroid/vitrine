@@ -55,5 +55,13 @@
     "pkgNote": "Läst från själva paketet, signaturen är inte kontrollerad.",
     "pkgErrFormat": "Det här paketet kan inte läsas.",
     "pkgErrVersion": "Den här versionen av apk-formatet stöds inte.",
-    "pkgErrAndroid": "Det här är en Android-app, inte ett Linux-paket."
+    "pkgErrAndroid": "Det här är en Android-app, inte ett Linux-paket.",
+
+    "arUnpacked": "Uppackad storlek",
+    "arPassword": "lösenord",
+    "arTooMany": "Det finns för många filer och kataloger för att visa dem här.",
+    "arIncomplete": "Listan är ofullständig: arkivet är skadat eller så tar det för lång tid att läsa det.",
+    "arVolume": "Det här är en del av ett större arkiv, bara filerna i den visas.",
+    "arErrFormat": "Det här arkivet kan inte läsas.",
+    "arErrEncrypted": "Filnamnen är krypterade, listan kräver lösenordet."
 }

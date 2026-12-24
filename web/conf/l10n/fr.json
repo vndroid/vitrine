@@ -56,5 +56,13 @@
     "pkgNote": "Lu dans le paquet lui-même, la signature n'est pas vérifiée.",
     "pkgErrFormat": "Impossible de lire ce paquet.",
     "pkgErrVersion": "Cette version du format apk n'est pas prise en charge.",
-    "pkgErrAndroid": "Ceci est une application Android, pas un paquet Linux."
+    "pkgErrAndroid": "Ceci est une application Android, pas un paquet Linux.",
+
+    "arUnpacked": "Taille décompressée",
+    "arPassword": "mot de passe",
+    "arTooMany": "Trop de fichiers et de répertoires pour les afficher ici.",
+    "arIncomplete": "La liste est incomplète : l’archive est endommagée ou sa lecture prend trop de temps.",
+    "arVolume": "Ceci est une partie d’une archive plus grande, seuls les fichiers qu’elle contient sont affichés.",
+    "arErrFormat": "Impossible de lire cette archive.",
+    "arErrEncrypted": "Les noms des fichiers sont chiffrés, le mot de passe est nécessaire pour afficher la liste."
 }

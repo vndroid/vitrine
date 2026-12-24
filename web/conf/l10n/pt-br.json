@@ -56,5 +56,13 @@
     "pkgNote": "Lido do próprio pacote; a assinatura não foi verificada.",
     "pkgErrFormat": "Não é possível ler este pacote.",
     "pkgErrVersion": "Esta versão do formato apk não é compatível.",
-    "pkgErrAndroid": "Este é um aplicativo Android, não um pacote Linux."
+    "pkgErrAndroid": "Este é um aplicativo Android, não um pacote Linux.",
+
+    "arUnpacked": "Tamanho descompactado",
+    "arPassword": "senha",
+    "arTooMany": "Há arquivos e pastas demais para listar aqui.",
+    "arIncomplete": "A lista está incompleta: o arquivo compactado está danificado ou a leitura demora demais.",
+    "arVolume": "Esta é uma parte de um arquivo compactado maior, apenas os arquivos contidos nela são listados.",
+    "arErrFormat": "Não é possível ler este arquivo compactado.",
+    "arErrEncrypted": "Os nomes dos arquivos estão criptografados, a lista exige a senha."
 }

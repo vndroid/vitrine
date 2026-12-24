@@ -55,5 +55,13 @@
     "pkgNote": "Pročitano iz samog paketa, potpis nije proveren.",
     "pkgErrFormat": "Ovaj paket ne može da se pročita.",
     "pkgErrVersion": "Ova verzija formata apk nije podržana.",
-    "pkgErrAndroid": "Ovo je Android aplikacija, a ne Linux paket."
+    "pkgErrAndroid": "Ovo je Android aplikacija, a ne Linux paket.",
+
+    "arUnpacked": "Veličina posle raspakivanja",
+    "arPassword": "lozinka",
+    "arTooMany": "Previše je fajlova i direktorijuma da bi se ovde prikazali.",
+    "arIncomplete": "Spisak nije potpun: arhiva je oštećena ili njeno čitanje traje predugo.",
+    "arVolume": "Ovo je jedan deo veće arhive, prikazani su samo fajlovi u njemu.",
+    "arErrFormat": "Ova arhiva ne može da se pročita.",
+    "arErrEncrypted": "Imena fajlova su šifrovana, za spisak je potrebna lozinka."
 }

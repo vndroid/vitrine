@@ -55,5 +55,13 @@
     "pkgNote": "Lest fra selve pakken, signaturen er ikke kontrollert.",
     "pkgErrFormat": "Denne pakken kan ikke leses.",
     "pkgErrVersion": "Denne versjonen av apk-formatet støttes ikke.",
-    "pkgErrAndroid": "Dette er en Android-app, ikke en Linux-pakke."
+    "pkgErrAndroid": "Dette er en Android-app, ikke en Linux-pakke.",
+
+    "arUnpacked": "Utpakket størrelse",
+    "arPassword": "passord",
+    "arTooMany": "Det er for mange filer og mapper til å vise dem her.",
+    "arIncomplete": "Listen er ufullstendig: arkivet er skadet, eller det tar for lang tid å lese det.",
+    "arVolume": "Dette er én del av et større arkiv, bare filene i den vises.",
+    "arErrFormat": "Dette arkivet kan ikke leses.",
+    "arErrEncrypted": "Filnavnene er kryptert, listen krever passordet."
 }

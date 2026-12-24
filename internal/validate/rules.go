@@ -40,6 +40,7 @@ var rules = map[string]rule{
 	"thumbnails.img":       fileTypes,
 	"thumbnails.mov":       fileTypesIn("vid-avi", "vid-flv", "vid-mkv", "vid-mov", "vid-mp4", "vid-mpg", "vid-ts", "vid-vob", "vid-webm", "vid-wmv"),
 	"thumbnails.doc":       fileTypesIn("x-pdf", "x-ps", "x-eps"),
+	"preview-ar.maxFiles":  intRange(0, -1),
 	"preview-img.size":     previewSize,
 	"preview-img.types":    fileTypes,
 	"preview-aud.types":    fileTypes,

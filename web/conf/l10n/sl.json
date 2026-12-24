@@ -56,5 +56,13 @@
     "pkgNote": "Prebrano iz samega paketa, podpis ni preverjen.",
     "pkgErrFormat": "Tega paketa ni mogoče prebrati.",
     "pkgErrVersion": "Ta različica oblike apk ni podprta.",
-    "pkgErrAndroid": "To je aplikacija za Android, ne paket za Linux."
+    "pkgErrAndroid": "To je aplikacija za Android, ne paket za Linux.",
+
+    "arUnpacked": "Velikost po razširitvi",
+    "arPassword": "geslo",
+    "arTooMany": "Datotek in map je preveč, da bi jih prikazali tukaj.",
+    "arIncomplete": "Seznam ni popoln: arhiv je poškodovan ali pa njegovo branje traja predolgo.",
+    "arVolume": "To je en del večjega arhiva, prikazane so samo datoteke v njem.",
+    "arErrFormat": "Tega arhiva ni mogoče prebrati.",
+    "arErrEncrypted": "Imena datotek so šifrirana, za seznam je potrebno geslo."
 }

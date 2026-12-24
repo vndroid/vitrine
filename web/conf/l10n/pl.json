@@ -56,5 +56,13 @@
     "pkgNote": "Odczytano z samego pakietu, podpis nie został zweryfikowany.",
     "pkgErrFormat": "Nie można odczytać tego pakietu.",
     "pkgErrVersion": "Ta wersja formatu apk nie jest obsługiwana.",
-    "pkgErrAndroid": "To jest aplikacja na Androida, a nie pakiet dla Linuksa."
+    "pkgErrAndroid": "To jest aplikacja na Androida, a nie pakiet dla Linuksa.",
+
+    "arUnpacked": "Rozmiar po rozpakowaniu",
+    "arPassword": "hasło",
+    "arTooMany": "Zbyt wiele plików i folderów, aby je tutaj wyświetlić.",
+    "arIncomplete": "Lista jest niepełna: archiwum jest uszkodzone lub jego odczyt trwa zbyt długo.",
+    "arVolume": "To jest jedna część większego archiwum, wyświetlane są tylko pliki, które zawiera.",
+    "arErrFormat": "Nie można odczytać tego archiwum.",
+    "arErrEncrypted": "Nazwy plików są zaszyfrowane, do wyświetlenia listy potrzebne jest hasło."
 }

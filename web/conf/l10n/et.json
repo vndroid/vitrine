@@ -56,5 +56,13 @@
     "pkgNote": "Loetud paketist endast, allkirja pole kontrollitud.",
     "pkgErrFormat": "Seda paketti ei saa lugeda.",
     "pkgErrVersion": "Seda apk-vormingu versiooni ei toetata.",
-    "pkgErrAndroid": "See on Androidi rakendus, mitte Linuxi pakett."
+    "pkgErrAndroid": "See on Androidi rakendus, mitte Linuxi pakett.",
+
+    "arUnpacked": "Suurus lahtipakituna",
+    "arPassword": "parool",
+    "arTooMany": "Faile ja katalooge on siin loetlemiseks liiga palju.",
+    "arIncomplete": "Loend pole täielik: arhiiv on kahjustatud või selle lugemine võtab liiga kaua aega.",
+    "arVolume": "See on üks osa suuremast arhiivist, loetletud on ainult selles olevad failid.",
+    "arErrFormat": "Seda arhiivi ei saa lugeda.",
+    "arErrEncrypted": "Failinimed on krüptitud, loendi jaoks on vaja parooli."
 }

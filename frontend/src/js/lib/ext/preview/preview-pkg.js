@@ -3,6 +3,7 @@ import event from '../../core/event.js';
 import format from '../../core/format.js';
 import settings from '../../core/settings.js';
 import server from '../../server.js';
+import panel from './panel.js';
 import preview from './preview.js';
 const {dom, each} = util;
 
@@ -109,18 +110,6 @@ const load = item => {
     });
 };
 
-const adjust = () => {
-    if (preview.item) {
-        preview.setLabels([preview.item.label, format.formatSize(preview.item.size)]);
-    }
-    // The panel is centered now. When a list is opened it only grows down to
-    // the end of the container: the line that was clicked stays in its place.
-    const el = dom('#pv-content-pkg')[0];
-    if (el) {
-        el.style.maxHeight = el.parentNode.offsetHeight - el.offsetTop + 'px';
-    }
-};
-
 if (settings.preview?.enabled !== false && settings['preview-pkg']?.enabled) {
-    preview.register(['ar-apk', 'ar-deb', 'ar-rpm'], load, adjust, true);
+    preview.register(['ar-apk', 'ar-deb', 'ar-rpm'], load, panel.adjust, true);
 }

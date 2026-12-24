@@ -57,5 +57,13 @@
     "pkgNote": "Read from the package itself, the signature is not verified.",
     "pkgErrFormat": "This package can't be read.",
     "pkgErrVersion": "This version of the apk format is not supported.",
-    "pkgErrAndroid": "This is an Android app, not a Linux package."
+    "pkgErrAndroid": "This is an Android app, not a Linux package.",
+
+    "arUnpacked": "Unpacked size",
+    "arPassword": "password",
+    "arTooMany": "Too many files and folders to list them here.",
+    "arIncomplete": "The list is incomplete: the archive is damaged, or it takes too long to read it.",
+    "arVolume": "This is one part of a larger archive, only the files in it are listed.",
+    "arErrFormat": "This archive can't be read.",
+    "arErrEncrypted": "The names of the files are encrypted, the list needs the password."
 }

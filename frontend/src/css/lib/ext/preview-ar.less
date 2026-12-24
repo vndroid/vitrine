@@ -1,0 +1,130 @@
+// the tree in the panel of an archive, the panel is in preview-pkg.less
+#pv-content-pkg.ar {
+    padding-bottom: 20px;
+
+    .pkg-name {
+        font-size: 1.4em;
+    }
+
+    .pkg-version > span:not(:last-child)::after {
+        content: ", ";
+    }
+
+    .pkg-fields {
+        margin-top: 18px;
+    }
+
+    details {
+        border: none;
+    }
+
+    summary {
+        display: block;
+        padding: 0;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    .ar-tree {
+        padding-top: 8px;
+        border-top: 1px solid @col-divider;
+    }
+
+    .ar-row {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr) 76px 136px;
+        gap: 10px;
+        align-items: center;
+        padding: 4px 6px 4px 22px;
+        border-radius: 3px;
+
+        &:hover {
+            background: @col-pkg-back-chip;
+        }
+
+        img {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    summary .ar-row {
+        position: relative;
+
+        &::before { // open or closed
+            content: "";
+            position: absolute;
+            left: 7px;
+            top: 50%;
+            width: 6px;
+            height: 6px;
+            margin-top: -4px;
+            border: solid @col-text-secondary;
+            border-width: 0 1.5px 1.5px 0;
+            transform: rotate(-45deg);
+        }
+    }
+
+    details[open] > summary .ar-row::before {
+        transform: rotate(45deg);
+    }
+
+    .ar-sub {
+        padding-left: 18px;
+    }
+
+    // deeper folders are not indented any more, the names need the room
+    .ar-sub .ar-sub .ar-sub .ar-sub .ar-sub .ar-sub {
+        padding-left: 0;
+    }
+
+    .ar-size, .ar-date {
+        color: @col-text-secondary;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .ar-many {
+        padding: 36px 0 28px 0;
+        color: @col-text-secondary;
+        text-align: center;
+    }
+
+    .ar-number {
+        margin-bottom: 6px;
+        color: @col-text;
+        font-size: 2.2em;
+    }
+
+    .ar-note {
+        margin-top: 14px;
+        padding: 10px 14px;
+        border-radius: 3px;
+        background: @col-pkg-back-chip;
+    }
+}
+
+@media only screen and (max-width: @below-md) {
+    #pv-content-pkg.ar {
+        padding-bottom: 16px;
+
+        .ar-row {
+            grid-template-columns: 20px minmax(0, 1fr) auto;
+        }
+
+        .ar-date {
+            display: none;
+        }
+
+        .ar-sub {
+            padding-left: 12px;
+        }
+
+        .ar-sub .ar-sub .ar-sub .ar-sub .ar-sub {
+            padding-left: 0;
+        }
+    }
+}

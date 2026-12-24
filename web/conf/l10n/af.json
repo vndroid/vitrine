@@ -56,5 +56,13 @@
     "pkgNote": "Uit die pakket self gelees; die handtekening is nie geverifieer nie.",
     "pkgErrFormat": "Hierdie pakket kan nie gelees word nie.",
     "pkgErrVersion": "Hierdie weergawe van die apk-formaat word nie ondersteun nie.",
-    "pkgErrAndroid": "Dit is 'n Android-toep, nie 'n Linux-pakket nie."
+    "pkgErrAndroid": "Dit is 'n Android-toep, nie 'n Linux-pakket nie.",
+
+    "arUnpacked": "Uitgepakte grootte",
+    "arPassword": "wagwoord",
+    "arTooMany": "Te veel lêers en gidse om hier te lys.",
+    "arIncomplete": "Die lys is onvolledig: die argief is beskadig, of dit neem te lank om dit te lees.",
+    "arVolume": "Dit is een deel van ’n groter argief, slegs die lêers daarin word gelys.",
+    "arErrFormat": "Hierdie argief kan nie gelees word nie.",
+    "arErrEncrypted": "Die name van die lêers is geënkripteer, die lys benodig die wagwoord."
 }

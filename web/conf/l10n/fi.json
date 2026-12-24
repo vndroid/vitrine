@@ -56,5 +56,13 @@
     "pkgNote": "Luettu paketista itsestään, allekirjoitusta ei ole tarkistettu.",
     "pkgErrFormat": "Tätä pakettia ei voi lukea.",
     "pkgErrVersion": "Tätä apk-muodon versiota ei tueta.",
-    "pkgErrAndroid": "Tämä on Android-sovellus, ei Linux-paketti."
+    "pkgErrAndroid": "Tämä on Android-sovellus, ei Linux-paketti.",
+
+    "arUnpacked": "Koko purettuna",
+    "arPassword": "salasana",
+    "arTooMany": "Tiedostoja ja hakemistoja on liikaa tässä lueteltavaksi.",
+    "arIncomplete": "Luettelo ei ole täydellinen: arkisto on vioittunut tai sen lukeminen kestää liian kauan.",
+    "arVolume": "Tämä on yksi osa suuremmasta arkistosta, vain siinä olevat tiedostot luetellaan.",
+    "arErrFormat": "Tätä arkistoa ei voi lukea.",
+    "arErrEncrypted": "Tiedostojen nimet on salattu, luettelo vaatii salasanan."
 }
