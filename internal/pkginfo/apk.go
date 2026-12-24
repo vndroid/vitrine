@@ -7,6 +7,10 @@ import (
 	"github.com/klauspost/compress/gzip"
 )
 
+// maxSummary is the length in bytes up to which "pkgdesc" is the summary of a
+// package. OpenWrt puts the whole description there, which can be a long text.
+const maxSummary = 300
+
 // readAPK reads the file ".PKGINFO" of a package of apk-tools 2: gzip streams
 // with the signature, the metadata and the files, which together form one tar.
 func readAPK(r io.Reader) (*Info, error) {
@@ -55,8 +59,7 @@ func apkMeta(format, compression string, fields map[string][]string) *Info {
 	if info.Maintainer == "" {
 		info.Maintainer = line(get("packager"))
 	}
-	// there is no other description, some packages have a long text here
-	if desc := get("pkgdesc"); len(desc) > maxLine {
+	if desc := get("pkgdesc"); len(desc) > maxSummary {
 		info.Description = text(desc)
 	} else {
 		info.Summary = line(desc)

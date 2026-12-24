@@ -180,14 +180,14 @@ func TestAPK3File(t *testing.T) {
 // A short text is shown as the summary, a long one as the description. The
 // lengths need 1, 2 and 4 bytes.
 func TestAPK3Description(t *testing.T) {
-	for _, n := range []int{1, 255, 256, maxLine, maxLine + 1, maxText, maxText + 1, 1<<16 - 1, 1 << 16} {
+	for _, n := range []int{1, 255, 256, maxSummary, maxSummary + 1, maxText, maxText + 1, 1<<16 - 1, 1 << 16} {
 		desc := strings.Repeat("a", n)
 		info, err := read(adbFile(map[int]any{0x01: "x", 0x04: desc}))
 		if err != nil {
 			t.Fatal(err)
 		}
 		summary, description := desc, ""
-		if n > maxLine {
+		if n > maxSummary {
 			summary, description = "", desc
 		}
 		if n > maxText {
