@@ -14,6 +14,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   the same reason, the message for Android apps says "not a Linux package".
 - Show the whole name of a long architecture in the details of a package, like
   `arm_cortex-a15_neon-vfpv4`.
+- Show the description of an `.apk` file below the other details when it is
+  longer than 300 bytes. It stood above them in larger letters and was cut off
+  after 1 KB.
 - Use much less processor time for crafted packages. A `.deb` or `.apk` file
   with many blocks that hold nothing kept a processor busy for more than
   2 seconds with every request, now it is 0.2 seconds.
