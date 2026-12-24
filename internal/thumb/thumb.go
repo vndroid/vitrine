@@ -28,6 +28,7 @@ import (
 
 const (
 	maxThumbDimension = 4096
+	fallbackSample    = 1920 // width of the images for browsers that can't show a file (preview-img.js)
 	maxThumbPixels    = 4096 * 4096
 	defaultThumbSize  = 100 // same default as the client
 	landscapeRatio    = 4.0 / 3.0
@@ -165,7 +166,7 @@ func (s *Service) Path(name string) (string, bool) {
 // it if needed. typ is the category the client expects ("img", "mov",
 // "doc"); it must match the category derived on the server.
 func (s *Service) Thumb(typ, href string, width, height int) (string, bool) {
-	if !validDimensions(width, height) || !s.allowedSize(typ, width, height) {
+	if !validDimensions(width, height) {
 		return "", false
 	}
 	requested, err := s.tree.ToPath(href)
@@ -181,6 +182,9 @@ func (s *Service) Thumb(typ, href string, width, height int) (string, bool) {
 	fileType := s.cfg.FileType(filepath.Base(src))
 	category := s.category(fileType)
 	if category == "" || category != typ || s.cfg.FileType(filepath.Base(requested)) != fileType {
+		return "", false
+	}
+	if !s.allowedSize(typ, fileType, width, height) {
 		return "", false
 	}
 
@@ -244,7 +248,7 @@ func validDimensions(w, h int) bool {
 
 // allowedSize only accepts the sizes the client requests with the current
 // settings, so the number of cached thumbnails per file stays bounded.
-func (s *Service) allowedSize(typ string, w, h int) bool {
+func (s *Service) allowedSize(category, fileType string, w, h int) bool {
 	size := defaultThumbSize
 	if _, present := s.cfg.Get("thumbnails.size"); present {
 		size, _ = s.cfg.PositiveInt("thumbnails.size")
@@ -252,11 +256,14 @@ func (s *Service) allowedSize(typ string, w, h int) bool {
 	if size > 0 && h == size && (w == size || w == int(math.Round(float64(size)*landscapeRatio))) {
 		return true
 	}
-	if typ == "img" && h == 0 && s.cfg.IsTrue("preview-img.enabled") {
-		sample, ok := s.cfg.PositiveInt("preview-img.size")
-		return ok && w == sample
+	if category != "img" || h != 0 || !s.cfg.IsTrue("preview-img.enabled") {
+		return false
 	}
-	return false
+	if sample, ok := s.cfg.PositiveInt("preview-img.size"); ok {
+		return w == sample
+	}
+	// the preview shows the original, except for the browsers that can't
+	return w == fallbackSample && magickImages[fileType] != ""
 }
 
 func (s *Service) category(fileType string) string {

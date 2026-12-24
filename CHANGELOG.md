@@ -21,6 +21,12 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   were `.bz2`, `.lzma`, and `.z` files, which have the type `ar` now. If you
   have your own `types.json`, move these files as well: they are no ZIP
   archives, so a click on them would only show that they can't be read.
+- Show AVIF images that the browser can't decode. Chrome and Safari showed an
+  empty checkerboard for some of them (12 bits per color, or a damaged file),
+  and Firefox refuses others. The server now sends a JPEG image in these cases,
+  or there is a message if it can't read the file either. This works for all
+  types that ImageMagick converts, so `img-heic`, `img-tiff`, and others can be
+  added to `preview-img.types` without setting `preview-img.size`.
 - Wrap long messages of the preview on phones. They were cut off on both sides,
   like the one for Android apps in many languages.
 

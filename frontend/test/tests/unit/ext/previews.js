@@ -1,0 +1,4 @@
+// one after another: the others need the configuration of previewPkg.js
+await import('./previewPkg.js');
+await import('./previewAr.js');
+await import('./previewImg.js');

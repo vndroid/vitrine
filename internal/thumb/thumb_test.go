@@ -356,6 +356,34 @@ func TestPreviewSample(t *testing.T) {
 	}
 }
 
+// Browsers that can't show a file get a JPEG of it, but only of the types
+// that not every browser knows.
+func TestFallbackSample(t *testing.T) {
+	for _, tt := range []struct {
+		options, fileType string
+		w, h              int
+		want              bool
+	}{
+		{``, "img-avif", fallbackSample, 0, true},
+		{``, "img-heic", fallbackSample, 0, true},
+		{``, "img-avif", fallbackSample, fallbackSample, false},
+		{``, "img-avif", fallbackSample - 1, 0, false},
+		{``, "img-png", fallbackSample, 0, false},
+		{`{"preview-img": {"size": 640}}`, "img-avif", fallbackSample, 0, false},
+		{`{"preview-img": {"size": 640}}`, "img-avif", 640, 0, true},
+		{`{"preview-img": {"enabled": false}}`, "img-avif", fallbackSample, 0, false},
+	} {
+		s, _ := service(t, tt.options)
+		if got := s.allowedSize("img", tt.fileType, tt.w, tt.h); got != tt.want {
+			t.Errorf("%s: %s with %dx%d allowed = %v", tt.options, tt.fileType, tt.w, tt.h, got)
+		}
+	}
+	s, _ := service(t, "")
+	if s.allowedSize("doc", "x-pdf", fallbackSample, 0) {
+		t.Error("documents have no sample")
+	}
+}
+
 func TestCacheCleanup(t *testing.T) {
 	s, _ := service(t, `{"thumbnails": {"size": 240, "maxCacheSize": 1}}`)
 	// fill the cache with old files (1.5 MiB)
@@ -628,6 +656,9 @@ func TestAVIFCapture(t *testing.T) {
 	}
 	if _, ok := s.Thumb("img", "/a.avif", 240, 240); !ok {
 		t.Error("avif thumbnail failed")
+	}
+	if name, ok := s.Thumb("img", "/a.avif", fallbackSample, 0); !ok || !strings.HasSuffix(name, "-1920x0.jpg") {
+		t.Errorf("avif sample = %q %v", name, ok)
 	}
 }
 

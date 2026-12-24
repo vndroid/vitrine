@@ -269,10 +269,12 @@
     Show an image preview on click.
 
     - types: array of strings
+      If the browser can't show an image, the server sends a JPEG image of it
+        with a width of up to 1920 pixels, for the types it converts with
+        ImageMagick (see "thumbnails"). So you can add img-heic, img-tiff,
+        x-psd, ... here. They have to be in "thumbnails.img" as well
     - size: number, sample size, or false for original size. With a size the
-        server sends a JPEG sample of the image, so types the browser can't
-        show can be previewed too: add img-heic, img-tiff, x-psd, ... to the
-        types (they have to be in "thumbnails.img" as well)
+        server always sends a JPEG image of this width
     */
     "preview-img": {
         "enabled": true,
@@ -431,7 +433,8 @@
       files are only passed to these tools with an explicit input format.
     - delay: number, delay in milliseconds after "dom-ready" before thumb-requesting starts
     - size: number, size in pixel of the generated thumbnails
-        (only this size and "preview-img.size" are generated on request)
+        (only this size and the ones for "preview-img" are generated on
+        request)
     - exif: boolean, use the thumbnail embedded in JPEG photos (EXIF) instead of
         decoding the whole photo, if it is at least as large as the thumbnail
         and has the photo's aspect ratio (faster, a bit less sharp)
