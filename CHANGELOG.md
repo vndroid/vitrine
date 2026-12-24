@@ -4,7 +4,7 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
-## Unreleased
+## 0.6.3 - 2026-12-24
 
 - Add a dark color scheme. Pages follow the setting of the browser or operating
   system, so they turn dark with this version for visitors who have set that.
