@@ -88,7 +88,7 @@ test('ext.preview-pkg shows the metadata', async () => {
 });
 
 test('ext.preview-pkg names the format', async () => {
-    const formats = {rpm: 'RPM', deb: 'DEB', apk: 'Alpine', apk3: 'APK v3'};
+    const formats = {rpm: 'RPM', deb: 'DEB', apk: 'APK v2', apk3: 'APK v3'};
     for (const format of Object.keys(formats)) {
         await open(['hello'], () => ({pkg: {...info, format}}));
         assert.deepEqual(dom('.pkg-badges span').map(el => el.textContent), [formats[format], 'amd64']);
@@ -160,7 +160,7 @@ test('ext.preview-pkg shows untrusted values as text only', async () => {
 
 test('ext.preview-pkg offers the download of other files', async () => {
     const messages = {
-        ERR_PKG_ANDROID: 'This is an Android app, not an Alpine package.',
+        ERR_PKG_ANDROID: 'This is an Android app, not a Linux package.',
         ERR_PKG_VERSION: 'This version of the apk format is not supported.',
         ERR_UNSUPPORTED: 'This package can\'t be read.',
         ERR_DISABLED: 'This package can\'t be read.'

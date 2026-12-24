@@ -55,5 +55,5 @@
     "pkgNote": "Magából a csomagból olvasva, az aláírás nincs ellenőrizve.",
     "pkgErrFormat": "Ez a csomag nem olvasható.",
     "pkgErrVersion": "Az apk formátumnak ez a verziója nem támogatott.",
-    "pkgErrAndroid": "Ez egy Android-alkalmazás, nem Alpine-csomag."
+    "pkgErrAndroid": "Ez egy Android-alkalmazás, nem Linux-csomag."
 }

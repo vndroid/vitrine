@@ -54,5 +54,5 @@
     "pkgNote": "Pročitano iz samog paketa, potpis nije proveren.",
     "pkgErrFormat": "Ovaj paket ne može da se pročita.",
     "pkgErrVersion": "Ova verzija formata apk nije podržana.",
-    "pkgErrAndroid": "Ovo je Android aplikacija, a ne Alpine paket."
+    "pkgErrAndroid": "Ovo je Android aplikacija, a ne Linux paket."
 }

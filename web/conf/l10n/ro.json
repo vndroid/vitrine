@@ -54,5 +54,5 @@
     "pkgNote": "Citit din pachetul însuși, semnătura nu este verificată.",
     "pkgErrFormat": "Acest pachet nu poate fi citit.",
     "pkgErrVersion": "Această versiune a formatului apk nu este acceptată.",
-    "pkgErrAndroid": "Aceasta este o aplicație Android, nu un pachet Alpine."
+    "pkgErrAndroid": "Aceasta este o aplicație Android, nu un pachet Linux."
 }

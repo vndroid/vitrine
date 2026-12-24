@@ -30,7 +30,7 @@ var (
 	// ErrFormat is returned for a file that is no package or a broken one.
 	ErrFormat = errors.New("not a readable package")
 	// ErrAndroid is returned for an Android app, which is named .apk too.
-	ErrAndroid = errors.New("an Android app, not an Alpine package")
+	ErrAndroid = errors.New("an Android app, not a Linux package")
 	// ErrVersion is returned for an apk of a version that is not known yet.
 	ErrVersion = errors.New("this version of the apk format is not supported")
 )

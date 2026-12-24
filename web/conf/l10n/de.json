@@ -55,5 +55,5 @@
     "pkgNote": "Aus dem Paket selbst gelesen, die Signatur ist nicht geprüft.",
     "pkgErrFormat": "Dieses Paket kann nicht gelesen werden.",
     "pkgErrVersion": "Diese Version des apk-Formats wird nicht unterstützt.",
-    "pkgErrAndroid": "Das ist eine Android-App, kein Alpine-Paket."
+    "pkgErrAndroid": "Das ist eine Android-App, kein Linux-Paket."
 }

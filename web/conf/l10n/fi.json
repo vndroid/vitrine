@@ -55,5 +55,5 @@
     "pkgNote": "Luettu paketista itsestään, allekirjoitusta ei ole tarkistettu.",
     "pkgErrFormat": "Tätä pakettia ei voi lukea.",
     "pkgErrVersion": "Tätä apk-muodon versiota ei tueta.",
-    "pkgErrAndroid": "Tämä on Android-sovellus, ei Alpine-paketti."
+    "pkgErrAndroid": "Tämä on Android-sovellus, ei Linux-paketti."
 }

@@ -55,5 +55,5 @@
     "pkgNote": "נקרא מהחבילה עצמה, החתימה לא אומתה.",
     "pkgErrFormat": "לא ניתן לקרוא את החבילה הזאת.",
     "pkgErrVersion": "הגרסה הזאת של תבנית apk אינה נתמכת.",
-    "pkgErrAndroid": "זהו יישום Android, לא חבילה של Alpine."
+    "pkgErrAndroid": "זהו יישום Android, לא חבילת Linux."
 }

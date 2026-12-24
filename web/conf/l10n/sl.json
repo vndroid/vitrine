@@ -55,5 +55,5 @@
     "pkgNote": "Prebrano iz samega paketa, podpis ni preverjen.",
     "pkgErrFormat": "Tega paketa ni mogoče prebrati.",
     "pkgErrVersion": "Ta različica oblike apk ni podprta.",
-    "pkgErrAndroid": "To je aplikacija za Android, ne paket Alpine."
+    "pkgErrAndroid": "To je aplikacija za Android, ne paket za Linux."
 }

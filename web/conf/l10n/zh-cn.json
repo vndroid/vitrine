@@ -55,5 +55,5 @@
     "pkgNote": "信息读取自软件包本身，未验证签名。",
     "pkgErrFormat": "无法读取此软件包。",
     "pkgErrVersion": "不支持此版本的 apk 格式。",
-    "pkgErrAndroid": "这是 Android 应用，不是 Alpine 软件包。"
+    "pkgErrAndroid": "这是 Android 应用，不是 Linux 软件包。"
 }

@@ -54,5 +54,5 @@
     "pkgNote": "Lest fra selve pakken, signaturen er ikke kontrollert.",
     "pkgErrFormat": "Denne pakken kan ikke leses.",
     "pkgErrVersion": "Denne versjonen av apk-formatet støttes ikke.",
-    "pkgErrAndroid": "Dette er en Android-app, ikke en Alpine-pakke."
+    "pkgErrAndroid": "Dette er en Android-app, ikke en Linux-pakke."
 }

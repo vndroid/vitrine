@@ -55,5 +55,5 @@
     "pkgNote": "패키지 자체에서 읽은 정보이며 서명은 확인되지 않았습니다.",
     "pkgErrFormat": "이 패키지를 읽을 수 없습니다.",
     "pkgErrVersion": "이 버전의 apk 형식은 지원되지 않습니다.",
-    "pkgErrAndroid": "이것은 Android 앱이며 Alpine 패키지가 아닙니다."
+    "pkgErrAndroid": "이것은 Android 앱이며 Linux 패키지가 아닙니다."
 }

@@ -55,5 +55,5 @@
     "pkgNote": "Uit die pakket self gelees; die handtekening is nie geverifieer nie.",
     "pkgErrFormat": "Hierdie pakket kan nie gelees word nie.",
     "pkgErrVersion": "Hierdie weergawe van die apk-formaat word nie ondersteun nie.",
-    "pkgErrAndroid": "Dit is 'n Android-toep, nie 'n Alpine-pakket nie."
+    "pkgErrAndroid": "Dit is 'n Android-toep, nie 'n Linux-pakket nie."
 }

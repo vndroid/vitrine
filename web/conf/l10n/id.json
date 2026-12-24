@@ -55,5 +55,5 @@
     "pkgNote": "Dibaca dari paket itu sendiri, tanda tangan tidak diverifikasi.",
     "pkgErrFormat": "Paket ini tidak dapat dibaca.",
     "pkgErrVersion": "Versi format apk ini tidak didukung.",
-    "pkgErrAndroid": "Ini adalah aplikasi Android, bukan paket Alpine."
+    "pkgErrAndroid": "Ini adalah aplikasi Android, bukan paket Linux."
 }

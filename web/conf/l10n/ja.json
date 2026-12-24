@@ -55,5 +55,5 @@
     "pkgNote": "パッケージ自体から読み取った情報です。署名は検証されていません。",
     "pkgErrFormat": "このパッケージは読み取れません。",
     "pkgErrVersion": "このバージョンの apk 形式には対応していません。",
-    "pkgErrAndroid": "これは Android アプリで、Alpine パッケージではありません。"
+    "pkgErrAndroid": "これは Android アプリで、Linux パッケージではありません。"
 }

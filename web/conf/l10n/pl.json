@@ -55,5 +55,5 @@
     "pkgNote": "Odczytano z samego pakietu, podpis nie został zweryfikowany.",
     "pkgErrFormat": "Nie można odczytać tego pakietu.",
     "pkgErrVersion": "Ta wersja formatu apk nie jest obsługiwana.",
-    "pkgErrAndroid": "To jest aplikacja na Androida, a nie pakiet Alpine."
+    "pkgErrAndroid": "To jest aplikacja na Androida, a nie pakiet dla Linuksa."
 }

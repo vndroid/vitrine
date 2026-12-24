@@ -55,5 +55,5 @@
     "pkgNote": "पैकेज से ही पढ़ा गया, हस्ताक्षर सत्यापित नहीं है।",
     "pkgErrFormat": "यह पैकेज पढ़ा नहीं जा सकता।",
     "pkgErrVersion": "apk फ़ॉर्मेट का यह संस्करण समर्थित नहीं है।",
-    "pkgErrAndroid": "यह एक Android ऐप है, Alpine पैकेज नहीं।"
+    "pkgErrAndroid": "यह एक Android ऐप है, Linux पैकेज नहीं।"
 }

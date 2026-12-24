@@ -72,7 +72,7 @@ const defaultTranslations = {
     pkgNote: 'Read from the package itself, the signature is not verified.',
     pkgErrFormat: 'This package can\'t be read.',
     pkgErrVersion: 'This version of the apk format is not supported.',
-    pkgErrAndroid: 'This is an Android app, not an Alpine package.'
+    pkgErrAndroid: 'This is an Android app, not a Linux package.'
 };
 const blockTpl =
         `<div class="block">

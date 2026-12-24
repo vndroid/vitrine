@@ -9,6 +9,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Show the details of packages in the format of apk-tools 3, which OpenWrt uses
   since version 25.12. Before, the preview only said that this version of the
   apk format is not supported. These packages are marked "APK v3".
+- Mark packages of apk-tools 2 as "APK v2" instead of "Alpine". Other
+  distributions use this format too, and all labels name the format now. For
+  the same reason, the message for Android apps says "not a Linux package".
 - Show the whole name of a long architecture in the details of a package, like
   `arm_cortex-a15_neon-vfpv4`.
 - Use much less processor time for crafted packages. A `.deb` or `.apk` file

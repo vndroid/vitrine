@@ -55,5 +55,5 @@
     "pkgNote": "Načteno ze samotného balíčku, podpis není ověřen.",
     "pkgErrFormat": "Tento balíček nelze přečíst.",
     "pkgErrVersion": "Tato verze formátu apk není podporována.",
-    "pkgErrAndroid": "Toto je aplikace pro Android, ne balíček Alpine."
+    "pkgErrAndroid": "Toto je aplikace pro Android, ne balíček pro Linux."
 }

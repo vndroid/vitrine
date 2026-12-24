@@ -55,5 +55,5 @@
     "pkgNote": "Loetud paketist endast, allkirja pole kontrollitud.",
     "pkgErrFormat": "Seda paketti ei saa lugeda.",
     "pkgErrVersion": "Seda apk-vormingu versiooni ei toetata.",
-    "pkgErrAndroid": "See on Androidi rakendus, mitte Alpine'i pakett."
+    "pkgErrAndroid": "See on Androidi rakendus, mitte Linuxi pakett."
 }

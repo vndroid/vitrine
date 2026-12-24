@@ -55,5 +55,5 @@
     "pkgNote": "Lu dans le paquet lui-même, la signature n'est pas vérifiée.",
     "pkgErrFormat": "Impossible de lire ce paquet.",
     "pkgErrVersion": "Cette version du format apk n'est pas prise en charge.",
-    "pkgErrAndroid": "Ceci est une application Android, pas un paquet Alpine."
+    "pkgErrAndroid": "Ceci est une application Android, pas un paquet Linux."
 }

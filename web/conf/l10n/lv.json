@@ -55,5 +55,5 @@
     "pkgNote": "Nolasīts no pašas pakotnes, paraksts nav pārbaudīts.",
     "pkgErrFormat": "Šo pakotni nevar nolasīt.",
     "pkgErrVersion": "Šī apk formāta versija netiek atbalstīta.",
-    "pkgErrAndroid": "Šī ir Android lietotne, nevis Alpine pakotne."
+    "pkgErrAndroid": "Šī ir Android lietotne, nevis Linux pakotne."
 }

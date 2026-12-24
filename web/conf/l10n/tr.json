@@ -54,5 +54,5 @@
     "pkgNote": "Paketin kendisinden okundu, imza doğrulanmadı.",
     "pkgErrFormat": "Bu paket okunamıyor.",
     "pkgErrVersion": "apk biçiminin bu sürümü desteklenmiyor.",
-    "pkgErrAndroid": "Bu bir Android uygulaması, Alpine paketi değil."
+    "pkgErrAndroid": "Bu bir Android uygulaması, Linux paketi değil."
 }
