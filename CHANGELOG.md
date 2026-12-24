@@ -4,7 +4,7 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
-## Unreleased
+## 0.6.2 - 2026-12-23
 
 - Show the details of packages in the format of apk-tools 3, which OpenWrt uses
   since version 25.12. Before, the preview only said that this version of the
