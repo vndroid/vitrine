@@ -11,6 +11,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   apk format is not supported. These packages are marked "APK v3".
 - Show the whole name of a long architecture in the details of a package, like
   `arm_cortex-a15_neon-vfpv4`.
+- Use much less processor time for crafted packages. A `.deb` or `.apk` file
+  with many blocks that hold nothing kept a processor busy for more than
+  2 seconds with every request, now it is 0.2 seconds.
 
 ## 0.6.1 - 2026-12-23
 

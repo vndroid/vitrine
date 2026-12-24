@@ -2,9 +2,10 @@ package pkginfo
 
 import (
 	"bufio"
-	"compress/flate"
 	"io"
 	"strconv"
+
+	"github.com/klauspost/compress/flate"
 )
 
 const (

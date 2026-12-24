@@ -1,9 +1,10 @@
 package pkginfo
 
 import (
-	"compress/gzip"
 	"io"
 	"strings"
+
+	"github.com/klauspost/compress/gzip"
 )
 
 // readAPK reads the file ".PKGINFO" of a package of apk-tools 2: gzip streams

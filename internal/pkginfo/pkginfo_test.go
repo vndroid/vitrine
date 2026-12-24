@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"bytes"
 	"compress/gzip"
+	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -357,6 +358,14 @@ func (c *readCounter) ReadAt(p []byte, off int64) (int, error) {
 	return c.ReaderAt.ReadAt(p, off)
 }
 
+// largeTables are 8 blocks of deflate without content, in which the tables of
+// the Huffman codes are as large and their descriptions as short as possible.
+const largeTables = `
+7OADoC3asizKLtu2bdu2bdu2bdu2bdu2bRuxbO1z3/9z9FYZ2MEHQFu0ZVmUXbZt27Zt27Zt27Zt27Zt2zZi2drnvv/n6K0ysIMP
+gLZoy7Iou2zbtm3btm3btm3btm3btm3EsrXPff/P0VtlYAcfAG3RlmVRdtm2bdu2bdu2bdu2bdu2bduIZWuf+/6fo7fKwA4+ANqi
+Lcui7LJt27Zt27Zt27Zt27Zt27YRy9Y+9/0/R2+VgR18ALRFW5ZF2WXbtm3btm3btm3btm3btm0jlq197vt/jt4qAzv4AGiLtiyL
+ssu2bdu2bdu2bdu2bdu2bdtGLFv73Pf/HL1VBnbwAdAWbVkWZZdt27Zt27Zt27Zt27Zt27aNWLb2ue//OXqrDA==`
+
 // Crafted packages must not use up memory or time. The allocations and the
 // reads stand for both: a slow loop over a value of 1 MiB showed as many GiB,
 // and small blocks as thousands of reads.
@@ -385,6 +394,8 @@ func TestHostilePackagesAreCheap(t *testing.T) {
 	}
 	shared[0x01], shared[0x10] = "x", endless
 	apk3 := w.file(shared)
+	tables, _ := base64.StdEncoding.DecodeString(largeTables)
+	tables = bytes.Repeat(tables, adbPacked/len(tables))
 	tests := []struct {
 		name  string
 		file  []byte
@@ -399,11 +410,13 @@ func TestHostilePackagesAreCheap(t *testing.T) {
 		{"xz in blocks of one byte", debFile(".xz", smallBlocks(".xz", small)), 64, nil},
 		{"zstd in frames of one byte", debFile(".zst", smallBlocks(".zst", small)), 24, nil},
 		{"empty gzip streams", bytes.Repeat(pack(".gz", nil, 0), 1<<20), 4, ErrFormat},
+		{"gzip blocks with large tables", append([]byte("\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03"), tables...), 1, ErrFormat},
 		{"apk3 with many long names", apk3, 80, nil},
 		{"apk3 that claims a block of 16 MiB", adbHeader(maxMeta - 12), 17, ErrFormat},
 		{"apk3 that claims a block of 1 GiB", adbHeader(1<<30 - 5), 1, ErrFormat},
 		{"apk3 with a large window", packADB(zstdNamed, adbFile(adbMeta), 128<<20), 24, nil},
 		{"apk3 in frames of one byte", append([]byte(zstdNamed), smallBlocks(".zst", adbFile(adbMeta))...), 24, nil},
+		{"apk3 of blocks with large tables", append([]byte(deflated), tables...), 1, ErrFormat},
 		{"apk3 of empty blocks", append([]byte(deflated), bytes.Repeat([]byte{0, 0, 0, 255, 255}, 4<<20)...), 1, ErrFormat},
 	}
 	for _, tt := range tests {

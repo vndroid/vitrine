@@ -2,7 +2,9 @@
 // packages, such as the name, the version and the dependencies. Only the start
 // of a file is read, nothing in it is executed and signatures are not verified.
 // Packages are not trusted: whatever is read, unpacked or returned is
-// limited, so a crafted file can't use up time or memory.
+// limited, so a crafted file can't use up time or memory. The flate and gzip
+// readers are not those of the standard library, which make new tables for
+// every block: a file of 4 MiB can have more than 100000 blocks.
 package pkginfo
 
 import (
