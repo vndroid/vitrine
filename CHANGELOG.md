@@ -14,8 +14,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   only a message. Set `preview-ar.enabled` to `false` to download archives on
   click as before.
 - Add icons for ZIP, 7z, and RAR files.
-- Use the red hat as the icon for RPM packages. The old one was a small, mostly
-  black word that was hard to read in lists.
+- Use the hat of Red Hat as the icon for RPM packages, black on light pages and
+  red on dark ones. The old one was a small, mostly black word that was hard to
+  read in lists.
 - Add the file type `ar-7z` for `.7z` files. They were of the type `ar-zip`, as
   were `.bz2`, `.lzma`, and `.z` files, which have the type `ar` now. If you
   have your own `types.json`, move these files as well: they are no ZIP
