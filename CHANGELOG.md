@@ -26,6 +26,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Add `display=swap` to the default address of the fonts, so text is visible
   while its font is on the way. If your `options.json` has a copy of the old
   address in `resources.styles`, replace it, see "Fonts" in the README.
+- List folders as JSON for scripts: add `?json` to the address of a folder, or
+  send the header `Accept: application/json`. See "JSON listing" in the README.
 
 ## 0.6.2 - 2026-12-23
 

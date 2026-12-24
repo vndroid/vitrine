@@ -276,8 +276,8 @@ func (s *Server) serveReserved(w http.ResponseWriter, r *http.Request, rest stri
 	}
 }
 
-// serveShared serves the index page of managed folders, the index file
-// of unmanaged folders and shared files.
+// serveShared serves the index page or the JSON listing of managed folders,
+// the index file of unmanaged folders and shared files.
 func (s *Server) serveShared(w http.ResponseWriter, r *http.Request, href string) {
 	p, err := s.tree.ToPath(href)
 	if err != nil {
@@ -305,7 +305,12 @@ func (s *Server) serveShared(w http.ResponseWriter, r *http.Request, href string
 		}
 		if managed {
 			// the path below the root, so links keep their hrefs
-			s.renderPage(w, r, "index", p)
+			w.Header().Set("Vary", "Accept")
+			if wantsJSON(r) {
+				s.serveListing(w, p)
+			} else {
+				s.renderPage(w, r, "index", p)
+			}
 			return
 		}
 		if f, ok := s.tree.OpenUnmanagedIndex(p); ok {

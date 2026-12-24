@@ -28,6 +28,8 @@ self-contained server that serves files directly.
   visitors can choose one in the sidebar (see [Color scheme](#color-scheme)).
 - **Streaming archive downloads:** Download multiple files and folders as
   streamed `tar` or `zip` archives with configurable limits.
+- **JSON listings:** Scripts can read every folder as JSON (see
+  [JSON listing](#json-listing)).
 - **Customization & localization:** Supports custom per-folder headers and
   footers, 35 languages, and QR code generation.
 - **Admin interface:** Built-in admin page at `/-/admin` protected by bcrypt
@@ -150,6 +152,52 @@ logged.
 The Docker image defines a `HEALTHCHECK` that polls `/-/healthy` every 30
 seconds (respecting `VITRINE_LISTEN` and `VITRINE_BASE_PATH`), so `docker ps`
 reports `healthy` or `unhealthy`.
+
+### JSON listing
+
+Add `?json` to the address of a folder to get its entries as JSON:
+
+```sh
+curl -s 'https://files.example.com/releases/?json'
+```
+
+```json
+[
+{"name":"old","type":"directory","href":"/releases/old/","mtime":"2026-11-02T09:15:00Z","size":81920},
+{"name":"app 1.2.zip","type":"file","href":"/releases/app%201.2.zip","mtime":"2026-12-01T17:30:12Z","size":77364}
+]
+```
+
+A request with the header `Accept: application/json` gets the same answer
+without `?json`. The fields have the names nginx uses (`autoindex_format json`);
+`href` comes in addition, and `mtime` is in ISO 8601:
+
+| Field | Content |
+| --- | --- |
+| `name` | Name of the entry |
+| `type` | `file` or `directory` |
+| `href` | Path for the next request, escaped and with the base path |
+| `mtime` | Time of the last change (UTC) |
+| `size` | Bytes; for folders only while `foldersize.enabled` is on (default) |
+
+For example, with [jq](https://jqlang.org/):
+
+```sh
+# the newest file of a folder
+curl -s 'https://files.example.com/releases/?json' |
+    jq -r 'map(select(.type == "file")) | max_by(.mtime).href'
+
+# download all files of a folder
+curl -s 'https://files.example.com/releases/?json' |
+    jq -r '.[] | select(.type == "file") | "https://files.example.com" + .href' |
+    wget -i -
+```
+
+The entries are the ones of the page, so hidden files are missing. The content
+of subfolders is not included. A folder with an index file of its own
+(`view.unmanaged`) answers with that file, not with JSON. Later versions may add
+fields. Use `?json` behind a cache that does not respect the `Vary: Accept`
+header.
 
 ## Configuration
 
