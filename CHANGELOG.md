@@ -9,6 +9,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Show the details of packages in the format of apk-tools 3, which OpenWrt uses
   since version 25.12. Before, the preview only said that this version of the
   apk format is not supported. These packages are marked "APK v3".
+- Show the whole name of a long architecture in the details of a package, like
+  `arm_cortex-a15_neon-vfpv4`.
 
 ## 0.6.1 - 2026-12-23
 

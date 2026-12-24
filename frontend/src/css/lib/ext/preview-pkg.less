@@ -45,7 +45,7 @@
     }
 
     .pkg-title {
-        flex: 1;
+        flex: 1 1 220px; // the badges wrap when there is less room
         min-width: 0;
     }
 
@@ -68,7 +68,7 @@
         gap: 6px;
 
         span {
-            max-width: 10em;
+            max-width: 14em; // "arm_cortex-a15_neon-vfpv4" of OpenWrt
             padding: 3px 10px;
             border-radius: 12px;
             overflow: hidden;
@@ -84,7 +84,7 @@
         font-size: 1.15em;
 
         &:empty {
-            display: none;
+            margin-bottom: 0;
         }
     }
 
@@ -175,6 +175,10 @@
 
         .pkg-title {
             flex-basis: 60%; // no room for the badges next to it
+        }
+
+        .pkg-badges {
+            justify-content: flex-start;
         }
 
         .pkg-foot {
