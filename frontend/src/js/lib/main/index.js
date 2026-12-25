@@ -11,6 +11,7 @@ import '../ext/info.js';
 import '../ext/l10n.js';
 import '../ext/piwik-analytics.js';
 import '../ext/preview/index.js';
+import '../ext/readme.js';
 import '../ext/search.js';
 import '../ext/select.js';
 import '../ext/sort.js';

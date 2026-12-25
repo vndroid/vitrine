@@ -1,0 +1,53 @@
+#content-readme {
+    margin: 32px; // as wide as the rows of the list
+    color: @col-text;
+    border: 1px solid @col-border-strong;
+    border-radius: 4px;
+
+    #readme-name {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 16px;
+        color: @col-text;
+        text-decoration: none;
+        border-bottom: 1px solid @col-border-strong;
+
+        img {
+            width: 20px;
+            height: 20px;
+        }
+
+        &:hover {
+            color: @col-link-hover;
+        }
+    }
+
+    .markdown {
+        max-width: 760px;
+        padding: 20px 24px;
+    }
+
+    .markdown a, .readme-part {
+        color: @col-link;
+        text-decoration: none;
+
+        &:hover {
+            color: @col-link-hover;
+        }
+    }
+
+    .foreign-image {
+        border-bottom: 1px dashed currentColor;
+    }
+
+    .readme-part {
+        display: block;
+        padding: 12px 24px;
+        border-top: 1px solid @col-border-strong;
+    }
+
+    @media only screen and (max-width: @below-md) {
+        margin: 32px 16px;
+    }
+}

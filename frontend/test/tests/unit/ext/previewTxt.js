@@ -13,7 +13,7 @@ let requests = [];
 // the module reads its settings and the request class when it is loaded
 settings['preview-txt'] = {enabled: true, maxSize: 100000, styles: {'txt-ts': 3, 'txt-yaml': 3}};
 const {XMLHttpRequest} = win;
-win.XMLHttpRequest = class {
+const FakeRequest = class {
     static DONE = 4;
     open() {
         this.readyState = 1;
@@ -72,12 +72,12 @@ win.Worker = class {
 Object.assign(globalThis, scope);
 const {default: preview} = await import('../../../../src/js/lib/ext/preview/preview.js');
 await import('../../../../src/js/lib/ext/preview/preview-txt.js');
-win.XMLHttpRequest = XMLHttpRequest;
 const overlay = dom('#pv-overlay')[0];
 
 const open = async (content, size = content.length, answer = () => ({responseText: content}), label = 'a.yml') => {
     respond = answer;
     requests = [];
+    win.XMLHttpRequest = FakeRequest;
     doc.body.innerHTML = '<ul id="items"></ul>';
     doc.body.appendChild(overlay);
     const $view = dom('<li class="item"><a href="#"></a></li>').appTo('#items');
@@ -86,6 +86,7 @@ const open = async (content, size = content.length, answer = () => ({responseTex
     event.pub('view.changed', [item], []);
     $view.find('a')[0].click();
     await new Promise(resolve => setTimeout(resolve, 30));
+    win.XMLHttpRequest = XMLHttpRequest;
     const shown = dom('#pv-content-txt')[0];
     const part = shown.querySelector('.txt-part');
     if (part) {

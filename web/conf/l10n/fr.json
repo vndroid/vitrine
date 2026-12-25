@@ -82,6 +82,7 @@
 
     "imgSmall": "Ce fichier ne contient qu'une petite image de l'appareil photo.",
     "txtPart": "Seul le début de ce fichier est affiché. Téléchargez-le pour le lire en entier.",
+    "readmePart": "Seul le début est affiché. Ouvrez le fichier pour lire la suite.",
 
     "arUnpacked": "Taille décompressée",
     "arPassword": "mot de passe",

@@ -82,6 +82,7 @@
 
     "imgSmall": "Este ficheiro só tem uma imagem pequena da câmara.",
     "txtPart": "Só é apresentado o início deste ficheiro. Descarregue-o para o ler na íntegra.",
+    "readmePart": "Só é apresentado o início. Abra o ficheiro para ler mais.",
 
     "arUnpacked": "Tamanho descomprimido",
     "arPassword": "palavra-passe",

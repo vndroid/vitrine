@@ -11,6 +11,14 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   sends the password of a visitor to another server. The checkboxes of task
   lists stay. Custom headers and footers of HTML can still have forms.
 
+- Show the file `README.md` of a folder below its list. Only this exact name is
+  used. The first 100 KB are shown, images from other servers become links, and
+  search and filter results hide it. Set `readme.enabled` to `false` to switch it
+  off. The new text is translated by machine, corrections are welcome. See the
+  README.
+- Better layout of Markdown files in the preview: tables have borders, and
+  headings, lists, and quotes have more space.
+
 ## 0.8.0 - 2026-12-25
 
 - Make the page accessible: every control works with the keyboard and shows the

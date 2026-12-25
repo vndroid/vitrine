@@ -4,12 +4,11 @@ import event from '../../core/event.js';
 import allsettings from '../../core/settings.js';
 import highlight from './highlight.js';
 import isText from './is-text.js';
+import loadText from './load-text.js';
 import preview from './preview.js';
 const {keys, dom, sanitizeHtml} = util;
 
 
-const win = global.window;
-const XHR = win.XMLHttpRequest;
 const settings = Object.assign({
     enabled: false,
     maxSize: 1048576,
@@ -38,56 +37,13 @@ const updateGui = () => {
     ]);
 };
 
-// The beginning of a text up to its last whole line. Without one, only a
-// character that was cut in two is removed.
-const cut = text => {
-    const end = text.lastIndexOf('\n') + 1;
-    return end ? text.slice(0, end) : text.replace(/\ufffd+$/, '');
-};
-
-// Loads the text of a file, or only the beginning if it is larger than maxSize.
-const requestTextContent = item => {
-    const {maxSize} = settings;
-
-    return new Promise((resolve, reject) => {
-        const xhr = new XHR();
-        const callback = () => {
-            if (xhr.readyState !== XHR.DONE) {
-                return;
-            }
-            try {
-                const [, total] = (/\/(\d+)$/).exec(xhr.status === 206 && xhr.getResponseHeader('Content-Range')) || [];
-                const isPart = total > maxSize;
-                const content = xhr.status === 416 ? '' : xhr.responseText || ''; // 416: the file is empty now
-                resolve({content: isPart ? cut(content) : content, isPart});
-            } catch (err) {
-                reject(String(err));
-            }
-        };
-
-        xhr.open('GET', item.absHref, true);
-        xhr.onreadystatechange = callback;
-        if (maxSize > 0 && !(item.size <= maxSize)) {
-            xhr.setRequestHeader('Range', `bytes=0-${maxSize - 1}`);
-            // some proxies ignore the range and send the whole file
-            xhr.onprogress = ev => {
-                if (ev.loaded > maxSize) {
-                    resolve({content: cut(xhr.responseText.slice(0, maxSize)), isPart: true});
-                    xhr.abort();
-                }
-            };
-        }
-        xhr.send();
-    });
-};
-
 const render = (content, item) => {
     const style = settings.styles[item.type];
 
     if (style === 1) {
         return dom(preTpl).text(content);
     } else if (style === 2) {
-        const $div = dom(divTpl).html(sanitizeHtml(marked.parse(content), true));
+        const $div = dom(divTpl).addCls('markdown').html(sanitizeHtml(marked.parse(content), true));
         $div.find('pre > code[class*="language-"]').each(el => {
             if (el.textContent.length <= maxHighlightLength) {
                 highlight(el, {language: (/language-(\S+)/).exec(el.className)[1]});
@@ -106,7 +62,7 @@ const render = (content, item) => {
 };
 
 const load = item => {
-    return requestTextContent(item)
+    return loadText(item, settings.maxSize)
         .catch(err => ({content: '[request failed] ' + err}))
         .then(({content, isPart}) => {
             const $el = render(content, item);

@@ -297,12 +297,14 @@ const onLocationChanged = item => {
         announce.announceItems(items, item.label);
     }
     isFirst = false;
+    event.pub('view.location.shown', item);
 };
 
 // setItems for other items than the content of the location
 const showItems = items => {
     setItems(items);
     showsLocation = false;
+    event.pub('view.location.hidden');
     announce.announceItems(items);
 };
 

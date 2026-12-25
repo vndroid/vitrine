@@ -432,6 +432,20 @@
     },
 
     /*
+    Show the file "README.md" of a folder below its list. Only this exact name is
+    used, not "readme.md" or "README.txt". It is hidden while search or filter
+    results are shown. Forms are removed, and images from other servers are shown
+    as links, because they would be loaded as soon as somebody opens the folder.
+
+    - maxSize: number, only the beginning of files with more bytes is loaded and
+        shown, 0 always shows the whole file
+    */
+    "readme": {
+        "enabled": true,
+        "maxSize": 102400
+    },
+
+    /*
     Allow searching files and folders in and below current folder.
     Checks for substrings.
 

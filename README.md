@@ -51,6 +51,8 @@ self-contained server that serves files directly.
   visitors can choose one in the sidebar (see [Color scheme](#color-scheme)).
 - **Streaming archive downloads:** Download multiple files and folders as
   streamed `tar` or `zip` archives with configurable limits.
+- **README files:** The file `README.md` of a folder is shown below its list (see
+  [README files](#readme-files)).
 - **JSON listings:** Scripts can read every folder as JSON (see
   [JSON listing](#json-listing)).
 - **Customization & localization:** Supports custom per-folder headers and
@@ -221,6 +223,26 @@ of subfolders is not included. A folder with an index file of its own
 (`view.unmanaged`) answers with that file, not with JSON. Later versions may add
 fields. Use `?json` behind a cache that does not respect the `Vary: Accept`
 header.
+
+### README files
+
+If a folder has a file with the exact name `README.md`, its text is shown below
+the list, e.g., to explain what is in the folder. Other spellings like
+`readme.md` and other formats are ordinary files. If the file is hidden by
+`view.hidden`, it is not shown.
+
+- Links and images are relative to the folder, and links to a heading work, like
+  `[Usage](#usage)`.
+- Images from other servers are shown as links. They would be loaded as soon as
+  somebody opens the folder.
+- Scripts, styles, and forms are removed.
+- Only the first 100 KB are shown (`readme.maxSize`), with a link to the file.
+
+Set `readme.enabled` to `false` to switch this off:
+
+```json
+{"readme": {"enabled": false}}
+```
 
 ## Configuration
 
@@ -416,7 +438,8 @@ list is narrower than 480 px, and the size too when it is narrower than 320 px.
 - **HTML/Markdown sanitization:** Markdown files and custom HTML headers are
   sanitized with DOMPurify, stripping `<style>` elements as well as `id` and
   `name` attributes. Markdown also loses inline `style` attributes, forms, input
-  fields, and buttons, so that a file can't ask for a password.
+  fields, and buttons, so that a file can't ask for a password. A `README.md`
+  below a list doesn't load anything from other servers either.
 - **Package metadata:** Only the start of an `.rpm`, `.deb`, or `.apk` file is
   parsed, with limits on everything that is read, unpacked, and returned.
   Nothing in a package is executed, and its values are shown as plain text.
