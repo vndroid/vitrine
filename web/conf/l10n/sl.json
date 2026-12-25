@@ -58,6 +58,8 @@
     "pkgErrVersion": "Ta različica oblike apk ni podprta.",
     "pkgErrAndroid": "To je aplikacija za Android, ne paket za Linux.",
 
+    "txtPart": "Prikazan je samo začetek te datoteke. Za branje celotne vsebine jo prenesite.",
+
     "arUnpacked": "Velikost po razširitvi",
     "arPassword": "geslo",
     "arTooMany": "Datotek in map je preveč, da bi jih prikazali tukaj.",

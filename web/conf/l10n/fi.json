@@ -58,6 +58,8 @@
     "pkgErrVersion": "Tätä apk-muodon versiota ei tueta.",
     "pkgErrAndroid": "Tämä on Android-sovellus, ei Linux-paketti.",
 
+    "txtPart": "Tästä tiedostosta näytetään vain alku. Lataa se lukeaksesi kaiken.",
+
     "arUnpacked": "Koko purettuna",
     "arPassword": "salasana",
     "arTooMany": "Tiedostoja ja hakemistoja on liikaa tässä lueteltavaksi.",

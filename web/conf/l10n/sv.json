@@ -57,6 +57,8 @@
     "pkgErrVersion": "Den här versionen av apk-formatet stöds inte.",
     "pkgErrAndroid": "Det här är en Android-app, inte ett Linux-paket.",
 
+    "txtPart": "Endast början av den här filen visas. Ladda ner den för att läsa allt.",
+
     "arUnpacked": "Uppackad storlek",
     "arPassword": "lösenord",
     "arTooMany": "Det finns för många filer och kataloger för att visa dem här.",

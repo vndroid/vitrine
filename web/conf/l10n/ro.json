@@ -57,6 +57,8 @@
     "pkgErrVersion": "Această versiune a formatului apk nu este acceptată.",
     "pkgErrAndroid": "Aceasta este o aplicație Android, nu un pachet Linux.",
 
+    "txtPart": "Este afișat doar începutul acestui fișier. Descărcați-l pentru a-l citi în întregime.",
+
     "arUnpacked": "Dimensiunea dezarhivată",
     "arPassword": "parolă",
     "arTooMany": "Sunt prea multe fișiere și dosare pentru a fi afișate aici.",

@@ -58,6 +58,8 @@
     "pkgErrVersion": "Esta versión del formato apk no es compatible.",
     "pkgErrAndroid": "Esto es una aplicación de Android, no un paquete de Linux.",
 
+    "txtPart": "Solo se muestra el principio de este archivo. Descárguelo para leerlo completo.",
+
     "arUnpacked": "Tamaño descomprimido",
     "arPassword": "contraseña",
     "arTooMany": "Hay demasiados archivos y directorios para mostrarlos aquí.",

@@ -57,6 +57,8 @@
     "pkgErrVersion": "Ova verzija formata apk nije podržana.",
     "pkgErrAndroid": "Ovo je Android aplikacija, a ne Linux paket.",
 
+    "txtPart": "Prikazan je samo početak ovog fajla. Preuzmite ga da biste pročitali sve.",
+
     "arUnpacked": "Veličina posle raspakivanja",
     "arPassword": "lozinka",
     "arTooMany": "Previše je fajlova i direktorijuma da bi se ovde prikazali.",

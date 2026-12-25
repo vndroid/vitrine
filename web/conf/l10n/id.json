@@ -58,6 +58,8 @@
     "pkgErrVersion": "Versi format apk ini tidak didukung.",
     "pkgErrAndroid": "Ini adalah aplikasi Android, bukan paket Linux.",
 
+    "txtPart": "Hanya bagian awal berkas ini yang ditampilkan. Unduh untuk membaca seluruhnya.",
+
     "arUnpacked": "Ukuran setelah diekstrak",
     "arPassword": "kata sandi",
     "arTooMany": "Terlalu banyak berkas dan pelipat untuk ditampilkan di sini.",

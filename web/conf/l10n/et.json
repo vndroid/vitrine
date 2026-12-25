@@ -58,6 +58,8 @@
     "pkgErrVersion": "Seda apk-vormingu versiooni ei toetata.",
     "pkgErrAndroid": "See on Androidi rakendus, mitte Linuxi pakett.",
 
+    "txtPart": "Näidatakse ainult selle faili algust. Kogu sisu lugemiseks laadige see alla.",
+
     "arUnpacked": "Suurus lahtipakituna",
     "arPassword": "parool",
     "arTooMany": "Faile ja katalooge on siin loetlemiseks liiga palju.",

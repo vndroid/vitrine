@@ -322,12 +322,14 @@
       3: syntax highlighting (plain text above 50,000 characters)
 
     - styles: dict string to int, maps types to styles
-      The whole file is loaded. Types that are often large (txt-csv, txt-sql) or
-        that browsers open themselves (txt-html, txt-vcal) are left out, add
-        them here to show their text
+      Tables (txt-csv) and types that browsers or other programs open
+        (txt-html, txt-vcal) are left out, add them here to show their text
+    - maxSize: number, only the beginning of files with more bytes is loaded and
+        shown, 0 always shows the whole file. Downloads are always complete
     */
     "preview-txt": {
         "enabled": true,
+        "maxSize": 1048576,
         "styles": {
             "txt": 1,
             "txt-authors": 1,
@@ -360,6 +362,7 @@
             "txt-scala": 3,
             "txt-script": 3,
             "txt-source": 3,
+            "txt-sql": 1,
             "txt-tex": 1,
             "txt-toml": 3,
             "txt-ts": 3,

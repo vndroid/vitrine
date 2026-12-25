@@ -72,7 +72,7 @@
     "txt-source":      ["*.cmake", "*.cs", "*.dart", "*.ex", "*.exs", "*.gradle", "*.graphql", "*.groovy",
                         "*.hcl", "*.kt", "*.kts", "*.lua", "*.nix", "*.pl", "*.pm", "*.proto", "*.svelte",
                         "*.swift", "*.tf", "*.vue", "*.zig", "cmakelists.txt"],
-    "txt-sql":         ["*.sql"],
+    "txt-sql":         ["*.pgsql", "*.psql", "*.sql"],
     "txt-tex":         ["*.bib", "*.cls", "*.sty", "*.tex"],
     "txt-toml":        ["*.toml"],
     "txt-vcal":        ["*.ics", "*.vcal", "*.vcf"],

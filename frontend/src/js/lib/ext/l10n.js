@@ -75,6 +75,8 @@ const defaultTranslations = {
     pkgErrVersion: 'This version of the apk format is not supported.',
     pkgErrAndroid: 'This is an Android app, not a Linux package.',
 
+    txtPart: 'Only the beginning of this file is shown. Download it to read all of it.',
+
     arUnpacked: 'Unpacked size',
     arPassword: 'password',
     arTooMany: 'Too many files and folders to list them here.',

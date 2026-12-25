@@ -57,6 +57,8 @@
     "pkgErrVersion": "apk biçiminin bu sürümü desteklenmiyor.",
     "pkgErrAndroid": "Bu bir Android uygulaması, Linux paketi değil.",
 
+    "txtPart": "Bu dosyanın yalnızca başı gösteriliyor. Tamamını okumak için indirin.",
+
     "arUnpacked": "Açılmış boyut",
     "arPassword": "parola",
     "arTooMany": "Burada listelenemeyecek kadar çok dosya ve klasör var.",

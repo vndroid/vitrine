@@ -58,6 +58,8 @@
     "pkgErrVersion": "이 버전의 apk 형식은 지원되지 않습니다.",
     "pkgErrAndroid": "이것은 Android 앱이며 Linux 패키지가 아닙니다.",
 
+    "txtPart": "이 파일의 앞부분만 표시됩니다. 전체를 읽으려면 다운로드하세요.",
+
     "arUnpacked": "압축을 푼 크기",
     "arPassword": "암호 있음",
     "arTooMany": "파일과 폴더가 너무 많아 여기에 표시하지 않습니다.",

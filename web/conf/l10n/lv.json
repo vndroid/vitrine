@@ -58,6 +58,8 @@
     "pkgErrVersion": "Šī apk formāta versija netiek atbalstīta.",
     "pkgErrAndroid": "Šī ir Android lietotne, nevis Linux pakotne.",
 
+    "txtPart": "Tiek rādīts tikai šī faila sākums. Lai izlasītu visu, lejupielādējiet to.",
+
     "arUnpacked": "Izmērs pēc atpakošanas",
     "arPassword": "parole",
     "arTooMany": "Failu un mapju ir pārāk daudz, lai tos šeit parādītu.",

@@ -58,6 +58,8 @@
     "pkgErrVersion": "不支持此版本的 apk 格式。",
     "pkgErrAndroid": "这是 Android 应用，不是 Linux 软件包。",
 
+    "txtPart": "这里只显示文件的开头部分，下载后可查看全部内容。",
+
     "arUnpacked": "解压后大小",
     "arPassword": "有密码",
     "arTooMany": "文件和文件夹太多，不在这里列出。",

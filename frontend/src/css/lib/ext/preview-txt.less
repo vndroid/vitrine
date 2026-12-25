@@ -20,6 +20,22 @@
     }
 }
 
+// says that the rest of the file is missing, stays while the text scrolls
+#pv-content-txt .txt-part {
+    position: sticky;
+    top: -8px;
+    margin: -8px -8px 8px -8px;
+    padding: 8px;
+    font-family: @font-family;
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: normal;
+    color: @col-text;
+    background: @col-back-popup;
+    border-bottom: 1px solid @col-border;
+    user-select: none;
+}
+
 pre#pv-content-txt {
     white-space: pre-wrap;       /* Since CSS 2.1 */
     white-space: -moz-pre-wrap;  /* Mozilla, since 1999 */

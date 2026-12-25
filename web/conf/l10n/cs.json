@@ -58,6 +58,8 @@
     "pkgErrVersion": "Tato verze formátu apk není podporována.",
     "pkgErrAndroid": "Toto je aplikace pro Android, ne balíček pro Linux.",
 
+    "txtPart": "Zobrazen je jen začátek tohoto souboru. Celý si ho přečtete po stažení.",
+
     "arUnpacked": "Velikost po rozbalení",
     "arPassword": "heslo",
     "arTooMany": "Příliš mnoho souborů a složek na to, aby se tu vypsaly.",

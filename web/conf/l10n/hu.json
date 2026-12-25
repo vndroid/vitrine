@@ -58,6 +58,8 @@
     "pkgErrVersion": "Az apk formátumnak ez a verziója nem támogatott.",
     "pkgErrAndroid": "Ez egy Android-alkalmazás, nem Linux-csomag.",
 
+    "txtPart": "Csak a fájl eleje látható. A teljes tartalomhoz töltse le.",
+
     "arUnpacked": "Kicsomagolt méret",
     "arPassword": "jelszó",
     "arTooMany": "Túl sok a fájl és a mappa ahhoz, hogy itt megjelenjenek.",

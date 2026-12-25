@@ -29,8 +29,12 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   `x-font`, and `x-torrent`. Files with the extension `.ts` stay videos. If you
   have your own `types.json`, it is used as it is.
 - Show the text of these source files on click, and of Java, PHP, Scala, TeX,
-  RSS, and Maven files. CSV and SQL files, which are often large, are still
-  downloaded, add `txt-csv` and `txt-sql` to `preview-txt.styles` to show them.
+  RSS, SQL, and Maven files. CSV files are still downloaded, add `txt-csv` to
+  `preview-txt.styles` to show them.
+- Show only the beginning of text files above 1 MiB, with a note about it. The
+  page loaded the whole file, which took several seconds for 10 MB. The new
+  option `preview-txt.maxSize` changes the limit, 0 removes it. Downloads are
+  always complete.
 - Go by the extension for files like `installer.exe`, `install.tar.gz`, or
   `readme.png`. They were taken for text because of the start of their name, and
   a click loaded the whole file as text.

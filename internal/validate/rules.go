@@ -45,6 +45,7 @@ var rules = map[string]rule{
 	"preview-img.types":    fileTypes,
 	"preview-aud.types":    fileTypes,
 	"preview-vid.types":    fileTypes,
+	"preview-txt.maxSize":  intRange(0, -1),
 	"preview-txt.styles":   textStyles,
 }
 
