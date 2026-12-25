@@ -96,6 +96,13 @@ func TestFileType(t *testing.T) {
 		"recording.ts":       "vid-ts",
 		"index.d.ts":         "txt-ts",
 		"CMakeLists.txt":     "txt-source",
+		"Jenkinsfile":        "txt-source",
+		"main.m":             "txt-source",
+		"api.http":           "txt-source",
+		"events.jsonl":       "txt-json",
+		"run.bat":            "txt-script",
+		"yarn.lock":          "txt",
+		"Main.hs":            "txt",
 
 		// the extension says more than the start of the name
 		"README":             "txt-readme",

@@ -22,9 +22,14 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   were `.bz2`, `.lzma`, and `.z` files, which have the type `ar` now. If you
   have your own `types.json`, move these files as well: they are no ZIP
   archives, so a click on them would only show that they can't be read.
-- Know about 170 more file names, so they have a matching icon: YAML, TOML, CSV,
+- Know about 210 more file names, so they have a matching icon: YAML, TOML, CSV,
   SQL, TypeScript, Kotlin, Swift, Lua, Dockerfile, checksums, XZ, Zstandard,
-  Opus, EPUB, disk images, fonts, and others. New types are `txt-checksum`,
+  Opus, EPUB, disk images, fonts, and others. A click also shows Objective-C, R,
+  HTTP requests, JSON Lines, Jenkinsfiles, and Visual Studio projects, and,
+  without colors, lock files, templates, and sources in Haskell, Clojure,
+  Erlang, OCaml, F#, Visual Basic, Julia, Fortran, Pascal, assembly, and other
+  languages. Batch files (`.bat`, `.cmd`) are scripts now (`txt-script`), so a
+  click shows them as well. New types are `txt-checksum`,
   `txt-csv`, `txt-docker`, `txt-sql`, `txt-toml`, `txt-ts`, `txt-yaml`, `x-db`,
   `x-font`, and `x-torrent`. Files with the extension `.ts` stay videos. If you
   have your own `types.json`, it is used as it is.

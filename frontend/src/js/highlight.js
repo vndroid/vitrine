@@ -13,6 +13,7 @@ import css from 'highlight.js/lib/languages/css';
 import dart from 'highlight.js/lib/languages/dart';
 import diff from 'highlight.js/lib/languages/diff';
 import dockerfile from 'highlight.js/lib/languages/dockerfile';
+import dos from 'highlight.js/lib/languages/dos';
 import elixir from 'highlight.js/lib/languages/elixir';
 import go from 'highlight.js/lib/languages/go';
 import gradle from 'highlight.js/lib/languages/gradle';
@@ -40,6 +41,7 @@ import powershell from 'highlight.js/lib/languages/powershell';
 import properties from 'highlight.js/lib/languages/properties';
 import protobuf from 'highlight.js/lib/languages/protobuf';
 import python from 'highlight.js/lib/languages/python';
+import r from 'highlight.js/lib/languages/r';
 import ruby from 'highlight.js/lib/languages/ruby';
 import rust from 'highlight.js/lib/languages/rust';
 import scala from 'highlight.js/lib/languages/scala';
@@ -53,9 +55,9 @@ import xml from 'highlight.js/lib/languages/xml';
 import yaml from 'highlight.js/lib/languages/yaml';
 
 const languages = {
-    apache, bash, c, cmake, cpp, csharp, css, dart, diff, dockerfile, elixir, go, gradle, graphql, groovy, http, ini,
-    java, javascript, json, kotlin, latex, less, lua, makefile, markdown, nginx, nix, objectivec, perl, pgsql, php,
-    'php-template': phpTemplate, powershell, properties, protobuf, python, ruby, rust, scala, scss, shell, sql, swift,
+    apache, bash, c, cmake, cpp, csharp, css, dart, diff, dockerfile, dos, elixir, go, gradle, graphql, groovy, http,
+    ini, java, javascript, json, kotlin, latex, less, lua, makefile, markdown, nginx, nix, objectivec, perl, pgsql, php,
+    'php-template': phpTemplate, powershell, properties, protobuf, python, r, ruby, rust, scala, scss, shell, sql, swift,
     tcl, typescript, xml, yaml
 };
 Object.keys(languages).forEach(name => hljs.registerLanguage(name, languages[name]));
@@ -66,10 +68,13 @@ const names = {
     bash: ['bsh', 'csh', 'fish', 'ksh', 'shar'],
     cmake: ['cmakelists.txt'],
     dockerfile: ['containerfile'],
+    groovy: ['jenkinsfile'],
+    http: ['rest'],
     ini: ['cfg', 'cnf', 'conf', 'env', 'repo', 'service', 'timer'],
-    json: ['webmanifest'],
+    json: ['jsonl', 'ndjson', 'webmanifest'],
     makefile: ['gnumakefile'],
     nginx: ['nginx.conf'],
+    objectivec: ['m'],
     perl: ['pm'],
     pgsql: ['psql'],
     'php-template': ['php'], // with the HTML around the code
@@ -78,7 +83,7 @@ const names = {
     python: ['pyi', 'pyw'],
     ruby: ['gemfile', 'rakefile'],
     scss: ['sass'],
-    xml: ['svelte', 'vue']
+    xml: ['csproj', 'fsproj', 'svelte', 'vbproj', 'vue']
 };
 const byName = new Map();
 Object.keys(names).forEach(language => names[language].forEach(name => byName.set(name, language)));

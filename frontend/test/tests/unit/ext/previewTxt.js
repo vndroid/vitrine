@@ -124,6 +124,12 @@ test('ext.preview-txt colors by the name of the file', async () => {
     assert.deepEqual(await colors("-- it's\nlocal a", 'A.LUA'), ['comment -- it&#x27;s', 'keyword local']);
     assert.deepEqual(await colors('RUN x', 'Dockerfile'), ['keyword RUN']);
     assert.deepEqual(await colors('# <b>x</b>', 'dockerfile.dev'), ['comment # &lt;b&gt;x&lt;/b&gt;']);
+    assert.deepEqual(await colors('rem it\'s\necho a', 'a.bat'), ['comment rem it&#x27;s']);
+    assert.deepEqual(await colors('f <- "a" # b', 'a.R'), ['string &quot;a&quot;', 'comment # b']);
+    assert.deepEqual(await colors('return @"a"; // b', 'a.m'), ['keyword return', 'string @&quot;a&quot;', 'comment // b']);
+    assert.deepEqual(await colors('node { } // b', 'Jenkinsfile'), ['comment // b']);
+    assert.deepEqual(await colors('{"a": "b"}\n{"a": "c"}', 'a.jsonl'), ['string &quot;b&quot;', 'string &quot;c&quot;']);
+    assert.deepEqual(await colors('<A><!-- b --></A>', 'a.csproj'), ['comment &lt;!-- b --&gt;']);
     assert.deepEqual(await colors('const a', 'a.zig'), [], 'not known');
     assert.deepEqual(await colors('const a', 'a.constructor'), []);
 });
