@@ -147,7 +147,7 @@ func (s *Server) serveFile(w http.ResponseWriter, r *http.Request, f *os.File) {
 	}
 	h.Set("Content-Type", ct)
 	if activeTypes[ext] || isActiveType(ct) {
-		h.Set("Content-Security-Policy", "sandbox; "+frameAncestors)
+		h.Set("Content-Security-Policy", s.documentCSP())
 	}
 	http.ServeContent(w, r, fi.Name(), fi.ModTime(), f)
 }

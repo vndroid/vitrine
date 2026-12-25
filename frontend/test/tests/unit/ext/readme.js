@@ -126,7 +126,7 @@ test('ext.readme loads nothing from other servers', () => withText({'/docs/READM
     assert.deepEqual([...text.querySelectorAll('img')].map(img => img.getAttribute('src')), ['a.png', 'own.png']);
     assert.deepEqual([...text.querySelectorAll('a')].map(a => a.textContent + ' ' + a.href), [
         'far https://example.com/b.png', 'badge https://example.com/ci', 'd e.png https://example.com/d%20e.png',
-        'two http://example.com/e.png'
+        'two http://example.com/e.png', 'h.mp4 https://example.com/h.mp4'
     ], 'links instead, none in a link');
     assert.equal(text.querySelectorAll('form, input, button, video, source, picture, svg, [srcset], [background], [style], [id]').length, 0);
     assert.equal(text.querySelectorAll('.hidden').length, 0, 'no classes of the page');

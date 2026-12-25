@@ -12,10 +12,11 @@ const usual = {
     FORBID_TAGS: ['style', 'form', 'button', 'select', 'option', 'optgroup', 'datalist', 'textarea', 'dialog'],
     FORBID_ATTR: ['id', 'name', 'style']
 };
-// Without everything that loads something, only img is left for the caller.
+// Without everything that loads something, except for the "src" of images, audio
+// and video files: the caller has to check it.
 const inert = {
     ...usual,
-    FORBID_TAGS: [...usual.FORBID_TAGS, 'svg', 'math', 'audio', 'video', 'picture', 'source', 'track'],
+    FORBID_TAGS: [...usual.FORBID_TAGS, 'svg', 'math', 'picture', 'track'],
     FORBID_ATTR: [...usual.FORBID_ATTR, 'background', 'poster', 'srcset'],
     RETURN_DOM_FRAGMENT: true
 };

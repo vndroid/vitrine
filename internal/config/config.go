@@ -50,6 +50,7 @@ type snapshot struct {
 	types             json.RawMessage
 	typeREs           []typeRE
 	hidden            []*regexp.Regexp
+	allowedHosts      []string // nil without a list
 	l10n              map[string]map[string]any
 	langs             map[string]string
 }
@@ -150,6 +151,12 @@ func (c *Config) load() (*snapshot, error) {
 	delete(s.options, "passhash")
 	if c.loginCheck != nil {
 		s.options["hasCustomPasshash"] = c.loginCheck(s.passhash)
+	}
+
+	// the page gets the list that the server uses
+	if hosts, isSet := allowedHosts(s.options); isSet {
+		s.allowedHosts = hosts
+		s.options["external"] = map[string]any{"allowedHosts": hosts}
 	}
 
 	if s.types, s.typeREs, err = loadTypes(src); err != nil {

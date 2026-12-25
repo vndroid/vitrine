@@ -4,6 +4,9 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/vndroid/vitrine/internal/config"
+	"github.com/vndroid/vitrine/internal/pattern"
 )
 
 // rule checks one option of options.json (present in the file).
@@ -16,6 +19,7 @@ var rules = map[string]rule{
 	"download.maxDuration":            intRange(1, -1),
 	"download.minRate":                intRange(0, -1),
 	"download.minRateGrace":           intRange(0, -1),
+	"external.allowedHosts":           hostNames,
 	"foldersize.type":                 oneOf("sum", "php", "shell-du"),
 	"autorefresh.interval":            intRangeLevel(1000, -1, Warning),
 	"filter.debounceTime":             intRange(0, -1),
@@ -47,6 +51,31 @@ var rules = map[string]rule{
 	"preview-vid.types":    fileTypes,
 	"preview-txt.maxSize":  intRange(0, -1),
 	"preview-txt.styles":   textStyles,
+}
+
+// hostNames checks the hosts that files may load something from. A wrong one
+// is ignored, so less is allowed than expected.
+func hostNames(v *validator, n *node, path string) {
+	if n.kind == kNull {
+		return // no list
+	}
+	if n.kind != kArray {
+		v.add(n, Error, path, "expected array, got %s: nothing from other servers is loaded", n.kind)
+		return
+	}
+	used := 0
+	for i, item := range n.items {
+		p := fmt.Sprintf("%s[%d]", path, i)
+		s, ok := item.value.(string)
+		if !ok {
+			v.add(item, Error, p, "expected string, got %s, it is ignored", item.kind)
+		} else if _, err := pattern.Host(s); err != nil {
+			v.add(item, Error, p, "%s is ignored: %v", show(item), err)
+		} else if used++; used > config.MaxAllowedHosts {
+			v.add(item, Error, p, "only %d hosts are possible, the others are ignored", config.MaxAllowedHosts)
+			return
+		}
+	}
 }
 
 func oneOf(values ...string) rule {

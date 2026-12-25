@@ -1,12 +1,12 @@
-import {marked} from 'marked';
 import util from '../../util/index.js';
 import event from '../../core/event.js';
 import allsettings from '../../core/settings.js';
+import {showOpened} from '../markdown.js';
 import highlight from './highlight.js';
 import isText from './is-text.js';
 import loadText from './load-text.js';
 import preview from './preview.js';
-const {keys, dom, sanitizeHtml} = util;
+const {keys, dom} = util;
 
 
 const settings = Object.assign({
@@ -43,7 +43,8 @@ const render = (content, item) => {
     if (style === 1) {
         return dom(preTpl).text(content);
     } else if (style === 2) {
-        const $div = dom(divTpl).addCls('markdown').html(sanitizeHtml(marked.parse(content)));
+        const $div = dom(divTpl).addCls('markdown');
+        showOpened($div[0], content);
         $div.find('pre > code[class*="language-"]').each(el => {
             if (el.textContent.length <= maxHighlightLength) {
                 highlight(el, {language: (/language-(\S+)/).exec(el.className)[1]});

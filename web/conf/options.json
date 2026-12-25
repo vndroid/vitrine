@@ -148,6 +148,23 @@
     },
 
     /*
+    Files can load something from other servers when they are shown.
+
+    - allowedHosts: null or an array of host names, like "img.shields.io" or
+        "*.example.com" (its subdomains, but not "example.com" itself)
+        null: a "README.md" below a list loads nothing, but Markdown and HTML
+        files that are opened load pictures from everywhere
+        array: all of them only load something from these hosts, with an empty one
+        from none: pictures, audio and video, for HTML also styles and fonts.
+        If a host redirects to another one, that one has to be there, too.
+        Pictures of your own scripts and styles in "resources" need it as well.
+      Scripts of files never run.
+    */
+    "external": {
+        "allowedHosts": null
+    },
+
+    /*
     Allow filtering the displayed files and folders in current folder.
     Checks for substrings.
 
@@ -418,6 +435,7 @@
     used, not "readme.md" or "README.txt". It is hidden while search or filter
     results are shown. Forms are removed, and images from other servers are shown
     as links, because they would be loaded as soon as somebody opens the folder.
+    See "external" for exceptions.
 
     - maxSize: number, only the beginning of files with more bytes is loaded and
         shown, 0 always shows the whole file

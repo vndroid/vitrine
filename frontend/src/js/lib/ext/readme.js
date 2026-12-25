@@ -1,16 +1,14 @@
-import {marked} from 'marked';
 import util from '../util/index.js';
 import event from '../core/event.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import view from '../view/view.js';
 import highlight from './preview/highlight.js';
+import {decode, render} from './markdown.js';
 import loadText from './preview/load-text.js';
-const {each, values, dom, sanitizeNodes} = util;
+const {values, dom} = util;
 
 
-const win = global.window;
-const doc = win.document;
 const settings = Object.assign({
     enabled: false,
     maxSize: 102400
@@ -33,66 +31,6 @@ let isVisible = true;
 
 // only this name, no other spelling
 const findReadme = folder => values(folder.content).find(item => item.label === 'README.md' && !item.isFolder());
-
-const urlOf = href => {
-    try {
-        return new win.URL(href, doc.baseURI);
-    } catch {
-        return null;
-    }
-};
-
-const decode = text => {
-    try {
-        return decodeURIComponent(text);
-    } catch {
-        return text;
-    }
-};
-
-const fileNameOf = url => decode(url.pathname.split('/').pop());
-
-const isOwn = url => url.origin === win.location.origin || url.protocol === 'data:';
-
-// Opening a folder must not tell other servers about it. The name of the image
-// is a link instead, or only a text if it is in a link already.
-const replaceForeignImage = img => {
-    const url = urlOf(img.getAttribute('src'));
-    if (url && isOwn(url)) {
-        img.setAttribute('loading', 'lazy');
-        return;
-    }
-    const el = doc.createElement(url && !img.closest('a') ? 'a' : 'span');
-    el.textContent = img.alt || url && fileNameOf(url) || 'image';
-    el.className = 'foreign-image';
-    if (url && el.localName === 'a') {
-        el.href = url.href;
-    }
-    img.replaceWith(el);
-};
-
-const render = content => {
-    const nodes = sanitizeNodes(marked.parse(content));
-    each(nodes.querySelectorAll('img'), replaceForeignImage);
-    // the classes of the page are not for the file
-    each(nodes.querySelectorAll('[class]:not(.foreign-image)'), el => {
-        const [language] = (/\blanguage-\S+/).exec(el.className) || [''];
-        el.className = language;
-    });
-    each(nodes.querySelectorAll('a[href]'), el => {
-        if (el.origin !== win.location.origin) {
-            el.rel = 'noopener noreferrer';
-        }
-    });
-    // a wide table scrolls, not the page
-    each(nodes.querySelectorAll('table'), el => {
-        const box = doc.createElement('div');
-        box.className = 'table';
-        el.replaceWith(box);
-        box.append(el);
-    });
-    return nodes;
-};
 
 const update = folder => {
     const item = folder && findReadme(folder);

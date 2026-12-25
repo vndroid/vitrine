@@ -25,6 +25,12 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   thumbnails, and the state of the shared folder and the configuration. They are
   off by default and have an address of their own, `-metrics-listen` or
   `VITRINE_METRICS_LISTEN`. See the README.
+- Add the option `external.allowedHosts`, a list of hosts like `img.shields.io` or
+  `*.example.com`. With a list, Markdown and HTML files only load images, audio,
+  video, and (HTML) styles and fonts from these hosts. A `README.md` below a list
+  then shows their images, too, and opened files no longer load content from
+  everywhere. Without a list, nothing changes. Scripts never run, whatever the
+  list says. See the README.
 - Better layout of Markdown files in the preview: tables have borders, and
   headings, lists, and quotes have more space.
 

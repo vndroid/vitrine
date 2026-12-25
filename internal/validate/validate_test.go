@@ -121,6 +121,32 @@ func TestOptions(t *testing.T) {
 	}
 }
 
+func TestAllowedHosts(t *testing.T) {
+	check1 := func(value string) string {
+		return short(check(t, map[string]string{"options.json": `{"external": {"allowedHosts": ` + value + `}}`}))
+	}
+	for _, value := range []string{`null`, `[]`, `["img.shields.io", "*.example.com", "localhost:8080", "10.0.0.1", "XN--FSQU00A.com"]`} {
+		if got := check1(value); got != "" {
+			t.Errorf("%s: %s", value, got)
+		}
+	}
+	for value, want := range map[string]string{
+		`["ok.com", "https://example.com/"]`: `allowedHosts[1]: "https://example.com/" is ignored: only the host is needed`,
+		`["*"]`:                              `allowedHosts[0]: "*" is ignored: this would allow every host`,
+		`["例子.com"]`:                         `is ignored: write the name in its ASCII form`,
+		`["a.com; script-src *"]`:            `is ignored: expected a host like`,
+		`[""]`:                               `is ignored: expected a host like`,
+		`[1]`:                                `allowedHosts[0]: expected string, got number`,
+		`"example.com"`:                      `allowedHosts: expected array, got string`,
+		`true`:                               `allowedHosts: expected array, got boolean`,
+		"[" + strings.Repeat(`"a.com",`, 51) + `"b.com"]`: `allowedHosts[50]: only 50 hosts are possible`,
+	} {
+		if got := check1(value); !strings.Contains(got, "error: ") || !strings.Contains(got, want) || strings.Count(got, "\n") > 1 {
+			t.Errorf("%s: got %s", value, got)
+		}
+	}
+}
+
 func TestPasshashes(t *testing.T) {
 	for hash, want := range map[string]string{
 		"":                                  "",

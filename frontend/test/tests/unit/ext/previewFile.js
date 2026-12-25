@@ -82,7 +82,7 @@ test('ext.preview-html shows a page without scripts', async () => {
     assert.equal(await click('page.html'), false);
     const frame = doc.getElementById('pv-content-html');
     assert.equal(frame.getAttribute('src'), '/page.html');
-    assert.equal(frame.getAttribute('sandbox'), '');
+    assert.equal(frame.getAttribute('sandbox'), 'allow-same-origin');
     preview.exit();
 });
 

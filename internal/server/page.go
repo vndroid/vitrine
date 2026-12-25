@@ -68,6 +68,7 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, module, dir 
 	data.HeadTags = s.headTags(data.Fallback)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Content-Security-Policy", s.pageCSP())
 	if r.Method == http.MethodHead {
 		return
 	}

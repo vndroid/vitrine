@@ -307,8 +307,9 @@ the list, e.g., to explain what is in the folder. Other spellings like
 
 - Links and images are relative to the folder, and links to a heading work, like
   `[Usage](#usage)`.
-- Images from other servers are shown as links. They would be loaded as soon as
-  somebody opens the folder.
+- Images, audio, and video from other servers are shown as links. Images would be
+  loaded as soon as somebody opens the folder. You can
+  [allow some hosts](#content-from-other-servers).
 - Scripts, styles, and forms are removed.
 - Only the first 100 KB are shown (`readme.maxSize`), with a link to the file.
 
@@ -317,6 +318,40 @@ Set `readme.enabled` to `false` to switch this off:
 ```json
 {"readme": {"enabled": false}}
 ```
+
+### Content from other servers
+
+Markdown and HTML files can contain images and other content from another server.
+That server then sees the IP address of the visitor and the time. By default, this
+depends on how the file is shown:
+
+| File | Loaded from other servers |
+|---|---|
+| `README.md` below a list | nothing |
+| Opened Markdown file | images, audio, and video |
+| Opened HTML file | everything, but scripts don't run |
+
+With a list of hosts, all of them load content **only** from these hosts:
+
+```json
+{"external": {"allowedHosts": ["img.shields.io", "*.example.com"]}}
+```
+
+- `*.example.com` stands for all subdomains, but not for `example.com` itself. Add
+  a port if it is not the usual one, like `example.com:8443`. Up to 50 hosts are
+  possible, and an empty list allows none.
+- Markdown files load images, audio, and video from these hosts, HTML files also
+  styles and fonts. Scripts never run, whatever the list says.
+- If a host redirects to another one, add both. For example, images at
+  `github.com/.../raw/...` come from `raw.githubusercontent.com`.
+- Only add hosts whose content you trust. On hosts like
+  `raw.githubusercontent.com` or `cdn.jsdelivr.net`, everybody can publish files.
+- vitrine doesn't tell these hosts which folder is open. Images in Markdown files
+  are loaded without a `Referer`.
+- The list also applies to images that your own scripts and styles in `resources`
+  load. The hosts of Google Analytics and Piwik are allowed when you use them.
+
+`vitrine validate` reports hosts that can't be used. They are ignored.
 
 ## Configuration
 
@@ -511,8 +546,11 @@ list is narrower than 480 px, and the size too when it is narrower than 320 px.
 - **Markdown sanitization:** Markdown files are sanitized with DOMPurify. They
   lose scripts, `<style>` elements, and `style`, `id`, and `name` attributes, as
   well as forms, input fields, and buttons, so that a file can't ask for a
-  password. A `README.md` below a list doesn't load anything from other servers
-  either.
+  password.
+- **Content from other servers:** A `README.md` below a list loads nothing from
+  other servers. For this and all other Markdown and HTML files,
+  [`external.allowedHosts`](#content-from-other-servers) limits the hosts. A
+  `Content-Security-Policy` enforces it, also for redirects.
 - **Package metadata:** Only the start of an `.rpm`, `.deb`, or `.apk` file is
   parsed, with limits on everything that is read, unpacked, and returned.
   Nothing in a package is executed, and its values are shown as plain text.
