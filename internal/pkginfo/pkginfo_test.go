@@ -347,6 +347,47 @@ func smallBlocks(ext string, data []byte) []byte {
 	return b
 }
 
+// smallChunks packs one block of xz with a chunk and new properties for each
+// byte.
+func smallChunks(data []byte) []byte {
+	b := smallBlocks(".xz", nil)
+	b = append(b, 2, 0, 0x21, 1, 28, 0, 0, 0)
+	b = binary.LittleEndian.AppendUint32(b, crc32.ChecksumIEEE(b[len(b)-8:]))
+	for range data {
+		b = append(b, 0xe0, 0, 0, 0, 5, 0x5d, 0, 0, 0, 0, 0, 0)
+	}
+	return b
+}
+
+// The number of blocks in packages is far below the limit, and all that the
+// decoder can read is counted like it does.
+func TestXZParts(t *testing.T) {
+	data := bytes.Repeat([]byte("some text\n"), 100_000)
+	for _, c := range []struct {
+		block int64
+		check byte
+		want  bool
+	}{{0, xz.CRC64, true}, {1 << 20, xz.CRC32, true}, {1 << 13, xz.SHA256, true}, {1 << 13, xz.None, true}, {1 << 11, xz.CRC64, false}} {
+		var b bytes.Buffer
+		w, err := xz.WriterConfig{BlockSize: c.block, CheckSum: c.check, NoCheckSum: c.check == xz.None}.NewWriter(&b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.Write(data)
+		w.Close()
+		r, err := newXZReader(bytes.NewReader(b.Bytes()), int64(b.Len()))
+		if (err == nil) != c.want {
+			t.Errorf("blocks of %d, check %d: %v", c.block, c.check, err)
+		}
+		if err != nil {
+			continue
+		}
+		if got, err := io.ReadAll(r); err != nil || !bytes.Equal(got, data) {
+			t.Errorf("blocks of %d: %d bytes, %v", c.block, len(got), err)
+		}
+	}
+}
+
 // readCounter counts the reads: each one is a system call for a file.
 type readCounter struct {
 	io.ReaderAt
@@ -407,7 +448,8 @@ func TestHostilePackagesAreCheap(t *testing.T) {
 		{"many names", rpm, 64, nil},
 		{"xz with a large dictionary", debFile(".xz", pack(".xz", small, 64<<20)), 4, nil},
 		{"zstd with a large window", debFile(".zst", pack(".zst", small, 128<<20)), 24, nil},
-		{"xz in blocks of one byte", debFile(".xz", smallBlocks(".xz", small)), 64, nil},
+		{"xz in blocks of one byte", debFile(".xz", smallBlocks(".xz", small)), 1, ErrFormat},
+		{"xz in chunks of one byte", debFile(".xz", smallChunks(small)), 1, ErrFormat},
 		{"zstd in frames of one byte", debFile(".zst", smallBlocks(".zst", small)), 24, nil},
 		{"empty gzip streams", bytes.Repeat(pack(".gz", nil, 0), 1<<20), 4, ErrFormat},
 		{"gzip blocks with large tables", append([]byte("\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03"), tables...), 1, ErrFormat},

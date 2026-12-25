@@ -82,6 +82,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Correct the brightness of HDR images (AVIF and HEIC with PQ or HLG) in
   thumbnails, they were gray and pale. The thumbnails of all images are created
   again once after the upgrade.
+- Refuse Debian packages whose metadata is split into more than 500 xz blocks.
+  Such files are only made to use up memory.
 - Wrap long messages of the preview on phones. They were cut off on both sides,
   like the one for Android apps in many languages.
 - Add a new favicon: a round glass case in graphite with a V that carries its

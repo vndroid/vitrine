@@ -11,7 +11,6 @@ import (
 
 	"github.com/klauspost/compress/gzip"
 	"github.com/klauspost/compress/zstd"
-	"github.com/ulikunitz/xz"
 )
 
 const (
@@ -58,8 +57,7 @@ func readDeb(r io.ReaderAt, size int64) (*Info, error) {
 			return nil, ErrFormat
 		}
 		if ext, ok := strings.CutPrefix(name, "control.tar"); ok && control == nil {
-			// xz and zstd read a few bytes at a time
-			b, err := unpackControl(bufio.NewReader(io.NewSectionReader(r, off, min(n, maxPacked))), ext)
+			b, err := unpackControl(io.NewSectionReader(r, off, min(n, maxPacked)), ext)
 			if err != nil {
 				return nil, err
 			}
@@ -99,7 +97,9 @@ func readDeb(r io.ReaderAt, size int64) (*Info, error) {
 
 // unpackControl returns the file "control" of a tar with the compression of
 // the file extension.
-func unpackControl(r io.Reader, ext string) ([]byte, error) {
+func unpackControl(file *io.SectionReader, ext string) ([]byte, error) {
+	// xz and zstd read a few bytes at a time
+	var r io.Reader = bufio.NewReader(file)
 	switch ext {
 	case "":
 	case ".gz":
@@ -109,7 +109,7 @@ func unpackControl(r io.Reader, ext string) ([]byte, error) {
 		}
 		r = z
 	case ".xz":
-		z, err := xz.ReaderConfig{DictCap: maxDict}.NewReader(r)
+		z, err := newXZReader(file, file.Size())
 		if err != nil {
 			return nil, err
 		}
