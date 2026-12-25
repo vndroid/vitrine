@@ -377,13 +377,17 @@
             "txt-script": 3,
             "txt-source": 3,
             "txt-sql": 3,
+            "txt-svelte": 3,
             "txt-swift": 3,
+            "txt-terraform": 3,
             "txt-tex": 1,
             "txt-toml": 3,
             "txt-ts": 3,
+            "txt-vsproj": 3,
             "txt-vue": 3,
             "txt-xml": 1,
-            "txt-yaml": 3
+            "txt-yaml": 3,
+            "txt-zig": 3
         }
     },
 

@@ -99,7 +99,7 @@ func TestFileType(t *testing.T) {
 		"Jenkinsfile":        "txt-groovy",
 		"main.m":             "txt-objc",
 		"api.http":           "txt-http",
-		"main.zig":           "txt-source",
+		"main.zig":           "txt-zig",
 		"events.jsonl":       "txt-json",
 		"run.bat":            "txt-script",
 		"yarn.lock":          "txt",
