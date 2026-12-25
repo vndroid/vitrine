@@ -4,7 +4,7 @@ import event from '../core/event.js';
 import location from '../core/location.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
-const {each, dom} = util;
+const {each, dom, asButton} = util;
 
 
 const settings = Object.assign({
@@ -15,7 +15,7 @@ const settings = Object.assign({
 }, allsettings.download);
 const tpl =
         `<div id="download" class="tool">
-            <img src="${resource.image('download')}" alt="download"/>
+            <img src="${resource.image('download')}" alt=""/>
         </div>`;
 let selectedItems = [];
 let $download;
@@ -63,7 +63,7 @@ const init = () => {
         return;
     }
 
-    $download = dom(tpl)
+    $download = asButton(dom(tpl), 'download')
         .hide()
         // on the right: it comes and goes with the selection and would
         // move the other tools and the breadcrumb

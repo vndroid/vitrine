@@ -23,6 +23,17 @@
     "appearance": "Uiterlijk",
     "info": "Info",
 
+    "menu": "menu",
+    "breadcrumb": "pad",
+    "skipToContent": "naar de inhoud",
+    "folder": "map",
+    "selected": "geselecteerd",
+    "ascending": "oplopend",
+    "descending": "aflopend",
+    "schemeAuto": "zoals het systeem",
+    "schemeLight": "licht",
+    "schemeDark": "donker",
+
     "close": "sluiten",
     "fullscreen": "volledig scherm",
     "next": "volgende",

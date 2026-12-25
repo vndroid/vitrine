@@ -23,6 +23,17 @@
     "appearance": "Välimus",
     "info": "Info",
 
+    "menu": "menüü",
+    "breadcrumb": "asukoht",
+    "skipToContent": "liigu sisu juurde",
+    "folder": "kaust",
+    "selected": "valitud",
+    "ascending": "kasvav",
+    "descending": "kahanev",
+    "schemeAuto": "nagu süsteemis",
+    "schemeLight": "hele",
+    "schemeDark": "tume",
+
     "close": "sulge",
     "fullscreen": "täisekraan",
     "next": "järgmine",

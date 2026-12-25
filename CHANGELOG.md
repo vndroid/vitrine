@@ -4,6 +4,15 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Make the page accessible: every control works with the keyboard and shows the
+  focus, `Space` selects a file, and `Esc` closes the menu, the search, and the
+  filter. Screen readers get names, states, landmarks, and a message when the
+  list changes. A preview keeps the focus until it is closed. Stronger colors and
+  no fading if the system asks for that. The new texts are translated by machine,
+  corrections are welcome. See the README.
+
 ## 0.7.0 - 2026-12-24
 
 - **Breaking:** Refuse unsalted SHA-512 hashes as `passhash`. They can be guessed

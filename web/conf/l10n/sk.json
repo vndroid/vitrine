@@ -23,6 +23,17 @@
     "appearance": "Vzhľad",
     "info": "Informácie",
 
+    "menu": "ponuka",
+    "breadcrumb": "cesta",
+    "skipToContent": "prejsť na obsah",
+    "folder": "priečinok",
+    "selected": "vybrané",
+    "ascending": "vzostupne",
+    "descending": "zostupne",
+    "schemeAuto": "podľa systému",
+    "schemeLight": "svetlý",
+    "schemeDark": "tmavý",
+
     "close": "zavrieť",
     "fullscreen": "celá obrazovka",
     "next": "ďalší",

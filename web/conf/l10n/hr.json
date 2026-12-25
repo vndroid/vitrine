@@ -23,6 +23,17 @@
     "appearance": "Izgled",
     "info": "Informacije",
 
+    "menu": "izbornik",
+    "breadcrumb": "putanja",
+    "skipToContent": "prijeđi na sadržaj",
+    "folder": "mapa",
+    "selected": "odabrano",
+    "ascending": "uzlazno",
+    "descending": "silazno",
+    "schemeAuto": "kao sustav",
+    "schemeLight": "svijetlo",
+    "schemeDark": "tamno",
+
     "close": "zatvori",
     "fullscreen": "cijeli zaslon",
     "next": "sljedeće",

@@ -325,6 +325,26 @@ take effect when they are loaded, and not at all without JavaScript. Put styles
 that a page needs from the start into `ext/`, together with your own fonts if
 you like.
 
+### Accessibility
+
+Everything on the page can be reached with the keyboard, and screen readers get
+the names and states of the controls in the language of the page.
+
+| Key | Effect |
+| --- | --- |
+| `Tab` | Next control; the first one skips to the list |
+| `Enter` | Open a file or folder, press a button |
+| `Space` | Select the focused file or folder, press a button |
+| `Esc` | Close the menu, the search, the filter, or a preview |
+| `←` `→` | Previous or next file in a preview |
+
+A preview keeps the focus until it is closed, then the focus goes back to the
+file. The page follows two settings of the system: with more contrast, texts and
+lines get stronger colors, and with reduced motion, nothing fades.
+
+The default colors are soft: the column titles and some other texts have less
+contrast than WCAG 2.2 AA asks for, unless the system asks for more.
+
 ### Window widths
 
 The layout changes at the `md` and `lg` breakpoints of

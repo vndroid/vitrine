@@ -5,8 +5,9 @@ import location from '../core/location.js';
 import resource from '../core/resource.js';
 import store from '../core/store.js';
 import allsettings from '../core/settings.js';
+import announce from './announce.js';
 import base from './base.js';
-const {each, map, includes, intersection, dom} = util;
+const {each, map, includes, intersection, dom, hasFocus, focus} = util;
 
 
 const modes = ['details', 'grid', 'icons'];
@@ -25,7 +26,7 @@ const checkedModes = intersection(settings.modes, modes);
 const storekey = 'view';
 const viewTpl =
         `<div id="view">
-            <ul id="items" class="clearfix">
+            <ul id="items" class="clearfix" role="list">
                 <li class="header">
                     <a class="icon"></a>
                     <a class="label" href="#"><span class="l10n-name"/></a>
@@ -38,8 +39,8 @@ const viewTpl =
 const itemTpl =
         `<li class="item">
             <a>
-                <span class="icon square"><img/></span>
-                <span class="icon landscape"><img/></span>
+                <span class="icon square"><img alt=""/></span>
+                <span class="icon landscape"><img alt=""/></span>
                 <span class="label"></span>
                 <span class="date"></span>
                 <span class="size"></span>
@@ -86,8 +87,8 @@ const createStyles = size => {
     // the selection box in the corner of a tile is 22px high and reaches down
     // to the name in low tiles: long names end in front of it while it is shown
     if (gsize < 60) {
-        const shown = '.item:is(:hover, .selected, .selecting)';
-        rules.push(`${gridPrefix} ${shown} .label:has(~ .selector) {width: 162px; padding-right: 26px}`);
+        const shown = '.item:is(:hover, .selected, .selecting, .focused)';
+        rules.push(`${gridPrefix} ${shown} a:has(+ .selector) .label {width: 162px; padding-right: 26px}`);
     }
 
     return rules.join('\n');
@@ -145,6 +146,25 @@ const onMouseleave = ev => {
     event.pub('item.mouseleave', item);
 };
 
+// The focus of the keyboard is like the mouse over a row: it shows the box to
+// select it, and the details in the info panel. A class, because ":has()" in
+// the styles is slow in large folders.
+let focusedItem = null;
+
+const onFocus = ev => {
+    if (focusedItem) {
+        focusedItem.$view.rmCls('focused');
+        event.pub('item.mouseleave', focusedItem);
+        focusedItem = null;
+    }
+    const item = ev.target.parentNode._item;
+    if (ev.type === 'focusin' && item && ev.target.matches(':focus-visible')) {
+        focusedItem = item;
+        item.$view.addCls('focused');
+        event.pub('item.mouseenter', item);
+    }
+};
+
 const createHtml = item => {
     const $html = dom(itemTpl);
     const $a = $html.find('a');
@@ -177,7 +197,11 @@ const createHtml = item => {
         }
         $html.addCls('folder-parent');
     }
-    $iconImg.attr('src', item.icon).attr('alt', item.type);
+    $iconImg.attr('src', item.icon);
+    if (item.isFolder()) {
+        // the type of a file is in its name
+        $iconImg.addCls('l10n_alt-folder').attr('alt', 'folder');
+    }
 
     item.$view = $html;
     $html[0]._item = item;
@@ -205,7 +229,17 @@ const fragmentOf = items => {
 // like search or filter results: a refresh must not change those
 let showsLocation = true;
 
-const setItems = items => {
+// A row with the focus can go away. The keyboard goes on in the list then,
+// not at the top of the page.
+const keepFocus = change => {
+    const hadFocus = hasFocus($items[0]);
+    change();
+    if (hadFocus && !hasFocus($items[0])) {
+        focus(base.$content[0]);
+    }
+};
+
+const setItems = items => keepFocus(() => {
     const removed = map($items.find('.item'), el => el._item);
 
     $items.find('.item').rm();
@@ -218,9 +252,9 @@ const setItems = items => {
     base.$content[0].scrollTop = 0;
     checkHint();
     event.pub('view.changed', items, removed);
-};
+});
 
-const changeItems = (add, remove) => {
+const changeItems = (add, remove) => keepFocus(() => {
     $items[0].appendChild(fragmentOf(add));
 
     each(remove, item => {
@@ -229,12 +263,14 @@ const changeItems = (add, remove) => {
 
     checkHint();
     event.pub('view.changed', add, remove);
-};
+});
 
 const setHint = l10nKey => {
     $hint.rmCls().addCls('l10n-' + l10nKey);
     checkHint();
 };
+
+let isFirst = true;
 
 const onLocationChanged = item => {
     if (!item) {
@@ -256,12 +292,18 @@ const onLocationChanged = item => {
     setHint('empty');
     setItems(items);
     showsLocation = true;
+    // the first folder comes with the page, its title is read
+    if (!isFirst) {
+        announce.announceItems(items, item.label);
+    }
+    isFirst = false;
 };
 
 // setItems for other items than the content of the location
 const showItems = items => {
     setItems(items);
     showsLocation = false;
+    announce.announceItems(items);
 };
 
 // The first row that is not above the visible part and stays in the view. The
@@ -334,6 +376,7 @@ const init = () => {
     set();
 
     $view.appTo(base.$content);
+    $items.on('focusin', onFocus).on('focusout', onFocus);
     $hint.hide();
 
     format.setDefaultMetric(settings.binaryPrefix);

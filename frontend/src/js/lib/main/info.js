@@ -1,7 +1,7 @@
 import util from '../util/index.js';
 import config from '../config.js';
 import server from '../server.js';
-const {dom} = util;
+const {dom, asButton} = util;
 
 
 
@@ -15,7 +15,7 @@ const testTpl =
         </li>`;
 const loginTpl =
         `<div id="login-wrapper">
-            <input id="pass" type="password" placeholder="password"/>
+            <input id="pass" type="password" placeholder="password" aria-label="password"/>
             <span id="login">login</span>
             <span id="logout">logout</span>
             <div id="hint">
@@ -128,10 +128,10 @@ const addLogin = () => {
     if (setup.AS_ADMIN) {
         dom('#pass').rm();
         dom('#login').rm();
-        dom('#logout').on('click', onLogout);
+        asButton(dom('#logout')).on('click', onLogout);
     } else {
         dom('#pass').on('keydown', onKeydown)[0].focus();
-        dom('#login').on('click', onLogin);
+        asButton(dom('#login')).on('click', onLogin);
         dom('#logout').rm();
     }
 };

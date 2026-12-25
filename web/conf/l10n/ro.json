@@ -23,6 +23,17 @@
     "appearance": "Aspect",
     "info": "Informații",
 
+    "menu": "meniu",
+    "breadcrumb": "cale",
+    "skipToContent": "salt la conținut",
+    "folder": "dosar",
+    "selected": "selectate",
+    "ascending": "crescător",
+    "descending": "descrescător",
+    "schemeAuto": "ca sistemul",
+    "schemeLight": "deschis",
+    "schemeDark": "închis",
+
     "close": "închide",
     "fullscreen": "ecran complet",
     "next": "următorul",

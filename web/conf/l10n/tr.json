@@ -23,6 +23,17 @@
     "appearance": "Tema",
     "info": "Bilgi",
 
+    "menu": "menü",
+    "breadcrumb": "yol",
+    "skipToContent": "içeriğe geç",
+    "folder": "klasör",
+    "selected": "seçili",
+    "ascending": "artan",
+    "descending": "azalan",
+    "schemeAuto": "sistem gibi",
+    "schemeLight": "açık",
+    "schemeDark": "koyu",
+
     "close": "kapat",
     "fullscreen": "tam ekran",
     "next": "sonraki",

@@ -16,6 +16,10 @@
     background: @col-grey-900;
 }
 
+#pv-overlay :focus-visible {
+    outline-color: #6cf; // the bar is always dark
+}
+
 #pv-container {
     position: absolute;
 }
@@ -148,7 +152,8 @@
         left: 0;
     }
 
-    a:focus-visible + .bar-tip {
+    a:focus-visible + .bar-tip,
+    li:focus-visible > .bar-tip {
         display: block;
     }
 

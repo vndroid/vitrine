@@ -5,7 +5,7 @@ import format from '../core/format.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import store from '../core/store.js';
-const {isNum, dom} = util;
+const {isNum, dom, asButton} = util;
 
 
 
@@ -16,8 +16,8 @@ const settings = Object.assign({
     qrColor: '#999'
 }, allsettings.info);
 const tpl =
-        `<div id="info">
-            <div class="icon"><img/></div>
+        `<div id="info" class="l10n_al-info" role="complementary">
+            <div class="icon"><img alt=""/></div>
             <div class="block">
                 <div class="label"></div>
                 <div class="time"></div>
@@ -33,7 +33,7 @@ const settingsTpl =
         `<div id="info-settings" class="block">
             <h1 class="l10n-info">Info</h1>
             <div id="view-info" class="button view">
-                <img src="${resource.image('info-toggle')}" alt="view-info"/>
+                <img src="${resource.image('info-toggle')}" alt=""/>
             </div>
         </div>`;
 const storekey = 'ext/info';
@@ -50,10 +50,10 @@ let currentFolder;
 
 const updateSettings = () => {
     if (store.get(storekey)) {
-        dom('#view-info').addCls('active');
+        dom('#view-info').addCls('active').attr('aria-pressed', true);
         dom('#info').show();
     } else {
-        dom('#view-info').rmCls('active');
+        dom('#view-info').rmCls('active').attr('aria-pressed', false);
         dom('#info').hide();
     }
 };
@@ -107,7 +107,7 @@ const update = item => {
             // whole pixels per module would let the size change with the text
             crisp: false,
             quiet: 1
-        }));
+        })).find('img').attr('alt', 'QR code');
     }
 };
 
@@ -143,9 +143,7 @@ const init = () => {
         $qrcode.rm();
     }
 
-    dom(settingsTpl)
-        .appTo('#sidebar')
-        .find('#view-info')
+    asButton(dom(settingsTpl).appTo('#sidebar').find('#view-info'), 'info')
         .on('click', ev => {
             store.put(storekey, !store.get(storekey));
             updateSettings();

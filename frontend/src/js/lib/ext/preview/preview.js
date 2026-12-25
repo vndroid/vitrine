@@ -4,11 +4,11 @@ import resource from '../../core/resource.js';
 import allsettings from '../../core/settings.js';
 import store from '../../core/store.js';
 const unsupportedTpl =
-        `<div id="pv-content-unsupported">
+        `<div id="pv-content-unsupported" role="alert">
             <p></p>
             <a class="l10n-download"></a>
         </div>`;
-const {each, isFn, dom, includes, compact, stopEvent} = util;
+const {each, isFn, dom, includes, compact, stopEvent, asButton, hasFocus, focus} = util;
 
 
 const win = global.window;
@@ -16,19 +16,20 @@ const settings = Object.assign({
     enabled: true
 }, allsettings.preview);
 const overlayTpl =
-        `<div id="pv-overlay">
+        `<div id="pv-overlay" role="dialog" aria-modal="true" tabindex="-1">
+            <div id="pv-status" class="sr-only" role="status"></div>
             <div id="pv-container"></div>
-            <div id="pv-spinner"><img class="back"/><img class="spinner" src="${resource.image('spinner')}"/></div>
-            <div id="pv-prev-area" class="hof"><img src="${resource.image('preview-prev')}"/></div>
-            <div id="pv-next-area" class="hof"><img src="${resource.image('preview-next')}"/></div>
+            <div id="pv-spinner"><img alt="" class="back"/><img alt="" class="spinner" src="${resource.image('spinner')}"/></div>
+            <div id="pv-prev-area" class="hof" aria-hidden="true"><img alt="" src="${resource.image('preview-prev')}"/></div>
+            <div id="pv-next-area" class="hof" aria-hidden="true"><img alt="" src="${resource.image('preview-next')}"/></div>
             <div id="pv-bottombar" class="clearfix hof">
-                <ul id="pv-buttons">
-                    <li id="pv-bar-close" class="bar-right bar-button"><img src="${resource.image('preview-close')}"/><span class="bar-tip l10n-close"></span></li>
-                    <li id="pv-bar-raw" class="bar-right"><a class="bar-button" target="_blank"><img src="${resource.image('preview-raw')}"/></a><span class="bar-tip"></span></li>
-                    <li id="pv-bar-fullscreen" class="bar-right bar-button"><img src="${resource.image('preview-fullscreen')}"/><span class="bar-tip l10n-fullscreen"></span></li>
-                    <li id="pv-bar-next" class="bar-right bar-button"><img src="${resource.image('preview-next')}"/><span class="bar-tip l10n-next"></span></li>
-                    <li id="pv-bar-idx" class="bar-right bar-label"></li>
-                    <li id="pv-bar-prev" class="bar-right bar-button"><img src="${resource.image('preview-prev')}"/><span class="bar-tip l10n-previous"></span></li>
+                <ul id="pv-buttons" role="group">
+                    <li id="pv-bar-close" class="bar-right bar-button"><img alt="" src="${resource.image('preview-close')}"/><span class="bar-tip l10n-close"></span></li>
+                    <li id="pv-bar-raw" class="bar-right" role="none"><a class="bar-button" target="_blank"><img alt="" src="${resource.image('preview-raw')}"/></a><span class="bar-tip"></span></li>
+                    <li id="pv-bar-fullscreen" class="bar-right bar-button"><img alt="" src="${resource.image('preview-fullscreen')}"/><span class="bar-tip l10n-fullscreen"></span></li>
+                    <li id="pv-bar-next" class="bar-right bar-button"><img alt="" src="${resource.image('preview-next')}"/><span class="bar-tip l10n-next"></span></li>
+                    <li id="pv-bar-idx" class="bar-right bar-label" role="none"></li>
+                    <li id="pv-bar-prev" class="bar-right bar-button"><img alt="" src="${resource.image('preview-prev')}"/><span class="bar-tip l10n-previous"></span></li>
                 </ul>
             </div>
         </div>`;
@@ -101,6 +102,8 @@ const updateGui = () => {
         dom('#pv-bar-fullscreen').find('img').attr('src', resource.image('preview-fullscreen'));
     }
 
+    dom('#pv-bar-fullscreen').attr('aria-pressed', isFullscreen);
+
     centerContent();
 
     if (isFn(session && session.adjust)) {
@@ -122,14 +125,16 @@ const setRawLink = (item, isDownload) => {
     } else {
         $link.rmAttr('download').attr('target', '_blank');
     }
-    $raw.find('.bar-tip').attr('class', 'bar-tip l10n-' + (isDownload ? 'download' : 'openInTab'));
+    const name = isDownload ? 'download' : 'openInTab';
+    $raw.find('.bar-tip').attr('class', 'bar-tip l10n-' + name);
+    $link.attr('class', 'bar-button l10n_al-' + name);
     event.pub('l10n.refresh', $raw);
 };
 
 const setLabels = labels => {
     dom('#pv-buttons .bar-left').rm();
     each(labels, label => {
-        dom('<li></li>')
+        dom('<li role="none"></li>')
             .addCls('bar-left')
             .addCls('bar-label')
             .text(label)
@@ -143,7 +148,8 @@ const userAlive = () => {
     $hof.show();
     if (isFullscreen) {
         userAliveTimeoutId = win.setTimeout(() => {
-            if (!dom(barPreviews)[0]) {
+            // not while the keyboard is on one of its buttons
+            if (!dom(barPreviews)[0] && !hasFocus(dom('#pv-bottombar')[0])) {
                 $hof.hide();
             }
         }, 2000);
@@ -169,11 +175,17 @@ const dropEvent = ev => {
 // Together with a modifier a key belongs to the browser, like "find".
 const hasModifier = ev => ev.ctrlKey || ev.metaKey || ev.altKey;
 
-// Enter opens the link that has the focus, enter and space open and close a
-// list.
+// Enter opens the link that has the focus, enter and space press a button and
+// open and close a list. A player has keys of its own.
 const isActivation = ({keyCode, target}) => {
-    const el = target.closest && target.closest('#pv-overlay a, #pv-overlay summary');
-    return el && (keyCode === 13 || keyCode === 32 && el.tagName === 'SUMMARY');
+    const el = target.closest && target.closest('#pv-overlay :is(a, summary, [role="button"], audio, video)');
+    if (!el) {
+        return false;
+    }
+    if (includes(['AUDIO', 'VIDEO'], el.tagName)) {
+        return includes([13, 32, 37, 39], keyCode);
+    }
+    return keyCode === 13 || keyCode === 32 && el.tagName !== 'A';
 };
 
 // Mouse and key events stay in the overlay, but the text of a preview keeps
@@ -193,11 +205,67 @@ const shortcuts = {
     70: toggleFullscreen // f
 };
 
+// The tab key goes around in the preview: behind the last control comes the
+// first one.
+const keepTab = ev => {
+    const stops = dom('#pv-overlay')
+        .find('a[href], summary, iframe, audio, video, [tabindex="0"]')
+        .map(el => el)
+        .filter(el => el.getClientRects().length);
+    const active = win.document.activeElement;
+    const isOutside = !stops.includes(active);
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    if (ev.shiftKey && (active === first || isOutside)) {
+        ev.preventDefault();
+        focus(last);
+    } else if (!ev.shiftKey && active === last) {
+        ev.preventDefault();
+        focus(first);
+    }
+};
+
 const onKeydown = ev => {
+    if (ev.key === 'Tab' && !hasModifier(ev) && !ev.defaultPrevented) {
+        userAlive(); // the bar has to be there to get the focus
+        keepTab(ev);
+        return;
+    }
     const action = shortcuts[ev.keyCode];
     if (action && !hasModifier(ev) && !isActivation(ev)) {
         dropEvent(ev);
         action();
+    }
+};
+
+// Screen readers stay in the preview. "inert" would do that and keep the tab key
+// there too, but takes 2 seconds in a folder with 10,000 files.
+const hidePage = isHidden => {
+    each(dom('#root').children(), el => {
+        if (el.id === 'pv-overlay') {
+            return;
+        }
+        if (isHidden) {
+            el.setAttribute('aria-hidden', 'true');
+        } else {
+            el.removeAttribute('aria-hidden');
+        }
+    });
+};
+
+// The keys of a PDF belong to its viewer, the focus can leave it backwards.
+const onFocusin = ev => {
+    const overlay = dom('#pv-overlay')[0];
+    if (!hasFocus(overlay) && ev.target !== win.document) {
+        focus(overlay);
+    }
+};
+
+// The keys scroll a text that has the focus. A button keeps it, to be pressed
+// again.
+const focusContent = () => {
+    if (!hasFocus(dom('#pv-bottombar')[0])) {
+        focus(dom(textPreviews)[0] || dom('#pv-overlay')[0]);
     }
 };
 
@@ -208,6 +276,9 @@ const enter = () => {
     dom(win).on('keydown', onKeydown);
     userAlive();
     updateGui();
+    focusContent();
+    hidePage(true); // the focus must not be in it
+    dom(win.document).on('focusin', onFocusin);
 };
 
 const showSpinner = (show, src, delay) => {
@@ -242,8 +313,11 @@ const exit = () => {
     dom('#pv-container').clr();
     dom('#pv-overlay').hide();
     dom(win).off('keydown', onKeydown);
+    dom(win.document).off('focusin', onFocusin);
+    hidePage(false);
     if (opener) {
-        opener.focus({preventScroll: true});
+        // its row can be gone after a refresh
+        focus(opener.isConnected ? opener : dom('#content')[0]);
         opener = null;
     }
 };
@@ -275,6 +349,7 @@ Session.prototype = {
         setIndex(this.idx + 1, this.items.length);
         setRawLink(this.item, this.isDownload);
         setLabels([this.item.label]);
+        dom('#pv-overlay').attr('aria-label', this.item.label);
 
         const item = this.item;
         Promise.resolve()
@@ -301,8 +376,7 @@ Session.prototype = {
                     if (dom(barPreviews)[0]) {
                         userAlive(); // the bar was hidden if it took long
                     }
-                    // the keys scroll a text that has the focus
-                    dom(textPreviews).each(el => el.focus({preventScroll: true}));
+                    focusContent();
                 }
             });
     },
@@ -323,6 +397,7 @@ Session.prototype = {
     moveIdx(delta) {
         this.isBackward = delta < 0;
         this.setIdx(this.idx + delta);
+        dom('#pv-status').text(`${this.item.label}, ${this.idx + 1}/${this.items.length}`);
     }
 };
 
@@ -409,10 +484,12 @@ const init = () => {
         .on('keypress', dropKeyEvent);
 
     dom('#pv-spinner').hide();
-    dom('#pv-bar-prev, #pv-prev-area').on('click', prev);
-    dom('#pv-bar-next, #pv-next-area').on('click', next);
-    dom('#pv-bar-close').on('click', exit);
-    dom('#pv-bar-fullscreen').on('click', toggleFullscreen);
+    dom('#pv-prev-area').on('click', prev);
+    dom('#pv-next-area').on('click', next);
+    asButton(dom('#pv-bar-prev'), 'previous').on('click', prev);
+    asButton(dom('#pv-bar-next'), 'next').on('click', next);
+    asButton(dom('#pv-bar-close'), 'close').on('click', exit);
+    asButton(dom('#pv-bar-fullscreen'), 'fullscreen').on('click', toggleFullscreen);
 
     dom(win)
         .on('resize', updateGui)
@@ -425,6 +502,7 @@ const replace = $content => {
     win.focus();
     userAlive();
     updateGui();
+    focusContent();
 };
 
 // Content shown for files that can't be opened (unsupported format or broken

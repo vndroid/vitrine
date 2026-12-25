@@ -3,7 +3,7 @@ import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import store from '../core/store.js';
 import base from './base.js';
-const {dom, stopEvent} = util;
+const {dom, stopEvent, asButton, hasFocus, focus} = util;
 
 
 
@@ -12,19 +12,20 @@ const settings = Object.assign({
     disableSidebar: false
 }, allsettings.view);
 const storekey = 'sidebarIsVisible';
-const sidebarTpl = '<div id="sidebar"></div>';
+const sidebarTpl = '<div id="sidebar" class="l10n_al-menu" role="region"></div>';
 const toggleTpl =
         `<div id="sidebar-toggle" class="tool">
-            <img alt="sidebar"/>
+            <img alt=""/>
         </div>`;
 
 
 const init = () => {
     const $sidebar = dom(sidebarTpl).hide();
-    const $toggle = dom(toggleTpl);
+    const $toggle = asButton(dom(toggleTpl), 'menu').attr('aria-controls', 'sidebar');
     const $img = $toggle.find('img');
 
     const update = isVisible => {
+        $toggle.attr('aria-expanded', !!isVisible);
         if (isVisible) {
             $toggle.addCls('active');
             $img.attr('src', resource.image('back'));
@@ -37,8 +38,12 @@ const init = () => {
     };
 
     const setVisible = isVisible => {
+        const hadFocus = hasFocus($sidebar[0]);
         store.put(storekey, isVisible);
         update(isVisible);
+        if (hadFocus && !isVisible) {
+            focus($toggle[0]);
+        }
     };
 
     // after a choice in the sidebar; the second click of a double click would
@@ -49,7 +54,12 @@ const init = () => {
     };
 
     if (!settings.disableSidebar) {
-        $sidebar.appTo(base.$mainrow);
+        // in front of the list, for the tab key; the styles place it
+        $sidebar.preTo(base.$mainrow).on('keydown', ev => {
+            if (ev.key === 'Escape' && ev.target.tagName !== 'SELECT') {
+                setVisible(false);
+            }
+        });
         // what is on screen counts, another tab can have changed the store
         $toggle.appTo(base.$toolbar).on('click', () => setVisible($sidebar.isHidden()));
         update(store.get(storekey));

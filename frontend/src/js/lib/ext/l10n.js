@@ -40,6 +40,17 @@ const defaultTranslations = {
     appearance: 'Appearance',
     info: 'Info',
 
+    menu: 'menu',
+    breadcrumb: 'path',
+    skipToContent: 'skip to the content',
+    folder: 'folder',
+    selected: 'selected',
+    ascending: 'ascending',
+    descending: 'descending',
+    schemeAuto: 'like the system',
+    schemeLight: 'light',
+    schemeDark: 'dark',
+
     close: 'close',
     fullscreen: 'full screen',
     next: 'next',
@@ -89,7 +100,7 @@ const blockTpl =
         `<div class="block">
             <h1 class="l10n-language">Language</h1>
             <div class="select">
-                <select id="langs" name="langs" title="language"/>
+                <select id="langs" name="langs" title="language" class="l10n_al-language"/>
             </div>
         </div>`;
 const optionTpl = '<option/>';
@@ -101,15 +112,17 @@ let currentLang = loaded.en;
 
 
 // Translates the elements below $root: a class like "l10n-name" stands for
-// the text, "l10n_ph-name" for the placeholder. One query finds them all, a
+// the text, "l10n_ph-name" for the placeholder, "l10n_al-name" for the name
+// screen readers use, and "l10n_alt-name" for that of an image. One query finds them all, a
 // large folder has more than 100,000 elements.
+const attributes = {ph: 'placeholder', al: 'aria-label', alt: 'alt'};
 const translate = $root => {
     $root.find('[class*="l10n"]').each(el => {
         each(dom(el).cls(), cls => {
-            const [, placeholder, key] = (/^l10n(_ph)?-(.+)$/).exec(cls) || [];
+            const [, attribute, key] = (/^l10n(?:_(ph|al|alt))?-(.+)$/).exec(cls) || [];
             const value = currentLang[key];
-            if (value !== undefined && placeholder) {
-                el.setAttribute('placeholder', value);
+            if (value !== undefined && attribute) {
+                el.setAttribute(attributes[attribute], value);
             } else if (value !== undefined) {
                 el.textContent = value;
             }
@@ -121,6 +134,8 @@ const update = lang => {
     if (lang) {
         currentLang = lang;
     }
+
+    win.document.documentElement.lang = currentLang.isoCode;
 
     const sel = 'selected';
     dom('#langs option').rmAttr(sel).rmProp(sel);

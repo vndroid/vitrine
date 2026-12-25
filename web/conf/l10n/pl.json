@@ -23,6 +23,17 @@
     "appearance": "Wygląd",
     "info": "Informacje",
 
+    "menu": "menu",
+    "breadcrumb": "ścieżka",
+    "skipToContent": "przejdź do treści",
+    "folder": "folder",
+    "selected": "zaznaczono",
+    "ascending": "rosnąco",
+    "descending": "malejąco",
+    "schemeAuto": "jak w systemie",
+    "schemeLight": "jasny",
+    "schemeDark": "ciemny",
+
     "close": "zamknij",
     "fullscreen": "pełny ekran",
     "next": "następny",

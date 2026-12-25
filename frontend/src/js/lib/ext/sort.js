@@ -3,7 +3,7 @@ import event from '../core/event.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import store from '../core/store.js';
-const {each, toArray, dom, cmp, naturalCmp} = util;
+const {each, toArray, dom, cmp, naturalCmp, asButton, hasFocus, focus} = util;
 
 
 const settings = Object.assign({
@@ -15,7 +15,7 @@ const settings = Object.assign({
     folders: 0
 }, allsettings.sort);
 const storekey = 'ext/sort';
-const tpl = `<img src="${resource.image('sort')}" class="sort" alt="sort order"/>`;
+const tpl = `<img src="${resource.image('sort')}" class="sort" alt=""/>`;
 
 const getTypeOrder = item => item.isFolder() ? settings.folders : 1;
 const columnProps = {0: 'label', 1: 'time', 2: 'size'};
@@ -60,6 +60,7 @@ const moveRows = (rows, fn, added) => {
     const oldSorted = sorted.filter(el => !isAdded.has(el));
     const staying = new Set(old.every((el, i) => el === oldSorted[i]) ? old : []);
     const $items = dom('#items')[0];
+    const active = hasFocus($items) ? global.window.document.activeElement : null;
 
     // move neighbors in one go, see view.js
     let fragment = global.window.document.createDocumentFragment();
@@ -72,6 +73,11 @@ const moveRows = (rows, fn, added) => {
         }
     });
     $items.appendChild(fragment);
+
+    // a row that is moved loses the focus
+    if (active && !hasFocus($items)) {
+        focus(active);
+    }
 };
 
 const sortItems = (column, reverse, added = []) => {
@@ -81,8 +87,12 @@ const sortItems = (column, reverse, added = []) => {
 
     store.put(storekey, {column, reverse});
 
+    const order = reverse ? 'descending' : 'ascending';
     $headers.rmCls('ascending').rmCls('descending');
-    $header.addCls(reverse ? 'descending' : 'ascending');
+    $header.addCls(order);
+    // the image is only shown in the column that gives the order
+    $header.find('.sort').attr('class', 'sort l10n_alt-' + order).attr('alt', order);
+    event.pub('l10n.refresh', $header);
 
     moveRows(toArray(dom('#items .item:not(.folder-parent)')), fn, added);
 };
@@ -100,8 +110,7 @@ const addToggles = () => {
 
     each(columnClasses, (cls, idx) => {
         const pos = idx === '0' ? 'app' : 'pre';
-        $header
-            .find('a.' + cls)[pos](tpl)
+        asButton($header.find('a.' + cls)[pos](tpl))
             .on('click', ev => {
                 sortItems(idx, dom(ev.currentTarget).hasCls('ascending'));
                 ev.preventDefault();

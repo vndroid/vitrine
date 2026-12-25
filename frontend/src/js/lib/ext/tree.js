@@ -4,7 +4,7 @@ import location from '../core/location.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import store from '../core/store.js';
-const {each, dom, cmp, naturalCmp} = util;
+const {each, dom, cmp, naturalCmp, asButton, hasFocus, focus} = util;
 
 
 
@@ -16,12 +16,12 @@ const settings = Object.assign({
     ignorecase: true
 }, allsettings.tree);
 const itemTpl =
-        `<div class="item folder">
+        `<div class="item folder" role="listitem">
             <span class="indicator">
-                <img src="${resource.image('tree-indicator')}" alt="indicator"/>
+                <img src="${resource.image('tree-indicator')}" alt=""/>
             </span>
             <a>
-                <span class="icon"><img src="${resource.icon('folder')}" alt="icon"/></span>
+                <span class="icon"><img src="${resource.icon('folder')}" alt=""/></span>
                 <span class="label"></span>
             </a>
         </span>`;
@@ -29,7 +29,7 @@ const settingsTpl =
         `<div id="tree-settings" class="block">
             <h1 class="l10n-tree">Tree</h1>
             <div id="view-tree" class="button view">
-                <img src="${resource.image('tree-toggle')}" alt="view-tree"/>
+                <img src="${resource.image('tree-toggle')}" alt=""/>
             </div>
         </div>`;
 const storekey = 'ext/tree';
@@ -42,6 +42,12 @@ const closestItem = el => {
     return el._item;
 };
 
+const setState = (item, state) => {
+    item._treeState = state;
+    item._$tree.rmCls('open').rmCls('closed').addCls(state)
+        .children()[0].setAttribute('aria-expanded', state === 'open');
+};
+
 const onIndicatorClick = ev => {
     const item = closestItem(ev.target);
 
@@ -50,15 +56,18 @@ const onIndicatorClick = ev => {
     }
     if (!item.isContentFetched) {
         item.fetchContent().then(() => {
+            const hadFocus = hasFocus(item._$tree[0]);
             item._treeState = 'open';
             update(item); // eslint-disable-line no-use-before-define
+            if (hadFocus) {
+                // without subfolders there is no arrow any more
+                focus(item._$tree.find('[role="button"], a')[0]);
+            }
         });
     } else if (item._treeState === 'open') {
-        item._treeState = 'closed';
-        item._$tree.rmCls('open').addCls('closed');
+        setState(item, 'closed');
     } else if (item._treeState === 'closed') {
-        item._treeState = 'open';
-        item._$tree.rmCls('closed').addCls('open');
+        setState(item, 'open');
     }
 };
 
@@ -93,7 +102,7 @@ const update = item => {
     location.setLink($html.find('a'), item);
 
     if (item.isCurrentFolder()) {
-        $html.addCls('active');
+        $html.addCls('active').find('a').attr('aria-current', 'page');
     }
 
     if (!item.isManaged) {
@@ -102,14 +111,17 @@ const update = item => {
 
     item._treeState = treeState(item, subLen);
     $html.addCls(item._treeState);
+    if (item._treeState !== 'none') {
+        asButton($html.find('.indicator')).attr('aria-label', item.label).attr('aria-expanded', item._treeState === 'open');
+    }
 
     // subfolders
     if (subLen) {
-        const $ul = dom('<div class="content"></div>').appTo($html);
+        const $ul = dom('<div class="content" role="list"></div>').appTo($html);
         subfolders.sort(cmpItems);
         each(subfolders.slice(0, subMax), e => $ul.app(update(e)));
         if (subLen > subMax) {
-            $ul.app(`<div class="summary">… ${subLen - subMax} more subfolders</div>`);
+            $ul.app(`<div class="summary" role="listitem">… ${subLen - subMax} more subfolders</div>`);
         }
     }
 
@@ -135,18 +147,23 @@ const fetchTree = item => {
 
 const updateSettings = () => {
     if (store.get(storekey)) {
-        dom('#view-tree').addCls('active');
+        dom('#view-tree').addCls('active').attr('aria-pressed', true);
         dom('#tree').show();
     } else {
-        dom('#view-tree').rmCls('active');
+        dom('#view-tree').rmCls('active').attr('aria-pressed', false);
         dom('#tree').hide();
     }
 };
 
 const onLocationChanged = item => {
     fetchTree(item).then(root => {
-        dom('#tree').clr().app(update(root));
+        const hadFocus = hasFocus(dom('#tree')[0]);
+        dom('#tree').clr().app(dom('<div role="list"></div>').app(update(root)));
         updateSettings();
+        if (hadFocus) {
+            // the current folder can be one of those that are left out
+            focus(dom('#tree .active > a')[0] || dom('#tree a')[0]);
+        }
     });
 };
 
@@ -155,11 +172,16 @@ const init = () => {
         return;
     }
 
-    dom('<div id="tree"></div>').hide().appTo('#mainrow');
+    // in front of the list, for the tab key; the styles place it
+    const $tree = dom('<div id="tree" class="l10n_al-tree" role="navigation"></div>').hide();
+    const $content = dom('#content');
+    if ($content.length) {
+        $content[0].parentNode.insertBefore($tree[0], $content[0]);
+    } else {
+        $tree.appTo('#mainrow');
+    }
 
-    dom(settingsTpl)
-        .appTo('#sidebar')
-        .find('#view-tree')
+    asButton(dom(settingsTpl).appTo('#sidebar').find('#view-tree'), 'tree')
         .on('click', ev => {
             store.put(storekey, !store.get(storekey));
             updateSettings();

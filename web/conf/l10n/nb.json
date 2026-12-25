@@ -23,6 +23,17 @@
     "appearance": "Utseende",
     "info": "Info",
 
+    "menu": "meny",
+    "breadcrumb": "sti",
+    "skipToContent": "gå til innholdet",
+    "folder": "mappe",
+    "selected": "valgt",
+    "ascending": "stigende",
+    "descending": "synkende",
+    "schemeAuto": "som systemet",
+    "schemeLight": "lys",
+    "schemeDark": "mørk",
+
     "close": "lukk",
     "fullscreen": "fullskjerm",
     "next": "neste",

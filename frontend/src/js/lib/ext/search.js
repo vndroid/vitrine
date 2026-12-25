@@ -6,7 +6,7 @@ import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import Item from '../model/item.js';
 import view from '../view/view.js';
-const {map, debounce, parsePattern, dom} = util;
+const {map, debounce, parsePattern, dom, asButton, focus} = util;
 
 
 
@@ -18,8 +18,8 @@ const settings = Object.assign({
 }, allsettings.search);
 const tpl =
         `<div id="search" class="tool">
-            <img src="${resource.image('search')}" alt="search"/>
-            <input class="l10n_ph-search" type="text" name="search" autocomplete="off" value=""/>
+            <img src="${resource.image('search')}" alt=""/>
+            <input class="l10n_ph-search l10n_al-search" type="text" name="search" autocomplete="off" value=""/>
         </div>`;
 let inputIsVisible = false;
 let prevPattern = '';
@@ -63,9 +63,9 @@ const search = (pattern = '') => {
 };
 
 const update = () => {
+    $search.find('img').attr('aria-expanded', inputIsVisible);
     if (inputIsVisible) {
         $search.addCls('active');
-        $input[0].focus();
         search(parsePattern($input.val(), settings.advanced));
     } else {
         search();
@@ -76,12 +76,22 @@ const update = () => {
 const toggle = () => {
     inputIsVisible = !inputIsVisible;
     update();
+    if (inputIsVisible) {
+        $input[0].focus();
+    }
 };
 
 const reset = () => {
     inputIsVisible = false;
     $input.val('');
     update();
+};
+
+const onKeydown = ev => {
+    if (ev.key === 'Escape' && inputIsVisible) {
+        toggle();
+        focus($search.find('img')[0]);
+    }
 };
 
 const init = () => {
@@ -92,8 +102,8 @@ const init = () => {
     $search = dom(tpl).appTo('#toolbar');
     $input = $search.find('input');
 
-    $search.find('img').on('click', toggle);
-    $input.on('keyup', debounce(update, settings.debounceTime));
+    asButton($search.find('img'), 'search').attr('aria-expanded', false).on('click', toggle);
+    $input.on('keydown', onKeydown).on('keyup', debounce(update, settings.debounceTime));
     event.sub('location.changed', reset);
 };
 

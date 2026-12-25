@@ -23,6 +23,17 @@
     "appearance": "Izskats",
     "info": "Informācija",
 
+    "menu": "izvēlne",
+    "breadcrumb": "ceļš",
+    "skipToContent": "pāriet uz saturu",
+    "folder": "mape",
+    "selected": "atlasīts",
+    "ascending": "augošā secībā",
+    "descending": "dilstošā secībā",
+    "schemeAuto": "kā sistēmā",
+    "schemeLight": "gaišs",
+    "schemeDark": "tumšs",
+
     "close": "aizvērt",
     "fullscreen": "pilnekrāna režīms",
     "next": "nākamais",

@@ -23,6 +23,17 @@
     "appearance": "Penampilan",
     "info": "Informasi",
 
+    "menu": "menu",
+    "breadcrumb": "jalur",
+    "skipToContent": "langsung ke konten",
+    "folder": "folder",
+    "selected": "dipilih",
+    "ascending": "menaik",
+    "descending": "menurun",
+    "schemeAuto": "seperti sistem",
+    "schemeLight": "terang",
+    "schemeDark": "gelap",
+
     "close": "tutup",
     "fullscreen": "layar penuh",
     "next": "berikutnya",

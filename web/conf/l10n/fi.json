@@ -23,6 +23,17 @@
     "appearance": "Ulkoasu",
     "info": "Tiedot",
 
+    "menu": "valikko",
+    "breadcrumb": "polku",
+    "skipToContent": "siirry sisältöön",
+    "folder": "kansio",
+    "selected": "valittu",
+    "ascending": "nouseva",
+    "descending": "laskeva",
+    "schemeAuto": "järjestelmän mukaan",
+    "schemeLight": "vaalea",
+    "schemeDark": "tumma",
+
     "close": "sulje",
     "fullscreen": "koko näyttö",
     "next": "seuraava",

@@ -23,6 +23,17 @@
     "appearance": "מראה",
     "info": "מידע",
 
+    "menu": "תפריט",
+    "breadcrumb": "נתיב",
+    "skipToContent": "דילוג לתוכן",
+    "folder": "תיקייה",
+    "selected": "נבחרו",
+    "ascending": "סדר עולה",
+    "descending": "סדר יורד",
+    "schemeAuto": "לפי המערכת",
+    "schemeLight": "בהיר",
+    "schemeDark": "כהה",
+
     "close": "סגירה",
     "fullscreen": "מסך מלא",
     "next": "הבא",

@@ -23,6 +23,17 @@
     "appearance": "Оформлення",
     "info": "Інформація",
 
+    "menu": "меню",
+    "breadcrumb": "шлях",
+    "skipToContent": "перейти до вмісту",
+    "folder": "тека",
+    "selected": "вибрано",
+    "ascending": "за зростанням",
+    "descending": "за спаданням",
+    "schemeAuto": "як у системі",
+    "schemeLight": "світла",
+    "schemeDark": "темна",
+
     "close": "закрити",
     "fullscreen": "повний екран",
     "next": "наступний",

@@ -24,22 +24,20 @@ html.drag-select, html.drag-select * {
 
 #view {
 
+    // screen readers find it without a mouse, so it is there, but empty: a
+    // transparent one would cost time in large folders
     .selector {
-        display: none;
         position: absolute;
         left: 0;
         top: 0;
         width: 22px;
         height: 22px;
-        background: @col-back-selected;
         cursor: pointer;
         border-radius: 0 0 2px 0;
-        opacity: 0.6;
+        pointer-events: none;
 
-        &:hover {
-            opacity: 0.8;
-        }
         img {
+            display: none;
             width: 100%;
             height: 100%;
         }
@@ -61,8 +59,18 @@ html.drag-select, html.drag-select * {
         border-radius: 0 0 0 2px;
     }
 
-    .item:hover .selector {
-        display: block;
+    .item:hover .selector,
+    .item.focused .selector {
+        background: @col-back-selected;
+        opacity: 0.6;
+        pointer-events: auto;
+
+        &:hover {
+            opacity: 0.8;
+        }
+        img {
+            display: inline;
+        }
     }
 
     .item.selected:not(.selecting),
@@ -71,8 +79,13 @@ html.drag-select, html.drag-select * {
         background: @col-back-selected;
 
         .selector {
-            display: block;
+            background: @col-back-selected;
             opacity: 1;
+            pointer-events: auto;
+
+            img {
+                display: inline;
+            }
         }
         &:hover {
             color: @col-text-selected;

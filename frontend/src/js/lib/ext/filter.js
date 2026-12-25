@@ -4,7 +4,7 @@ import location from '../core/location.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import view from '../view/view.js';
-const {filter, debounce, parsePattern, dom} = util;
+const {filter, debounce, parsePattern, dom, asButton, focus} = util;
 
 
 
@@ -16,8 +16,8 @@ const settings = Object.assign({
 }, allsettings.filter);
 const tpl =
         `<div id="filter" class="tool">
-            <img src="${resource.image('filter')}" alt="filter"/>
-            <input class="l10n_ph-filter" type="text" name="filter" autocomplete="off" value=""/>
+            <img src="${resource.image('filter')}" alt=""/>
+            <input class="l10n_ph-filter l10n_al-filter" type="text" name="filter" autocomplete="off" value=""/>
         </div>`;
 let inputIsVisible = false;
 let prevPattern = '';
@@ -47,9 +47,9 @@ const filterItems = (pattern = '') => {
 };
 
 const update = () => {
+    $filter.find('img').attr('aria-expanded', inputIsVisible);
     if (inputIsVisible) {
         $filter.addCls('active');
-        $input[0].focus();
         filterItems(parsePattern($input.val(), settings.advanced));
     } else {
         filterItems();
@@ -60,12 +60,22 @@ const update = () => {
 const toggle = () => {
     inputIsVisible = !inputIsVisible;
     update();
+    if (inputIsVisible) {
+        $input[0].focus();
+    }
 };
 
 const reset = () => {
     inputIsVisible = false;
     $input.val('');
     update();
+};
+
+const onKeydown = ev => {
+    if (ev.key === 'Escape' && inputIsVisible) {
+        toggle();
+        focus($filter.find('img')[0]);
+    }
 };
 
 const init = () => {
@@ -76,8 +86,8 @@ const init = () => {
     $filter = dom(tpl).appTo('#toolbar');
     $input = $filter.find('input');
 
-    $filter.find('img').on('click', toggle);
-    $input.on('keyup', debounce(update, settings.debounceTime));
+    asButton($filter.find('img'), 'filter').attr('aria-expanded', false).on('click', toggle);
+    $input.on('keydown', onKeydown).on('keyup', debounce(update, settings.debounceTime));
     event.sub('location.changed', reset);
 };
 

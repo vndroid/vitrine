@@ -224,11 +224,13 @@ test('ext.preview keeps the keys of a text', async () => {
 });
 
 test('ext.l10n translates elements by class', async () => {
-    const $el = dom('<div><p class="x l10n-pkgNote">a</p><input class="l10n_ph-search" value="b"/><i class="l10n-none">c</i></div>');
+    const $el = dom('<div><p class="x l10n-pkgNote">a</p><input class="l10n_ph-search" value="b"/><i class="l10n-none">c</i><b class="l10n_al-close">d</b><img class="l10n_alt-folder" alt="e"/></div>');
     event.pub('l10n.refresh', $el);
     assert.equal($el.find('p').text(), 'Read from the package itself, the signature is not verified.');
     assert.equal($el.find('input').attr('placeholder'), 'search');
     assert.equal($el.find('i').text(), 'c', 'an unknown key keeps the text');
+    assert.equal($el.find('b').attr('aria-label') + $el.find('b').text(), 'closed');
+    assert.equal($el.find('img').attr('alt'), 'folder');
 
     // en.json is the reference for translators, the values are in l10n.js
     const file = new global.URL('../../../../../web/conf/l10n/en.json', import.meta.url);

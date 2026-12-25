@@ -23,6 +23,17 @@
     "appearance": "Utseende",
     "info": "Information",
 
+    "menu": "meny",
+    "breadcrumb": "sökväg",
+    "skipToContent": "gå till innehållet",
+    "folder": "mapp",
+    "selected": "valda",
+    "ascending": "stigande",
+    "descending": "fallande",
+    "schemeAuto": "som systemet",
+    "schemeLight": "ljust",
+    "schemeDark": "mörkt",
+
     "close": "stäng",
     "fullscreen": "helskärm",
     "next": "nästa",

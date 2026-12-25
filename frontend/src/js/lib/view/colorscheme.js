@@ -3,7 +3,7 @@ import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import store from '../core/store.js';
 import sidebar from './sidebar.js';
-const {each, intersection, dom} = util;
+const {each, intersection, dom, asButton} = util;
 
 
 const schemes = ['auto', 'light', 'dark'];
@@ -16,19 +16,20 @@ const checkedSchemes = intersection(settings.colorSchemes, schemes);
 const attr = 'data-color-scheme';
 const storekey = 'colorScheme';
 const settingsTpl =
-        '<div id="colorscheme-settings" class="block"><h1 class="l10n-appearance">Appearance</h1></div>';
+        '<div id="colorscheme-settings" class="block l10n_al-appearance" role="group"><h1 class="l10n-appearance">Appearance</h1></div>';
 const schemeTpl =
         `<div id="colorscheme-[SCHEME]" class="button scheme">
-            <img src="${resource.image('scheme-[SCHEME]')}" alt="colorscheme-[SCHEME]"/>
+            <img src="${resource.image('scheme-[SCHEME]')}" alt=""/>
         </div>`;
+const names = {auto: 'schemeAuto', light: 'schemeLight', dark: 'schemeDark'};
 const $html = dom(global.window.document.documentElement);
 
 
 const get = () => $html.attr(attr);
 
 const update = () => {
-    dom('#colorscheme-settings .scheme').rmCls('active');
-    dom('#colorscheme-' + get()).addCls('active');
+    dom('#colorscheme-settings .scheme').rmCls('active').attr('aria-pressed', false);
+    dom('#colorscheme-' + get()).addCls('active').attr('aria-pressed', true);
 };
 
 const set = scheme => {
@@ -44,7 +45,7 @@ const init = () => {
 
     const $block = dom(settingsTpl);
     each(checkedSchemes, scheme => {
-        dom(schemeTpl.replace(/\[SCHEME\]/g, scheme))
+        asButton(dom(schemeTpl.replace(/\[SCHEME\]/g, scheme)), names[scheme])
             .on('click', () => set(scheme))
             .appTo($block);
     });

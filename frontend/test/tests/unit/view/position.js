@@ -30,6 +30,22 @@ const withLayout = fn => {
     }
 };
 
+test('view keeps the focus in the list when its row goes', () => {
+    doc.body.replaceChildren(base.$mainrow[0]);
+    const items = [...'cde'].map(name => Item.get({href: '/focus/' + name, time: 1, size: 1}));
+    const folder = {content: items};
+    view.setLocation(folder);
+    const link = idx => items[idx].$view.find('a')[0];
+    link(1).focus();
+    event.pub('location.refreshed', folder, [], [items[0]]);
+    assert.equal(doc.activeElement, link(1), 'another row went');
+    event.pub('location.refreshed', folder, [], [items[1]]);
+    assert.equal(doc.activeElement, content);
+    doc.activeElement.blur();
+    view.setLocation(folder);
+    assert.equal(doc.activeElement, doc.body, 'the list does not take the focus');
+});
+
 test('view keeps the visible rows in place while others come and go', () => withLayout(() => {
     doc.body.replaceChildren(base.$mainrow[0]);
     const get = name => Item.get({href: '/position/' + name, time: 1, size: 1});

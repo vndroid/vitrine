@@ -1,0 +1,49 @@
+// the focus of the keyboard: a click does not show it
+:focus-visible {
+    outline: 2px solid @col-focus;
+    outline-offset: -2px; // many parents cut off what is outside
+}
+
+// focused by the script, to scroll or to go on from there
+[tabindex="-1"]:focus-visible {
+    outline: none;
+}
+
+// only for screen readers
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// the first stop of the tab key, shown while it has the focus
+#skip {
+    position: absolute;
+    left: 8px;
+    top: 4px;
+    z-index: 50;
+    padding: 0 16px;
+    line-height: 40px;
+    color: @col-text;
+    background: @col-back-popup;
+    text-decoration: none;
+
+    &::first-letter {
+        text-transform: uppercase;
+    }
+    &:not(:focus) {
+        clip-path: inset(50%);
+        pointer-events: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *:before, *:after {
+        transition: none !important;
+    }
+}

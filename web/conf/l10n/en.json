@@ -24,6 +24,17 @@
     "appearance": "Appearance",
     "info": "Info",
 
+    "menu": "menu",
+    "breadcrumb": "path",
+    "skipToContent": "skip to the content",
+    "folder": "folder",
+    "selected": "selected",
+    "ascending": "ascending",
+    "descending": "descending",
+    "schemeAuto": "like the system",
+    "schemeLight": "light",
+    "schemeDark": "dark",
+
     "close": "close",
     "fullscreen": "full screen",
     "next": "next",

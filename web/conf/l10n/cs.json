@@ -23,6 +23,17 @@
     "appearance": "Vzhled",
     "info": "Informace",
 
+    "menu": "nabídka",
+    "breadcrumb": "cesta",
+    "skipToContent": "přejít k obsahu",
+    "folder": "složka",
+    "selected": "vybráno",
+    "ascending": "vzestupně",
+    "descending": "sestupně",
+    "schemeAuto": "podle systému",
+    "schemeLight": "světlý",
+    "schemeDark": "tmavý",
+
     "close": "zavřít",
     "fullscreen": "celá obrazovka",
     "next": "další",

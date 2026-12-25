@@ -23,6 +23,17 @@
     "appearance": "Външен вид",
     "info": "Информация",
 
+    "menu": "меню",
+    "breadcrumb": "път",
+    "skipToContent": "към съдържанието",
+    "folder": "папка",
+    "selected": "избрани",
+    "ascending": "възходящо",
+    "descending": "низходящо",
+    "schemeAuto": "като системата",
+    "schemeLight": "светла",
+    "schemeDark": "тъмна",
+
     "close": "затваряне",
     "fullscreen": "цял екран",
     "next": "следващ",

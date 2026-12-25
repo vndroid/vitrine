@@ -2,6 +2,7 @@ import util from '../util/index.js';
 import event from '../core/event.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
+import announce from '../view/announce.js';
 const {each, dom} = util;
 
 
@@ -12,8 +13,8 @@ const settings = Object.assign({
     checkboxes: false
 }, allsettings.select);
 const selectorTpl =
-        `<span class="selector">
-            <img src="${resource.image('selected')}" alt="selected"/>
+        `<span class="selector" role="checkbox" tabindex="-1" aria-checked="false">
+            <img src="${resource.image('selected')}" alt=""/>
         </span>`;
 const $document = dom(doc);
 const $html = dom('html');
@@ -26,9 +27,20 @@ let dragStartX = 0;
 let dragStartY = 0;
 
 
+let checked = [];
+
 const publish = () => {
-    const items = dom('#items .item.selected').map(el => el._item);
-    event.pub('selection', items);
+    const $selected = dom('#items .item.selected');
+    each(checked, el => dom(el).find('.selector').attr('aria-checked', false));
+    checked = $selected.map(el => el);
+    $selected.find('.selector').attr('aria-checked', true);
+    event.pub('selection', $selected.map(el => el._item));
+};
+
+const announceSelection = () => {
+    const $content = dom('<p><span class="l10n-selected">selected</span>: <span class="count"></span></p>');
+    $content.find('.count').text(checked.length);
+    announce.announce($content);
 };
 
 const elRect = el => {
@@ -156,18 +168,37 @@ const closestItem = el => {
     return el._item;
 };
 
-const onSelectorClick = ev => {
-    closestItem(ev.target).$view.tglCls('selected');
+const toggle = item => {
+    item.$view.tglCls('selected');
     publish();
+    announceSelection();
+};
+
+const onSelectorClick = ev => {
+    toggle(closestItem(ev.target));
     ev.stopPropagation();
     ev.preventDefault();
+};
+
+// The space key selects the row that has the focus. The boxes are left out of
+// the order of the tab key, it would need two steps for each row.
+const onKeydown = ev => {
+    const item = ev.target.parentNode._item;
+    if (ev.key !== ' ' || ev.ctrlKey || ev.metaKey || ev.altKey || !item || item.isCurrentParentFolder()) {
+        return;
+    }
+    ev.preventDefault();
+    if (!ev.repeat) {
+        toggle(item);
+    }
 };
 
 const addCheckbox = item => {
     if (item.$view && !item.isCurrentParentFolder()) {
         dom(selectorTpl)
+            .attr('aria-label', item.label)
             .on('click', onSelectorClick)
-            .appTo(item.$view.find('a'));
+            .appTo(item.$view);
     }
 };
 
@@ -191,6 +222,7 @@ const init = () => {
     }
 
     event.sub('view.changed', onViewChanged);
+    dom('#items').on('keydown', onKeydown);
 
     if (settings.clickndrag) {
         $selectionRect.hide().appTo('#content');

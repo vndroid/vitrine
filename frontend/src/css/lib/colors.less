@@ -44,6 +44,8 @@
     --col-okay: #4caf50;
     --col-error: #f44336;
 
+    --col-focus: #1a6fd4;
+
     --col-link: #42a5f5;
     --col-link-hover: #212121;
 
@@ -108,6 +110,8 @@
     --col-okay: #66bb6a;
     --col-error: #ef5350;
 
+    --col-focus: #64b5f6;
+
     --col-link: #64b5f6;
     --col-link-hover: #ffffff;
 
@@ -145,10 +149,56 @@
     --filter-qrcode: brightness(0.65) contrast(2); // softer, but easy to scan
 }
 
+// For visitors who ask their system for more contrast: at least 4.5 to 1.
+.light-contrast() {
+    --col-text: #000000;
+    --col-text-secondary: rgba(0,0,0,0.75);
+    --col-text-disabled: rgba(0,0,0,0.65);
+    --col-text-hover: #0d5ab5;
+    --col-back-selected: #0d5ab5;
+    --col-border: rgba(0,0,0,0.65);
+    --col-border-row: rgba(0,0,0,0.4);
+    --col-okay: #1b7a1f;
+    --col-error: #c62828;
+    --col-link: #0d5ab5;
+    --col-back-button: #0d5ab5;
+    --col-range-back: #8a8a8a;
+    --col-fallback-text: #595959;
+    --col-txt-link: #0d5ab5;
+    --col-txt-link-hover: #000000;
+    --col-txt-code: #006400;
+    --col-code-name: #0d5ab5;
+    --col-code-number: #b0124f;
+    --col-code-string: #1b6e20;
+    --col-code-regexp: #a84300;
+    --col-code-comment: #595959;
+    --opacity-header: 0.8;
+}
+
+.dark-contrast() {
+    --col-text: #ffffff;
+    --col-text-secondary: rgba(255,255,255,0.8);
+    --col-text-disabled: rgba(255,255,255,0.7);
+    --col-text-hover: #90caf9;
+    --col-border: rgba(255,255,255,0.65);
+    --col-border-row: rgba(255,255,255,0.4);
+    --col-error: #ff8a80;
+    --col-range-back: #8a8a8a;
+    --col-fallback-text: #c0c0c0;
+    --col-code-comment: #b0b0b0;
+    --opacity-header: 0.8;
+}
+
 // The attribute is set by the server (the default) and by pre.js (the choice
 // of the visitor). Paper is white: no other scheme is used for printing.
 :root {
     .light-colors();
+}
+
+@media screen and (prefers-contrast: more) {
+    :root {
+        .light-contrast();
+    }
 }
 
 @media screen {
@@ -157,9 +207,21 @@
     }
 }
 
+@media screen and (prefers-contrast: more) {
+    :root[data-color-scheme="dark"] {
+        .dark-contrast();
+    }
+}
+
 @media screen and (prefers-color-scheme: dark) {
     :root[data-color-scheme="auto"] {
         .dark-colors();
+    }
+}
+
+@media screen and (prefers-color-scheme: dark) and (prefers-contrast: more) {
+    :root[data-color-scheme="auto"] {
+        .dark-contrast();
     }
 }
 
@@ -186,6 +248,8 @@
 
 @col-okay: var(--col-okay);
 @col-error: var(--col-error);
+
+@col-focus: var(--col-focus);
 
 @col-link: var(--col-link);
 @col-link-hover: var(--col-link-hover);

@@ -23,6 +23,17 @@
     "appearance": "दिखावट",
     "info": "जानकारी",
 
+    "menu": "मेनू",
+    "breadcrumb": "पथ",
+    "skipToContent": "सामग्री पर जाएँ",
+    "folder": "फ़ोल्डर",
+    "selected": "चयनित",
+    "ascending": "आरोही",
+    "descending": "अवरोही",
+    "schemeAuto": "सिस्टम के अनुसार",
+    "schemeLight": "हल्का",
+    "schemeDark": "गहरा",
+
     "close": "बंद करें",
     "fullscreen": "पूर्ण स्क्रीन",
     "next": "अगला",

@@ -5,7 +5,7 @@ import allsettings from '../core/settings.js';
 import sidebar from './sidebar.js';
 import base from './base.js';
 import view from './view.js';
-const {each, dom} = util;
+const {each, dom, asButton} = util;
 
 
 
@@ -13,25 +13,25 @@ const settings = Object.assign({
     modeToggle: false
 }, allsettings.view);
 const settingsTpl =
-        '<div id="viewmode-settings" class="block"><h1 class="l10n-view">View</h1></div>';
+        '<div id="viewmode-settings" class="block l10n_al-view" role="group"><h1 class="l10n-view">View</h1></div>';
 const modeTpl =
         `<div id="viewmode-[MODE]" class="button mode">
-            <img src="${resource.image('view-[MODE]')}" alt="viewmode-[MODE]"/>
+            <img src="${resource.image('view-[MODE]')}" alt=""/>
         </div>`;
 const sizeTpl =
-        '<input id="viewmode-size" type="range" min="0" max="0" value="0">';
+        '<input id="viewmode-size" class="l10n_al-size" type="range" min="0" max="0" value="0">';
 const toggleTpl =
         `<div id="viewmode-toggle" class="tool">
-            <img alt="viewmode"/>
+            <img alt=""/>
         </div>`;
 let modes;
 let sizes;
 
 
 const onChanged = (mode, size) => {
-    dom('#viewmode-settings .mode').rmCls('active');
-    dom('#viewmode-' + mode).addCls('active');
-    dom('#viewmode-size').val(sizes.indexOf(size));
+    dom('#viewmode-settings .mode').rmCls('active').attr('aria-pressed', false);
+    dom('#viewmode-' + mode).addCls('active').attr('aria-pressed', true);
+    dom('#viewmode-size').val(sizes.indexOf(size)).attr('aria-valuetext', size + ' px');
 
     if (settings.modeToggle === 'next') {
         mode = modes[(modes.indexOf(mode) + 1) % modes.length];
@@ -48,7 +48,7 @@ const addSettings = () => {
 
     if (modes.length > 1) {
         each(modes, mode => {
-            dom(modeTpl.replace(/\[MODE\]/g, mode))
+            asButton(dom(modeTpl.replace(/\[MODE\]/g, mode)), mode)
                 .on('click', () => {
                     view.setMode(mode);
                     // it covers a part of the list
@@ -80,7 +80,7 @@ const onToggle = () => {
 
 const addToggle = () => {
     if (settings.modeToggle && modes.length > 1) {
-        dom(toggleTpl)
+        asButton(dom(toggleTpl), 'view')
             .on('click', onToggle)
             .appTo(base.$toolbar);
     }

@@ -23,6 +23,17 @@
     "appearance": "Megjelenés",
     "info": "Információ",
 
+    "menu": "menü",
+    "breadcrumb": "útvonal",
+    "skipToContent": "ugrás a tartalomhoz",
+    "folder": "mappa",
+    "selected": "kijelölve",
+    "ascending": "növekvő",
+    "descending": "csökkenő",
+    "schemeAuto": "a rendszer szerint",
+    "schemeLight": "világos",
+    "schemeDark": "sötét",
+
     "close": "bezárás",
     "fullscreen": "teljes képernyő",
     "next": "következő",

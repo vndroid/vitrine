@@ -23,6 +23,17 @@
     "appearance": "Voorkoms",
     "info": "Inligting",
 
+    "menu": "kieslys",
+    "breadcrumb": "pad",
+    "skipToContent": "gaan na die inhoud",
+    "folder": "vouer",
+    "selected": "gekies",
+    "ascending": "stygend",
+    "descending": "dalend",
+    "schemeAuto": "soos die stelsel",
+    "schemeLight": "lig",
+    "schemeDark": "donker",
+
     "close": "sluit",
     "fullscreen": "volskerm",
     "next": "volgende",

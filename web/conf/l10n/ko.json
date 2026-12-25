@@ -23,6 +23,17 @@
     "appearance": "화면 모드",
     "info": "정보",
 
+    "menu": "메뉴",
+    "breadcrumb": "경로",
+    "skipToContent": "본문으로 건너뛰기",
+    "folder": "폴더",
+    "selected": "선택됨",
+    "ascending": "오름차순",
+    "descending": "내림차순",
+    "schemeAuto": "시스템 설정에 따름",
+    "schemeLight": "밝게",
+    "schemeDark": "어둡게",
+
     "close": "닫기",
     "fullscreen": "전체 화면",
     "next": "다음",

@@ -23,6 +23,17 @@
     "appearance": "Εμφάνιση",
     "info": "Πληροφορίες",
 
+    "menu": "μενού",
+    "breadcrumb": "διαδρομή",
+    "skipToContent": "μετάβαση στο περιεχόμενο",
+    "folder": "φάκελος",
+    "selected": "επιλεγμένα",
+    "ascending": "αύξουσα",
+    "descending": "φθίνουσα",
+    "schemeAuto": "όπως το σύστημα",
+    "schemeLight": "ανοιχτό",
+    "schemeDark": "σκούρο",
+
     "close": "κλείσιμο",
     "fullscreen": "πλήρης οθόνη",
     "next": "επόμενο",

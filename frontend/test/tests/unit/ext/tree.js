@@ -8,6 +8,21 @@ const {test, assert} = scar;
 const doc = global.window.document;
 const wait = () => new Promise(resolve => setTimeout(resolve, 5));
 
+// folders without an arrow have no button
+const checkKeyboard = async (el, state) => {
+    const button = name => el(name).querySelector('.indicator');
+    assert.deepEqual(['yes', 'no'].map(name => button(name).getAttribute('role')), ['button', null]);
+    assert.equal(button('yes').getAttribute('aria-expanded'), 'true');
+    button('yes').focus();
+    button('yes').dispatchEvent(new global.window.KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+    assert.equal(state('yes'), 'closed');
+    assert.equal(button('yes').getAttribute('aria-expanded'), 'false');
+    const old = doc.activeElement;
+    event.pub('location.changed', Item.get('/tree/'));
+    await wait();
+    assert.ok(!old.isConnected && doc.activeElement.closest('#tree'), 'the tree is new, but keeps the focus');
+};
+
 test('ext.tree shows an arrow for folders with subfolders', async () => {
     const {tree, rootHref} = settings;
     const {request} = server;
@@ -50,6 +65,7 @@ test('ext.tree shows an arrow for folders with subfolders', async () => {
         assert.equal(state(name), want, name);
     }
     assert.equal(state('a'), 'none');
+    await checkKeyboard(el, state);
     assert.deepEqual(requests, ['/tree/yes/', '/tree/maybe/'], 'each folder is fetched once');
 
     Object.assign(settings, {tree, rootHref});

@@ -105,7 +105,7 @@ const load = item => {
     return Promise.resolve(settings.size ? sample(settings.size) : null)
         .then($el => $el || original())
         .then($el => $el || !isConverted || settings.size ? $el : sample(fallbackSize))
-        .then($el => $el || preview.unsupported(item));
+        .then($el => $el ? $el.attr('alt', item.label) : preview.unsupported(item));
 };
 
 const init = () => {

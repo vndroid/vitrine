@@ -23,6 +23,17 @@
     "appearance": "Izgled",
     "info": "Informacije",
 
+    "menu": "meni",
+    "breadcrumb": "putanja",
+    "skipToContent": "pređi na sadržaj",
+    "folder": "direktorijum",
+    "selected": "izabrano",
+    "ascending": "rastuće",
+    "descending": "opadajuće",
+    "schemeAuto": "kao sistem",
+    "schemeLight": "svetlo",
+    "schemeDark": "tamno",
+
     "close": "zatvori",
     "fullscreen": "ceo ekran",
     "next": "sledeće",

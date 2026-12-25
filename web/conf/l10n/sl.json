@@ -23,6 +23,17 @@
     "appearance": "Videz",
     "info": "Podatki",
 
+    "menu": "meni",
+    "breadcrumb": "pot",
+    "skipToContent": "skoči na vsebino",
+    "folder": "mapa",
+    "selected": "izbrano",
+    "ascending": "naraščajoče",
+    "descending": "padajoče",
+    "schemeAuto": "kot sistem",
+    "schemeLight": "svetlo",
+    "schemeDark": "temno",
+
     "close": "zapri",
     "fullscreen": "celozaslonski način",
     "next": "naslednja",
