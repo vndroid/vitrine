@@ -19,6 +19,14 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   click as before. Tar files are still downloaded, by design: they have no table
   of contents, so the whole file would have to be read and decompressed.
 - Add icons for ZIP, 7z, and RAR files.
+- Add icons for 33 kinds of source files, among them C, C++, C#, Java, Kotlin,
+  Swift, TypeScript, Vue, SQL, JSON, YAML, XML, and Dockerfiles. They all had the
+  same gray one. Languages that shared the type `txt-source` have their own now:
+  `txt-cmake`, `txt-cs`, `txt-dart`, `txt-elixir`, `txt-gradle`, `txt-graphql`,
+  `txt-groovy`, `txt-http`, `txt-kotlin`, `txt-lua`, `txt-nix`, `txt-objc`,
+  `txt-perl`, `txt-proto`, `txt-r`, `txt-swift`, and `txt-vue`. The preview is the
+  same as before. If you have your own `types.json`, add the types to it to get
+  these icons.
 - Use the hat of Red Hat as the icon for RPM packages, black on light pages and
   red on dark ones. The old one was a small, mostly black word that was hard to
   read in lists.
