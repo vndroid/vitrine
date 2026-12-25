@@ -12,6 +12,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   list changes. A preview keeps the focus until it is closed. Stronger colors and
   no fading if the system asks for that. The new texts are translated by machine,
   corrections are welcome. See the README.
+- Darker default colors for column titles, links, hovered files, messages, and
+  the hint in empty folders, so that they are easier to read. Selected files have
+  a light blue background (dark blue in the dark color scheme) with a stronger
+  box, and their icons stay visible. The colors of source code did not change.
 
 ## 0.7.0 - 2026-12-24
 

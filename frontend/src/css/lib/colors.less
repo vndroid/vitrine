@@ -1,7 +1,7 @@
 @col-red-500: #f44336;
 @col-green-500: #4caf50;
 @col-blue-400: #42a5f5;
-@col-pink-a200: #ff4081;
+@col-pink-600: #d81b60;
 
 @col-white: #ffffff;
 @col-grey-900: #212121;
@@ -9,10 +9,8 @@
 // on dark bars and colored backgrounds, the same in every color scheme
 @col-text-primary-white: rgba(255,255,255,1.0);
 
-@col-text-selected: @col-text-primary-white;
-
 @col-text-native-selection: @col-text-primary-white;
-@col-back-native-selection: @col-pink-a200;
+@col-back-native-selection: @col-pink-600;
 
 // Everything below depends on the color scheme. The two lists have the same
 // names in the same order.
@@ -21,16 +19,19 @@
     color-scheme: light;
 
     --col-text: rgba(0,0,0,0.87);
-    --col-text-secondary: rgba(0,0,0,0.54);
-    --col-text-disabled: rgba(0,0,0,0.26);
-    --col-text-hover: #42a5f5;
+    --col-text-secondary: rgba(0,0,0,0.6);
+    --col-text-disabled: rgba(0,0,0,0.58);
+    --col-text-hint: rgba(0,0,0,0.45); // large text
+    --col-text-selected: rgba(0,0,0,0.87);
+    --col-text-hover: #1565c0;
 
     --col-back: #ffffff;
     --col-back-paper: #ffffff;
     --col-back-popup: #ffffff;
     --col-back-panel: #fafafa;
     --col-back-hover: rgba(0,0,0,0.03);
-    --col-back-selected: #42a5f5;
+    --col-back-selected: #d3e5fb;
+    --col-back-check: #031262;
     --col-back-rect: rgba(0,0,0,0.1);
 
     --col-border: rgba(0,0,0,0.05);
@@ -41,23 +42,23 @@
     --col-shadow: rgba(0,0,0,0.5);
     --col-shadow-active: rgba(0,0,0,0.4);
 
-    --col-okay: #4caf50;
-    --col-error: #f44336;
+    --col-okay: #2e7d32;
+    --col-error: #d32f2f;
 
     --col-focus: #1a6fd4;
 
-    --col-link: #42a5f5;
+    --col-link: #1565c0;
     --col-link-hover: #212121;
 
-    --col-back-button: #42a5f5;
-    --col-range-back: #e0e0e0;
+    --col-back-button: #031262;
+    --col-range-back: #8c8c8c;
     --col-range-thumb: #616161;
 
-    --col-fallback-text: #aaaaaa;
+    --col-fallback-text: #6e6e6e;
     --col-fallback-border: #f0f0f0;
 
-    --col-txt-link: #2080ff;
-    --col-txt-link-hover: #68a9ff;
+    --col-txt-link: #1565c0;
+    --col-txt-link-hover: #212121;
     --col-txt-code: #008200;
     --col-txt-back-code: #f6f8fa;
 
@@ -75,7 +76,7 @@
 
     --col-pdf-back: #ffffff;
 
-    --opacity-header: 0.4;
+    --opacity-header: 0.67;
 
     --filter-icon-gray: none;
     --filter-icon-color: none;
@@ -88,7 +89,9 @@
 
     --col-text: rgba(255,255,255,0.87);
     --col-text-secondary: rgba(255,255,255,0.6);
-    --col-text-disabled: rgba(255,255,255,0.38);
+    --col-text-disabled: rgba(255,255,255,0.56);
+    --col-text-hint: rgba(255,255,255,0.4); // large text
+    --col-text-selected: #ffffff;
     --col-text-hover: #64b5f6;
 
     --col-back: #181818;
@@ -96,7 +99,8 @@
     --col-back-popup: #222222;
     --col-back-panel: #242424;
     --col-back-hover: rgba(255,255,255,0.07);
-    --col-back-selected: #1565c0;
+    --col-back-selected: #1b3a5c;
+    --col-back-check: #1976d2;
     --col-back-rect: rgba(255,255,255,0.1);
 
     --col-border: rgba(255,255,255,0.08);
@@ -108,7 +112,7 @@
     --col-shadow-active: rgba(255,255,255,0.35);
 
     --col-okay: #66bb6a;
-    --col-error: #ef5350;
+    --col-error: #ff6b68;
 
     --col-focus: #64b5f6;
 
@@ -116,7 +120,7 @@
     --col-link-hover: #ffffff;
 
     --col-back-button: #1976d2;
-    --col-range-back: #4a4a4a;
+    --col-range-back: #7a7a7a;
     --col-range-thumb: #bdbdbd;
 
     --col-fallback-text: #909090;
@@ -154,14 +158,14 @@
     --col-text: #000000;
     --col-text-secondary: rgba(0,0,0,0.75);
     --col-text-disabled: rgba(0,0,0,0.65);
+    --col-text-hint: rgba(0,0,0,0.65);
+    --col-text-selected: #000000;
     --col-text-hover: #0d5ab5;
-    --col-back-selected: #0d5ab5;
     --col-border: rgba(0,0,0,0.65);
     --col-border-row: rgba(0,0,0,0.4);
     --col-okay: #1b7a1f;
     --col-error: #c62828;
     --col-link: #0d5ab5;
-    --col-back-button: #0d5ab5;
     --col-range-back: #8a8a8a;
     --col-fallback-text: #595959;
     --col-txt-link: #0d5ab5;
@@ -179,6 +183,7 @@
     --col-text: #ffffff;
     --col-text-secondary: rgba(255,255,255,0.8);
     --col-text-disabled: rgba(255,255,255,0.7);
+    --col-text-hint: rgba(255,255,255,0.65);
     --col-text-hover: #90caf9;
     --col-border: rgba(255,255,255,0.65);
     --col-border-row: rgba(255,255,255,0.4);
@@ -228,6 +233,8 @@
 @col-text: var(--col-text);
 @col-text-secondary: var(--col-text-secondary);
 @col-text-disabled: var(--col-text-disabled);
+@col-text-hint: var(--col-text-hint);
+@col-text-selected: var(--col-text-selected);
 @col-text-hover: var(--col-text-hover);
 
 @col-back: var(--col-back);
@@ -236,6 +243,7 @@
 @col-back-panel: var(--col-back-panel);
 @col-back-hover: var(--col-back-hover);
 @col-back-selected: var(--col-back-selected);
+@col-back-check: var(--col-back-check);
 @col-back-rect: var(--col-back-rect);
 
 @col-border: var(--col-border);

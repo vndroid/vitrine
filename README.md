@@ -342,8 +342,8 @@ A preview keeps the focus until it is closed, then the focus goes back to the
 file. The page follows two settings of the system: with more contrast, texts and
 lines get stronger colors, and with reduced motion, nothing fades.
 
-The default colors are soft: the column titles and some other texts have less
-contrast than WCAG 2.2 AA asks for, unless the system asks for more.
+The texts of the page have the contrast that WCAG 2.2 AA asks for. The colors of
+source code in a preview are softer, unless the system asks for more contrast.
 
 ### Window widths
 
