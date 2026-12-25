@@ -486,6 +486,8 @@
     Show a folder tree.
     Note that this might affect performance significantly.
     It is not shown in windows narrower than 768 pixels.
+    Folders have an arrow if there are folders in them. It is pale until a click
+    if that is not known, because the first 1000 entries are only files.
 
     - show: boolean, initial visible to first time users
     - maxSubfolders: number, max number of subfolders to show in tree

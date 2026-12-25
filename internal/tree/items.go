@@ -29,6 +29,12 @@ type Item struct {
 	Size     *int64
 	Fetched  bool
 	Managed  bool
+	// Subfolders tells whether the listing of a folder that is not fetched
+	// has a folder in it, nil if that is not known.
+	Subfolders *bool
+
+	info fs.FileInfo
+	real string // of a managed folder
 }
 
 // MarshalJSON writes the h5fs item format.
@@ -39,6 +45,7 @@ func (it *Item) MarshalJSON() ([]byte, error) {
 		Size    *int64 `json:"size"`
 		Managed *bool  `json:"managed,omitempty"`
 		Fetched *bool  `json:"fetched,omitempty"`
+		Sub     *bool  `json:"sub,omitempty"`
 	}{Href: it.Href, Size: it.Size}
 	if !it.ModTime.IsZero() {
 		obj.Time = it.ModTime.Unix() * 1000
@@ -46,6 +53,9 @@ func (it *Item) MarshalJSON() ([]byte, error) {
 	if it.IsFolder {
 		obj.Managed = &it.Managed
 		obj.Fetched = &it.Fetched
+		if !it.Fetched {
+			obj.Sub = it.Subfolders
+		}
 	}
 	return json.Marshal(obj)
 }
@@ -67,6 +77,7 @@ func (t *Tree) item(path string, cache itemCache) *Item {
 	if fi, err := t.statItem(path); err == nil {
 		it.IsFolder = fi.IsDir()
 		it.ModTime = fi.ModTime()
+		it.info = fi
 		if !it.IsFolder {
 			size := fi.Size()
 			it.Size = &size
@@ -74,7 +85,7 @@ func (t *Tree) item(path string, cache itemCache) *Item {
 	}
 	it.Href, _ = t.ToHref(path, it.IsFolder)
 	if it.IsFolder {
-		it.Managed = t.IsManagedPath(path)
+		it.real, it.Managed = t.ResolveManagedPath(path)
 		it.Size = t.folderSize(path)
 	}
 	cache[path] = it
@@ -139,6 +150,13 @@ func (t *Tree) Items(href string, what int) []*Item {
 	for what >= 1 && folder != nil {
 		t.content(folder, cache)
 		folder = t.parent(folder, cache)
+	}
+	if t.cfg.Bool("tree.enabled", false) {
+		for _, it := range cache {
+			if it.IsFolder && it.Managed && !it.Fetched {
+				it.Subfolders = t.hasSubfolder(it)
+			}
+		}
 	}
 	return sortedItems(cache)
 }

@@ -103,6 +103,10 @@ func (c *Config) SetLoginCheck(check func(passhash string) bool) {
 
 func (c *Config) snap() *snapshot { return c.cur.Load() }
 
+// Version identifies the content of the configuration: it compares equal to
+// an earlier one only if nothing was reloaded in between.
+func (c *Config) Version() any { return c.snap() }
+
 func (c *Config) load() (*snapshot, error) {
 	src := layered{dir: c.dir, defaults: c.defaults}
 	s := &snapshot{}

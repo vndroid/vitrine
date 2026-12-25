@@ -29,6 +29,8 @@ type Tree struct {
 	sizeMu    sync.Mutex
 	sizeCache map[string]sizeEntry
 
+	subfolders subfolderCache
+
 	largeCustom sync.Map // oversized custom files already logged
 }
 
@@ -170,41 +172,65 @@ func (t *Tree) ReadDir(path string) []string {
 	if err != nil {
 		return nil
 	}
-	href, hrefOK := t.ToHref(path, true)
-	hideIf403 := t.cfg.Bool("view.hideIf403", false)
+	real, _ := filepath.EvalSymlinks(path)
+	rules := t.rules(path, real)
+	names := make([]string, 0, len(entries))
+	for _, e := range entries {
+		if rules.shows(e) {
+			names = append(names, e.Name())
+		}
+	}
+	sort.Strings(names)
+	return names
+}
+
+// folderRules decides which entries of a folder are listed.
+type folderRules struct {
+	t         *Tree
+	path      string
+	href      string
+	hrefOK    bool
+	hideIf403 bool
 	// the real folder, to leave out the cache and config folders inside it
 	// and, when path is reached through a link (an alias of a folder inside
 	// the root), to apply the rules of the real folder too: an entry hidden
 	// by its full href must stay hidden under every alias
-	realPath, _ := filepath.EvalSymlinks(path)
-	alias := realPath != "" && realPath != path && within(realPath, t.root)
-	names := make([]string, 0, len(entries))
-	for _, e := range entries {
-		name := e.Name()
-		if t.isReserved(path, name) || t.cfg.IsHidden(name) || hrefOK && t.cfg.IsHidden(href+RawURLEncode(name)) {
-			continue
-		}
-		if alias && t.isHiddenEntry(realPath, name) {
-			continue
-		}
-		if e.IsDir() && realPath != "" && t.isExcluded(filepath.Join(realPath, name)) {
-			continue
-		}
-		if hideIf403 && !readable(filepath.Join(path, name)) {
-			continue
-		}
-		// links leaving the root can't be served (unless followed), don't
-		// list them (and the size and time of their targets) either
-		if e.Type()&os.ModeSymlink != 0 {
-			real, err := filepath.EvalSymlinks(filepath.Join(path, name))
-			if err != nil || t.isExcluded(real) || !t.follow && !within(real, t.root) {
-				continue
-			}
-		}
-		names = append(names, name)
+	real  string
+	alias bool
+}
+
+// rules returns the rules of a folder; real is its resolved path, or "" if
+// it can't be resolved.
+func (t *Tree) rules(path, real string) folderRules {
+	r := folderRules{t: t, path: path, real: real, hideIf403: t.cfg.Bool("view.hideIf403", false)}
+	r.href, r.hrefOK = t.ToHref(path, true)
+	r.alias = real != "" && real != path && within(real, t.root)
+	return r
+}
+
+func (r *folderRules) shows(e fs.DirEntry) bool {
+	t, name := r.t, e.Name()
+	if t.isReserved(r.path, name) || t.cfg.IsHidden(name) || r.hrefOK && t.cfg.IsHidden(r.href+RawURLEncode(name)) {
+		return false
 	}
-	sort.Strings(names)
-	return names
+	if r.alias && t.isHiddenEntry(r.real, name) {
+		return false
+	}
+	if e.IsDir() && r.real != "" && t.isExcluded(filepath.Join(r.real, name)) {
+		return false
+	}
+	if r.hideIf403 && !readable(filepath.Join(r.path, name)) {
+		return false
+	}
+	// links leaving the root can't be served (unless followed), don't
+	// list them (and the size and time of their targets) either
+	if e.Type()&os.ModeSymlink != 0 {
+		real, err := filepath.EvalSymlinks(filepath.Join(r.path, name))
+		if err != nil || t.isExcluded(real) || !t.follow && !within(real, t.root) {
+			return false
+		}
+	}
+	return true
 }
 
 // ResolveManagedPath resolves a folder and returns its real path if it may

@@ -1,0 +1,57 @@
+import scar from 'scar';
+import settings from '../../../../src/js/lib/core/settings.js';
+import event from '../../../../src/js/lib/core/event.js';
+import server from '../../../../src/js/lib/server.js';
+import Item from '../../../../src/js/lib/model/item.js';
+
+const {test, assert} = scar;
+const doc = global.window.document;
+const wait = () => new Promise(resolve => setTimeout(resolve, 5));
+
+test('ext.tree shows an arrow for folders with subfolders', async () => {
+    const {tree, rootHref} = settings;
+    const {request} = server;
+    const folder = (href, more) => ({href, time: 1, size: null, managed: true, fetched: false, ...more});
+    const answers = {
+        '/tree/yes/': [folder('/tree/yes/', {fetched: true}), folder('/tree/yes/a/', {sub: false}), {href: '/tree/yes/b.txt', time: 1, size: 1}],
+        '/tree/maybe/': [folder('/tree/maybe/', {fetched: true}), {href: '/tree/maybe/c.txt', time: 1, size: 1}]
+    };
+    const requests = [];
+    Object.assign(settings, {tree: {enabled: true}, rootHref: '/tree/'});
+    server.request = async ({items}) => {
+        requests.push(items.href);
+        return {items: answers[items.href]};
+    };
+    doc.body.innerHTML = '<div id="sidebar"></div><div id="mainrow"></div>';
+    await import('../../../../src/js/lib/ext/tree.js');
+
+    [
+        folder('/tree/', {fetched: true}),
+        folder('/tree/yes/', {sub: true}),
+        folder('/tree/no/', {sub: false}),
+        folder('/tree/maybe/'),
+        folder('/tree/page/', {managed: false})
+    ].forEach(Item.get);
+    Item.get(folder('/tree/no/')); // e.g. a search result
+    event.pub('location.changed', Item.get('/tree/'));
+    await wait();
+
+    const el = name => [...doc.querySelectorAll('#tree .item')].find(e => e.querySelector('.label').textContent === name);
+    const state = name => ['unknown', 'none', 'open', 'closed'].filter(c => el(name).classList.contains(c)).join();
+    const click = async name => {
+        el(name).querySelector('.indicator').click();
+        await wait();
+    };
+    assert.deepEqual(['yes', 'no', 'maybe', 'page'].map(state), ['closed', 'none', 'unknown', 'none']);
+
+    // the state after each click
+    for (const [name, want] of [['no', 'none'], ['page', 'none'], ['yes', 'open'], ['yes', 'closed'], ['yes', 'open'], ['maybe', 'none']]) {
+        await click(name);
+        assert.equal(state(name), want, name);
+    }
+    assert.equal(state('a'), 'none');
+    assert.deepEqual(requests, ['/tree/yes/', '/tree/maybe/'], 'each folder is fetched once');
+
+    Object.assign(settings, {tree, rootHref});
+    server.request = request;
+});

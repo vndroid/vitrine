@@ -35,6 +35,13 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   a click loaded the whole file as text.
 - Show source files above 50,000 characters without colors. Coloring a JSON or
   JavaScript file of 200 KB blocked the page for more than 10 seconds.
+- Show the arrow in the folder tree only for folders that have folders in them.
+  Every folder that was not opened yet had a pale arrow, and it disappeared
+  after a click if there was nothing to open. The server now looks for a
+  visible folder in the first 1000 entries of each folder and remembers the
+  answer until the folder or the configuration changes; the arrow is still pale
+  if these are only files. Hidden folders do not count. The items in the API
+  have the new field `sub` for this.
 - Show AVIF images that the browser can't decode. Chrome and Safari showed an
   empty checkerboard for some of them (12 bits per color, or a damaged file),
   and Firefox refuses others. The server now sends a JPEG image in these cases,

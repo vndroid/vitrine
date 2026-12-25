@@ -45,6 +45,20 @@ const splitPath = sequence => {
     return split;
 };
 
+// what the server says about folders
+const setFolder = (item, {managed, fetched, sub}) => {
+    if (managed) {
+        item.isManaged = true;
+    }
+    if (fetched) {
+        item.isContentFetched = true;
+    }
+    // not in every answer, search results don't have it
+    if (typeof sub === 'boolean') {
+        item.hasSubfolders = sub;
+    }
+};
+
 const getItem = options => {
     if (isStr(options)) {
         options = {href: options};
@@ -66,12 +80,7 @@ const getItem = options => {
     if (isNum(options.size)) {
         item.size = options.size;
     }
-    if (options.managed) {
-        item.isManaged = true;
-    }
-    if (options.fetched) {
-        item.isContentFetched = true;
-    }
+    setFolder(item, options);
 
     return item;
 };
@@ -124,6 +133,7 @@ const Item = absHref => {
         size: null,
         parent: null,
         isManaged: null,
+        hasSubfolders: null, // before the content is fetched, null if not known
         content: {}
     });
 

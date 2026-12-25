@@ -45,7 +45,10 @@ const closestItem = el => {
 const onIndicatorClick = ev => {
     const item = closestItem(ev.target);
 
-    if (item._treeState === 'unknown') {
+    if (item._treeState === 'none') {
+        return;
+    }
+    if (!item.isContentFetched) {
         item.fetchContent().then(() => {
             item._treeState = 'open';
             update(item); // eslint-disable-line no-use-before-define
@@ -71,6 +74,14 @@ const cmpItems = (item1, item2) => {
     return settings.naturalSort ? naturalCmp(val1, val2) : cmp(val1, val2);
 };
 
+// the state of the indicator
+const treeState = (item, subLen) => {
+    if (item.isManaged && !item.isContentFetched) {
+        return {true: 'closed', false: 'none'}[item.hasSubfolders] || 'unknown';
+    }
+    return subLen && item._treeState || 'none';
+};
+
 const update = item => {
     const subfolders = item.getSubfolders();
     const subLen = subfolders.length;
@@ -89,13 +100,7 @@ const update = item => {
         $html.find('.icon img').attr('src', resource.icon('folder-page'));
     }
 
-    // indicator
-    item._treeState = item._treeState || 'none';
-    if (item.isManaged && !item.isContentFetched) {
-        item._treeState = 'unknown';
-    } else if (!subLen) {
-        item._treeState = 'none';
-    }
+    item._treeState = treeState(item, subLen);
     $html.addCls(item._treeState);
 
     // subfolders

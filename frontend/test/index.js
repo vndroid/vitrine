@@ -26,6 +26,7 @@ const run = async () => {
     await import('./tests/unit/ext/custom.js');
     await import('./tests/unit/ext/download.js');
     await import('./tests/unit/ext/thumbnails.js');
+    await import('./tests/unit/ext/tree.js');
     await import('./tests/unit/view/position.js');
     await import('./tests/unit/view/viewmode.js');
     await import('./tests/unit/view/colorscheme.js');
