@@ -84,6 +84,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   again once after the upgrade.
 - Refuse Debian packages whose metadata is split into more than 500 xz blocks.
   Such files are only made to use up memory.
+- Let browsers keep the icons. Each page load asked the server again for every
+  icon, although they only change with an upgrade. Their addresses now have a
+  hash of all icons, so they are fetched once.
 - Wrap long messages of the preview on phones. They were cut off on both sides,
   like the one for Android apps in many languages.
 - Add a new favicon: a round glass case in graphite with a V that carries its

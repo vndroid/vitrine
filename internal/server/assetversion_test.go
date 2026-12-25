@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"testing/fstest"
 )
 
 // Every address of a frontend file in a page carries the version of the
@@ -74,6 +75,44 @@ func TestVersionedAssetIsServed(t *testing.T) {
 	}
 	if cc := versioned.Header().Get("Cache-Control"); cc != "no-cache" {
 		t.Errorf("Cache-Control = %q: the parameter must not change the revalidation", cc)
+	}
+}
+
+// Only icons with the hash of all images are kept without asking again.
+func TestIconsAreKept(t *testing.T) {
+	s, _ := newTestServer(t, fixtureOpts{})
+	v, _ := post(t, s, `{"action":"get","setup":true}`)["setup"].(map[string]any)["IMAGES_VERSION"].(string)
+	if len(v) != 8 {
+		t.Fatalf("IMAGES_VERSION = %q", v)
+	}
+	const icon = "images/themes/default/file.svg"
+	for target, kept := range map[string]bool{
+		icon + "?v=" + v:                        true,
+		icon:                                    false,
+		icon + "?v=":                            false,
+		icon + "?v=test":                        false,
+		icon + "?v=00000000":                    false,
+		"js/scripts.js?v=" + v:                  false,
+		"css/styles.css?v=test":                 false,
+		"images/themes/default/none.svg?v=" + v: false,
+	} {
+		rec := do(s, "GET", "/_vitrine/public/"+target, "", nil)
+		if got := strings.Contains(rec.Header().Get("Cache-Control"), "immutable"); got != kept {
+			t.Errorf("%s: %d, Cache-Control = %q", target, rec.Code, rec.Header().Get("Cache-Control"))
+		}
+	}
+	files := fstest.MapFS{"images/a.svg": {Data: []byte("a")}, "images/b/c.svg": {Data: []byte("c")}, "js/x.js": {Data: []byte("x")}}
+	before := hashFiles(files, "images")
+	files["js/x.js"] = &fstest.MapFile{Data: []byte("y")}
+	if hashFiles(files, "images") != before {
+		t.Error("the hash depends on other files")
+	}
+	files["images/b/c.svg"] = &fstest.MapFile{Data: []byte("d")}
+	if hashFiles(files, "images") == before {
+		t.Error("the hash stays when an image changes")
+	}
+	if hashFiles(files, "none") != "" {
+		t.Error("a hash of nothing")
 	}
 }
 

@@ -12,7 +12,7 @@ const doc = win.document;
 
 // the modules read the configuration when they are loaded
 Object.assign(config, {
-    setup: {PUBLIC_HREF: '/_vitrine/public/', ASSET_VERSION: 'test', ROOT_HREF: '/'},
+    setup: {PUBLIC_HREF: '/_vitrine/public/', ASSET_VERSION: 'test', IMAGES_VERSION: 'images', ROOT_HREF: '/'},
     options: {'preview-ar': {enabled: true}, 'preview-pkg': {enabled: true}},
     types: {},
     theme: {},

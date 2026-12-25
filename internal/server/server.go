@@ -103,6 +103,8 @@ type Server struct {
 	// detailCalls limits concurrent reads of packages and archives
 	detailCalls *archive.Slots
 	thumb       *thumb.Service
+	// imagesVersion is the "v" parameter of the icons, see serveAsset
+	imagesVersion string
 }
 
 // New creates a server.
@@ -130,6 +132,7 @@ func New(o Options) *Server {
 	if o.ConfigDir != "" {
 		s.extDir = filepath.Join(o.ConfigDir, "ext")
 	}
+	s.imagesVersion = hashFiles(o.Public, "images")
 	s.cfg.SetLoginCheck(auth.LoginEnabled)
 	s.detectCommands()
 	if o.CacheDir != "" {
@@ -374,10 +377,11 @@ func (s *Server) hasCommand(name string) bool {
 // checks of the info page.
 func (s *Server) setupInfo(admin bool) map[string]any {
 	setup := map[string]any{
-		"AS_ADMIN":      admin,
-		"PUBLIC_HREF":   s.publicHref(),
-		"ASSET_VERSION": s.assetVersion(),
-		"ROOT_HREF":     s.tree.Base() + "/",
+		"AS_ADMIN":       admin,
+		"PUBLIC_HREF":    s.publicHref(),
+		"ASSET_VERSION":  s.assetVersion(),
+		"IMAGES_VERSION": s.imagesVersion,
+		"ROOT_HREF":      s.tree.Base() + "/",
 	}
 	if !admin {
 		return setup

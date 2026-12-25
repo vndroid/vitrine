@@ -8,7 +8,7 @@ const html = doc.documentElement;
 
 // the modules read the configuration when they are loaded
 Object.assign(config, {
-    setup: {PUBLIC_HREF: '/_vitrine/public/', ASSET_VERSION: 'test', ROOT_HREF: '/'},
+    setup: {PUBLIC_HREF: '/_vitrine/public/', ASSET_VERSION: 'test', IMAGES_VERSION: 'images', ROOT_HREF: '/'},
     options: {...config.options}
 });
 const {default: settings} = await import('../../../../src/js/lib/core/settings.js');

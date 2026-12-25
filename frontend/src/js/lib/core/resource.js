@@ -11,8 +11,9 @@ const defaultThemeHref = themesHref + 'default/';
 const defaultIcons = ['file', 'folder', 'folder-page', 'folder-parent', 'ar', 'aud', 'bin', 'img', 'txt', 'vid', 'x'];
 
 
-// the addresses carry the version of vitrine, see withVersion
-const versioned = href => withVersion(href, settings.assetVersion);
+// the addresses carry a hash of all images, so the browser can keep them until
+// one of them changes
+const versioned = href => withVersion(href, settings.imagesVersion);
 
 const image = id => versioned(uiHref + id + '.svg');
 

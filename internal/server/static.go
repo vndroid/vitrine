@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"io"
 	"io/fs"
 	"mime"
@@ -47,8 +48,31 @@ func (a *assets) get(name string) (*asset, bool) {
 	return as, true
 }
 
-// serveAsset serves an embedded frontend file. The files are not
-// fingerprinted, so clients revalidate them with the ETag.
+// hashFiles returns a hash of the names and contents of the files in a
+// folder, "" if they can't be read.
+func hashFiles(fsys fs.FS, dir string) string {
+	if fsys == nil {
+		return ""
+	}
+	sum := sha256.New()
+	err := fs.WalkDir(fsys, dir, func(name string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := fs.ReadFile(fsys, name)
+		fmt.Fprintf(sum, "%s\x00%d\x00", name, len(data))
+		sum.Write(data)
+		return err
+	})
+	if err != nil {
+		return ""
+	}
+	return hex.EncodeToString(sum.Sum(nil)[:4])
+}
+
+// serveAsset serves an embedded frontend file. Clients revalidate it with the
+// ETag, except for images that are requested by the hash of all images: these
+// never change under their address, and a page has many of them.
 func (s *Server) serveAsset(w http.ResponseWriter, r *http.Request, name string) {
 	as, ok := s.assets.get(name)
 	if !ok {
@@ -58,6 +82,9 @@ func (s *Server) serveAsset(w http.ResponseWriter, r *http.Request, name string)
 	h := w.Header()
 	h.Set("ETag", as.etag)
 	h.Set("Cache-Control", "no-cache")
+	if strings.HasPrefix(name, "images/") && s.imagesVersion != "" && r.URL.Query().Get("v") == s.imagesVersion {
+		h.Set("Cache-Control", "public, max-age=31536000, immutable")
+	}
 	if ct := mime.TypeByExtension(path.Ext(name)); ct != "" {
 		h.Set("Content-Type", ct)
 	}
