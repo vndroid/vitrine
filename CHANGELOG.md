@@ -4,7 +4,7 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
-## Unreleased
+## 0.8.0 - 2026-12-25
 
 - Make the page accessible: every control works with the keyboard and shows the
   focus, `Space` selects a file, and `Esc` closes the menu, the search, and the
