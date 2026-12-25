@@ -21,7 +21,10 @@ self-contained server that serves files directly.
 - **Archive contents:** Click a ZIP, 7z, or RAR archive to see the files and
   folders in it, with sizes and dates, before downloading it. For archives with
   more than 1000 entries (`preview-ar.maxFiles`), only the number is shown.
-  Disable it with `preview-ar.enabled`.
+  Disable it with `preview-ar.enabled`. Tar files (`.tar`, `.tar.gz`,
+  `.tar.xz`, and so on) are left out by design: they have no table of contents,
+  so the server would have to read and decompress the whole file to list it. A
+  click downloads them.
 - **Thumbnail generation & caching:** Generate thumbnails for images (natively
   for JPEG, PNG, GIF, BMP, and WebP; via ImageMagick for AVIF, HEIC, TIFF, PSD,
   ICO, JPEG 2000, JPEG XL, and TGA; EXIF-orientation aware), videos (`ffmpeg`),

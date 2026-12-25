@@ -291,7 +291,9 @@
 
     /*
     Show the files in zip, 7z and rar archives on click. Without it a click
-    downloads the archive.
+    downloads the archive. Tar files are always downloaded, this is by design:
+    they have no table of contents, the whole file would have to be read and
+    decompressed.
 
     - maxFiles: number, for archives with more files and folders only their
         number is shown. Several thousand make the panel slow.
