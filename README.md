@@ -560,4 +560,5 @@ npm run build   # outputs to ../web/public
 
 MIT — see [LICENSE](LICENSE). The bundled frontend and icons originate from h5ai
 (MIT); some Material Design icons are licensed under CC BY 4.0.
-The bundled PDF.js viewer is licensed under [Apache 2.0](web/public/pdfjs/LICENSE).
+The bundled PDF.js viewer is licensed under [Apache 2.0](web/public/pdfjs/LICENSE),
+highlight.js under [BSD 3-Clause](web/public/js/highlight.js).

@@ -319,7 +319,7 @@
       0: floating text
       1: fixed width text
       2: markdown
-      3: syntax highlighting (plain text above 50,000 characters)
+      3: syntax highlighting (plain text above 200,000 characters)
 
     - styles: dict string to int, maps types to styles
       Tables (txt-csv) and types that browsers or other programs open
@@ -362,7 +362,7 @@
             "txt-scala": 3,
             "txt-script": 3,
             "txt-source": 3,
-            "txt-sql": 1,
+            "txt-sql": 3,
             "txt-tex": 1,
             "txt-toml": 3,
             "txt-ts": 3,

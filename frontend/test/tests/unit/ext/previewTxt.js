@@ -42,24 +42,50 @@ win.XMLHttpRequest = class {
         }, 1);
     }
 };
+
+// js/highlight.js in the same thread
+const scope = {onmessage: globalThis.onmessage, postMessage: globalThis.postMessage};
+await import('../../../../src/js/highlight.js');
+const color = globalThis.onmessage;
+const workers = [];
+const last = () => workers[workers.length - 1];
+let isBroken = false;
+win.Worker = class {
+    constructor(href) {
+        workers.push(this);
+        this.href = href;
+    }
+    postMessage(data) {
+        setTimeout(() => {
+            if (isBroken) {
+                this.onerror();
+                return;
+            }
+            globalThis.postMessage = answer => this.isTerminated || this.onmessage({data: answer});
+            color({data});
+        }, 1);
+    }
+    terminate() {
+        this.isTerminated = true;
+    }
+};
+Object.assign(globalThis, scope);
 const {default: preview} = await import('../../../../src/js/lib/ext/preview/preview.js');
 await import('../../../../src/js/lib/ext/preview/preview-txt.js');
 win.XMLHttpRequest = XMLHttpRequest;
 const overlay = dom('#pv-overlay')[0];
 
-const open = async (content, size = content.length, answer = () => ({responseText: content})) => {
+const open = async (content, size = content.length, answer = () => ({responseText: content}), label = 'a.yml') => {
     respond = answer;
     requests = [];
     doc.body.innerHTML = '<ul id="items"></ul>';
     doc.body.appendChild(overlay);
     const $view = dom('<li class="item"><a href="#"></a></li>').appTo('#items');
-    const item = {label: 'a.yml', type: 'txt-yaml', absHref: '/a.yml', icon: 'x.svg', size, $view};
+    const item = {label, type: 'txt-yaml', absHref: '/a.yml', icon: 'x.svg', size, $view};
     $view[0]._item = item;
     event.pub('view.changed', [item], []);
-    global.document = doc; // lolight has no other way to get it
     $view.find('a')[0].click();
-    await new Promise(resolve => setTimeout(resolve, 600));
-    Reflect.deleteProperty(global, 'document');
+    await new Promise(resolve => setTimeout(resolve, 30));
     const shown = dom('#pv-content-txt')[0];
     const part = shown.querySelector('.txt-part');
     if (part) {
@@ -72,19 +98,65 @@ const open = async (content, size = content.length, answer = () => ({responseTex
 
 test('ext.preview-txt colors only files up to a limit', async () => {
     const line = 'name: "value" # comment\n';
-    const large = line.repeat(Math.ceil(50001 / line.length));
-    const small = await open(line);
-    const plain = await open(large);
-    assert.deepEqual(small, {text: line, colored: true, isPart: false});
-    assert.deepEqual(plain, {text: large, colored: false, isPart: false});
+    const large = line.repeat(Math.ceil(200001 / line.length));
+    assert.equal(workers.length, 0, 'not loaded before it is needed');
+    assert.deepEqual(await open(large, 1), {text: large, colored: false, isPart: false});
+    assert.equal(workers.length, 0);
+    assert.deepEqual(await open(line), {text: line, colored: true, isPart: false});
+    assert.ok(last().href.includes('js/highlight.js'), last().href);
+});
+
+test('ext.preview-txt colors by the name of the file', async () => {
+    const colors = async (text, label) => {
+        let html = '';
+        const answer = () => ({responseText: text});
+        const worker = last();
+        const {onmessage} = worker;
+        worker.onmessage = ev => {
+            html = ev.data.html || html;
+            onmessage(ev);
+        };
+        assert.equal((await open(text, 10, answer, label)).text, text, label);
+        worker.onmessage = onmessage;
+        return [...html.matchAll(/<span class="hljs-(comment|string|keyword)">(.*?)<\/span>/g)].map(m => m[1] + ' ' + m[2]);
+    };
+    assert.deepEqual(await colors("-- don't\nSELECT 'it''s';", 'a.sql'), ['comment -- don&#x27;t', 'keyword SELECT', 'string &#x27;it&#x27;&#x27;s&#x27;']);
+    assert.deepEqual(await colors("-- it's\nlocal a", 'A.LUA'), ['comment -- it&#x27;s', 'keyword local']);
+    assert.deepEqual(await colors('RUN x', 'Dockerfile'), ['keyword RUN']);
+    assert.deepEqual(await colors('# <b>x</b>', 'dockerfile.dev'), ['comment # &lt;b&gt;x&lt;/b&gt;']);
+    assert.deepEqual(await colors('const a', 'a.zig'), [], 'not known');
+    assert.deepEqual(await colors('const a', 'a.constructor'), []);
+});
+
+test('ext.preview-txt stops a worker that takes too long', async () => {
+    const text = 'a: "b"\n';
+    const {setTimeout: timeout} = win;
+    const {postMessage} = win.Worker.prototype;
+    const before = workers.length;
+    win.setTimeout = (fn, ms) => Reflect.apply(timeout, win, [fn, ms === 3000 ? 5 : ms]);
+    win.Worker.prototype.postMessage = function hang({id}) {
+        setTimeout(() => this.onmessage({data: {id, isStarted: true}}), 1);
+    };
+    assert.deepEqual(await open(text), {text, colored: false, isPart: false});
+    assert.equal(last().isTerminated, true);
+    Object.assign(win.Worker.prototype, {postMessage});
+    win.setTimeout = timeout;
+
+    assert.equal((await open(text)).colored, true, 'the next one works');
+    assert.equal(workers.length, before + 1);
+
+    isBroken = true;
+    assert.deepEqual(await open(text), {text, colored: false, isPart: false}, 'the script is missing');
+    isBroken = false;
+    assert.equal((await open(text)).colored, true);
 });
 
 test('ext.preview-txt shows the beginning of large files', async () => {
-    const line = 'eine Zeile für sich\n';
+    const line = 'Zeile: "für sich"\n';
     const all = line.repeat(6000);
     const part = line.repeat(Math.floor(100000 / line.length));
     const partial = () => ({status: 206, range: `bytes 0-99999/${all.length}`, responseText: all.slice(0, 100000)});
-    const want = {text: part, colored: false, isPart: true};
+    const want = {text: part, colored: true, isPart: true};
 
     assert.deepEqual(await open(all, all.length, partial), want);
     assert.equal(requests[0].headers.Range, 'bytes=0-99999');
@@ -98,7 +170,7 @@ test('ext.preview-txt shows the beginning of large files', async () => {
     assert.equal((await open('', 200000, broken)).text, single, 'without a line break');
 
     // the file changed since it was listed
-    const short = () => ({status: 206, range: 'bytes 0-4/5', responseText: 'short'});
-    assert.deepEqual(await open('', 200000, short), {text: 'short', colored: true, isPart: false});
+    const short = () => ({status: 206, range: 'bytes 0-7/8', responseText: 'short: 1'});
+    assert.deepEqual(await open('', 200000, short), {text: 'short: 1', colored: true, isPart: false});
     assert.equal((await open('', 200000, () => ({status: 416, responseText: 'invalid range'}))).text, '');
 });

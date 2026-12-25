@@ -81,6 +81,13 @@ await checkES2020(bundled);
 const scripts = includeit({file: mainJs, content: `\n\n// @include "pre.js"\n\n${bundled}`});
 await write(path.join(OUT, 'js', 'scripts.js'), banner + scripts);
 
+// js: the colors for source code, loaded when they are needed. The license of
+// highlight.js asks for its text in every copy.
+const highlight = await bundle(path.join(SRC, 'js', 'highlight.js'));
+await checkES2020(highlight);
+const license = await fs.readFile(path.join(ROOT, 'node_modules', 'highlight.js', 'LICENSE'), 'utf8');
+await write(path.join(OUT, 'js', 'highlight.js'), `${banner}/*\nhighlight.js\n${license.trim()}\n*/\n${highlight}`);
+
 // css
 for (const source of (await glob('css/*.less', {cwd: SRC, absolute: true})).sort()) {
     let css = includeit({file: source, content: await fs.readFile(source, 'utf8')});

@@ -67,11 +67,18 @@ div#pv-content-txt {
     }
 }
 
-// source code: lolight brings a style element with colors for a light page
-.ll-nam { color: @col-code-name; }
-.ll-num { color: @col-code-number; }
-.ll-str { color: @col-code-string; }
-.ll-rex { color: @col-code-regexp; }
-.ll-pct { color: @col-code-sign; }
-.ll-key { color: @col-code-keyword; }
-.ll-com { color: @col-code-comment; }
+// source code, the classes of highlight.js
+.hljs-attr, .hljs-attribute, .hljs-built_in, .hljs-name, .hljs-property, .hljs-section, .hljs-selector-class,
+.hljs-selector-id, .hljs-selector-tag, .hljs-template-variable, .hljs-title, .hljs-type, .hljs-variable {
+    color: @col-code-name;
+}
+.hljs-bullet, .hljs-literal, .hljs-number, .hljs-symbol { color: @col-code-number; }
+.hljs-addition, .hljs-link, .hljs-string { color: @col-code-string; }
+.hljs-deletion, .hljs-doctag, .hljs-meta, .hljs-regexp, .hljs-selector-attr, .hljs-selector-pseudo {
+    color: @col-code-regexp;
+}
+.hljs-operator, .hljs-punctuation, .hljs-tag { color: @col-code-sign; }
+.hljs-keyword, .hljs-strong { color: @col-code-keyword; font-weight: bold; }
+.hljs-comment, .hljs-quote { color: @col-code-comment; font-style: italic; }
+.hljs-emphasis { font-style: italic; }
+.hljs-subst { color: @col-text; }

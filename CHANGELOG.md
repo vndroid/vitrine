@@ -38,8 +38,14 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Go by the extension for files like `installer.exe`, `install.tar.gz`, or
   `readme.png`. They were taken for text because of the start of their name, and
   a click loaded the whole file as text.
-- Show source files above 50,000 characters without colors. Coloring a JSON or
-  JavaScript file of 200 KB blocked the page for more than 10 seconds.
+- Color source code with highlight.js, which knows the rules of each language.
+  Before, all languages had the same ones: comments of SQL and Lua were not
+  recognized, and an apostrophe in a comment or a lifetime in Rust turned the
+  next lines into a string. The new file `js/highlight.js` (220 KB) is only
+  loaded with the first source file that is opened. It works in the background
+  and is stopped after 3 seconds; files above 200,000 characters have no
+  colors. Before, a file of 200 KB blocked the page for more than 10 seconds.
+  Code blocks in Markdown files need the name of their language for colors.
 - Show the arrow in the folder tree only for folders that have folders in them.
   Every folder that was not opened yet had a pale arrow, and it disappeared
   after a click if there was nothing to open. The server now looks for a

@@ -34,6 +34,7 @@ export default [
                 clearTimeout: 'readonly',
                 console: 'readonly',
                 global: 'readonly',
+                globalThis: 'readonly',
                 setTimeout: 'readonly'
             }
         },

@@ -1,8 +1,8 @@
-import lolight from 'lolight';
 import {marked} from 'marked';
 import util from '../../util/index.js';
 import event from '../../core/event.js';
 import allsettings from '../../core/settings.js';
+import highlight from './highlight.js';
 import preview from './preview.js';
 const {keys, dom, sanitizeHtml} = util;
 
@@ -14,9 +14,10 @@ const settings = Object.assign({
     maxSize: 1048576,
     styles: {}
 }, allsettings['preview-txt']);
-// larger files and code blocks are shown without highlighting: its time grows
-// with the square of the length, 200 KB would block the page for 13 seconds
-const maxHighlightLength = 50000;
+// Larger files and code blocks are shown without colors. A worker finds them, but
+// to show them takes the page up to 0.3 seconds for 200 KB, four times as long
+// on slow devices.
+const maxHighlightLength = 200000;
 const preTpl = '<pre id="pv-content-txt" tabindex="-1"></pre>';
 const divTpl = '<div id="pv-content-txt" tabindex="-1"></div>';
 const partTpl = '<div class="txt-part l10n-txtPart"></div>';
@@ -79,25 +80,23 @@ const requestTextContent = item => {
     });
 };
 
-const render = (content, style) => {
+const render = (content, item) => {
+    const style = settings.styles[item.type];
+
     if (style === 1) {
         return dom(preTpl).text(content);
     } else if (style === 2) {
         const $div = dom(divTpl).html(sanitizeHtml(marked.parse(content), true));
-        // lolight only reads the text and builds spans, the sanitized
-        // markup stays untouched
-        $div.find('pre > code').each(el => {
+        $div.find('pre > code[class*="language-"]').each(el => {
             if (el.textContent.length <= maxHighlightLength) {
-                lolight.el(el);
+                highlight(el, {language: (/language-(\S+)/).exec(el.className)[1]});
             }
         });
         return $div;
     } else if (style === 3) {
         const $code = dom('<code></code>').text(content);
         if (content.length <= maxHighlightLength) {
-            win.setTimeout(() => {
-                lolight.el($code[0]);
-            }, content.length < 20000 ? 0 : 500);
+            highlight($code[0], {label: item.label});
         }
         return dom(preTpl).app($code);
     }
@@ -109,7 +108,7 @@ const load = item => {
     return requestTextContent(item)
         .catch(err => ({content: '[request failed] ' + err}))
         .then(({content, isPart}) => {
-            const $el = render(content, settings.styles[item.type]);
+            const $el = render(content, item);
             if (isPart) {
                 $el.pre(partTpl);
                 event.pub('l10n.refresh', $el);

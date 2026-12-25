@@ -13,7 +13,8 @@ npm run build   # outputs to ../web/public, which is embedded into the Go binary
 ```
 
 - `src/js/`: `scripts.js` is the main entry point; `pre.js` (browser feature
-  checks) is prepended as a plain script.
+  checks) is prepended as a plain script. `highlight.js` is a second bundle, a
+  worker that colors source code; it lists the languages and file names.
 - `src/css/`: `styles.less`; `// @include` directives are expanded by
   `lib/include.js` before LESS compiles.
 - `src/images/`: Icons, themes, and fallback images, copied verbatim.
