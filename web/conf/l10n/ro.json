@@ -69,6 +69,17 @@
     "pkgErrVersion": "Această versiune a formatului apk nu este acceptată.",
     "pkgErrAndroid": "Aceasta este o aplicație Android, nu un pachet Linux.",
 
+    "previewNone": "Nu există previzualizare pentru acest tip de fișier.",
+    "sumStart": "calculează SHA-256",
+    "sumWorking": "Se calculează…",
+    "sumCopy": "Copiază",
+    "sumCopied": "Copiat",
+    "sumCheck": "Rulați aceasta în dosarul fișierului descărcat și comparați rezultatul:",
+    "sumNote": "Aceeași valoare înseamnă că descărcarea este completă. Nu dovedește cine a creat fișierul.",
+    "sumBusy": "Serverul este ocupat, încercați din nou mai târziu.",
+    "sumChanged": "Fișierul s-a schimbat între timp, încercați din nou.",
+    "sumFailed": "Suma de control nu poate fi calculată.",
+
     "txtPart": "Este afișat doar începutul acestui fișier. Descărcați-l pentru a-l citi în întregime.",
 
     "arUnpacked": "Dimensiunea dezarhivată",

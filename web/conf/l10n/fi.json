@@ -69,6 +69,17 @@
     "pkgErrVersion": "Tätä apk-muodon versiota ei tueta.",
     "pkgErrAndroid": "Tämä on Android-sovellus, ei Linux-paketti.",
 
+    "previewNone": "Tämäntyyppiselle tiedostolle ei ole esikatselua.",
+    "sumStart": "laske SHA-256",
+    "sumWorking": "Lasketaan…",
+    "sumCopy": "Kopioi",
+    "sumCopied": "Kopioitu",
+    "sumCheck": "Suorita tämä ladatun tiedoston kansiossa ja vertaa tulosta:",
+    "sumNote": "Sama arvo tarkoittaa, että lataus on täydellinen. Se ei todista, kuka tiedoston on tehnyt.",
+    "sumBusy": "Palvelin on varattu, yritä myöhemmin uudelleen.",
+    "sumChanged": "Tiedosto muuttui sillä välin, yritä uudelleen.",
+    "sumFailed": "Tarkistussummaa ei voi laskea.",
+
     "txtPart": "Tästä tiedostosta näytetään vain alku. Lataa se lukeaksesi kaiken.",
 
     "arUnpacked": "Koko purettuna",

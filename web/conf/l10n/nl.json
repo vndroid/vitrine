@@ -69,6 +69,17 @@
     "pkgErrVersion": "Deze versie van het apk-formaat wordt niet ondersteund.",
     "pkgErrAndroid": "Dit is een Android-app, geen Linux-pakket.",
 
+    "previewNone": "Er is geen voorbeeld voor dit type bestand.",
+    "sumStart": "SHA-256 berekenen",
+    "sumWorking": "Bezig met berekenen…",
+    "sumCopy": "Kopiëren",
+    "sumCopied": "Gekopieerd",
+    "sumCheck": "Voer dit uit in de map van het gedownloade bestand en vergelijk het resultaat:",
+    "sumNote": "Dezelfde waarde betekent dat de download volledig is. Het bewijst niet wie het bestand heeft gemaakt.",
+    "sumBusy": "De server is bezet, probeer het later opnieuw.",
+    "sumChanged": "Het bestand is intussen gewijzigd, probeer het opnieuw.",
+    "sumFailed": "De controlesom kan niet worden berekend.",
+
     "txtPart": "Alleen het begin van dit bestand wordt getoond. Download het om alles te lezen.",
 
     "arUnpacked": "Uitgepakte grootte",

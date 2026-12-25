@@ -303,6 +303,32 @@
     },
 
     /*
+    Calculate the SHA-256 of a file on request: a button in the bar of the
+    previews. It shows whether a download is complete, not who made the file.
+    The server reads the whole file for it, two files at the same time at most.
+    */
+    "checksum": {
+        "enabled": true
+    },
+
+    /*
+    Show web pages (*.html) on click, inside of vitrine. Their scripts do not run
+    there, nor in a tab of their own. Without it the browser opens the page.
+    */
+    "preview-html": {
+        "enabled": true
+    },
+
+    /*
+    Show the name, size and date of a file without a preview on click, like a
+    disk image or a tar file. Without it a click downloads the file. Files
+    whose preview is switched off are still downloaded.
+    */
+    "preview-file": {
+        "enabled": true
+    },
+
+    /*
     Show the details of rpm, deb and apk (Alpine, OpenWrt) packages on click,
     like the version and the dependencies. Signatures are not verified. Without
     it a click downloads the package.

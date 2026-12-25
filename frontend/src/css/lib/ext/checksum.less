@@ -1,0 +1,94 @@
+// the SHA-256 of a file, in the preview
+.checksum {
+    white-space: normal;
+    text-align: left;
+    line-height: 20px;
+
+    .sum-title {
+        font-weight: bold;
+        margin-bottom: 6px;
+    }
+
+    .sum-status, .sum-progress {
+        color: @col-text-secondary;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sum-error {
+        color: @col-error;
+    }
+
+    .sum-bar {
+        height: 4px;
+        margin: 8px 0 4px 0;
+        border-radius: 2px;
+        background: @col-divider;
+        overflow: hidden;
+
+        div {
+            width: 0;
+            height: 100%;
+            background: @col-text-hover;
+            transition: width 0.9s linear;
+        }
+    }
+
+    code {
+        font-family: @font-family-mono;
+        display: block;
+        box-sizing: border-box;
+        font-size: 12px;
+        line-height: 18px;
+        padding: 6px 8px;
+        border-radius: 2px;
+        color: @col-text;
+        background: @col-pkg-back-chip;
+        overflow-wrap: anywhere;
+        user-select: text;
+        cursor: text;
+    }
+
+    .sum-copy {
+        display: inline-block;
+        margin: 8px 0 0 0;
+        padding: 4px 12px;
+        line-height: 20px;
+    }
+
+    p {
+        margin: 12px 0 6px 0;
+    }
+
+    .sum-note {
+        color: @col-text-secondary;
+        margin-bottom: 0;
+    }
+}
+
+// above the bar, below its button
+#pv-checksum {
+    .popup;
+    position: fixed;
+    z-index: 6;
+    right: 20px;
+    bottom: 60px;
+    box-sizing: border-box;
+    width: 340px;
+    max-width: calc(~"100vw - 24px");
+    max-height: calc(~"100vh - 80px");
+    overflow: auto;
+    padding: 16px 20px;
+    border-radius: 4px;
+    color: @col-text;
+    background: @col-back-popup;
+}
+
+// no room for one more button
+@media only screen and (max-width: 359px) {
+    #pv-bar-checksum ~ #pv-bar-idx {
+        display: none !important;
+    }
+    #pv-checksum {
+        right: 12px;
+    }
+}

@@ -69,6 +69,17 @@
     "pkgErrVersion": "不支持此版本的 apk 格式。",
     "pkgErrAndroid": "这是 Android 应用，不是 Linux 软件包。",
 
+    "previewNone": "此类文件没有预览。",
+    "sumStart": "计算 SHA-256",
+    "sumWorking": "正在计算…",
+    "sumCopy": "复制",
+    "sumCopied": "已复制",
+    "sumCheck": "在下载的文件所在的文件夹中运行，然后对比结果：",
+    "sumNote": "两个值相同，说明下载完整；但不能证明文件由谁制作。",
+    "sumBusy": "服务器正忙，请稍后再试。",
+    "sumChanged": "文件在计算期间发生了变化，请重试。",
+    "sumFailed": "无法计算校验值。",
+
     "txtPart": "这里只显示文件的开头部分，下载后可查看全部内容。",
 
     "arUnpacked": "解压后大小",

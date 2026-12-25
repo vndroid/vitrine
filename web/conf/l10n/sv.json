@@ -69,6 +69,17 @@
     "pkgErrVersion": "Den här versionen av apk-formatet stöds inte.",
     "pkgErrAndroid": "Det här är en Android-app, inte ett Linux-paket.",
 
+    "previewNone": "Det finns ingen förhandsvisning för den här filtypen.",
+    "sumStart": "beräkna SHA-256",
+    "sumWorking": "Beräknar…",
+    "sumCopy": "Kopiera",
+    "sumCopied": "Kopierat",
+    "sumCheck": "Kör detta i mappen med den hämtade filen och jämför resultatet:",
+    "sumNote": "Samma värde betyder att hämtningen är fullständig. Det bevisar inte vem som skapade filen.",
+    "sumBusy": "Servern är upptagen, försök igen senare.",
+    "sumChanged": "Filen ändrades under tiden, försök igen.",
+    "sumFailed": "Kontrollsumman kan inte beräknas.",
+
     "txtPart": "Endast början av den här filen visas. Ladda ner den för att läsa allt.",
 
     "arUnpacked": "Uppackad storlek",

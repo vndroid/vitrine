@@ -3,6 +3,7 @@ import event from '../../core/event.js';
 import resource from '../../core/resource.js';
 import allsettings from '../../core/settings.js';
 import store from '../../core/store.js';
+import checksum from '../checksum.js';
 const unsupportedTpl =
         `<div id="pv-content-unsupported" role="alert">
             <p></p>
@@ -26,6 +27,7 @@ const overlayTpl =
                 <ul id="pv-buttons" role="group">
                     <li id="pv-bar-close" class="bar-right bar-button"><img alt="" src="${resource.image('preview-close')}"/><span class="bar-tip l10n-close"></span></li>
                     <li id="pv-bar-raw" class="bar-right" role="none"><a class="bar-button" target="_blank"><img alt="" src="${resource.image('preview-raw')}"/></a><span class="bar-tip"></span></li>
+                    <li id="pv-bar-checksum" class="bar-right bar-button"><img alt="" src="${resource.image('preview-checksum')}"/><span class="bar-tip l10n-sumStart"></span></li>
                     <li id="pv-bar-fullscreen" class="bar-right bar-button"><img alt="" src="${resource.image('preview-fullscreen')}"/><span class="bar-tip l10n-fullscreen"></span></li>
                     <li id="pv-bar-next" class="bar-right bar-button"><img alt="" src="${resource.image('preview-next')}"/><span class="bar-tip l10n-next"></span></li>
                     <li id="pv-bar-idx" class="bar-right bar-label" role="none"></li>
@@ -36,9 +38,10 @@ const overlayTpl =
 const storekey = 'ext/preview';
 // previews with text to select, copy and scroll
 const textPreviews = '#pv-content-txt, #pv-content-pkg';
+const selectable = textPreviews + ', #pv-checksum';
 // previews that keep the bar in the fullscreen mode: the pointer events in the
-// iframe of a PDF can't show it again, and a package is downloaded with it
-const barPreviews = '#pv-content-pdf, #pv-content-pkg';
+// iframe of a PDF or a web page can't show it again, and a package is downloaded with it
+const barPreviews = '#pv-content-pdf, #pv-content-html, #pv-content-pkg';
 
 let isFullscreen = store.get(storekey) || false;
 let userAliveTimeoutId = null;
@@ -48,6 +51,7 @@ let session = null;
 let opener = null; // had the focus before
 let scrolled = null; // its scroll bar is shown
 let scrolledTimeoutId = null;
+let sum = null; // the open panel with the checksum
 
 const viewers = [];
 let check = null; // see registerCheck
@@ -178,7 +182,7 @@ const userAlive = () => {
     if (isFullscreen) {
         userAliveTimeoutId = win.setTimeout(() => {
             // not while the keyboard is on one of its buttons
-            if (!dom(barPreviews)[0] && !hasFocus(dom('#pv-bottombar')[0])) {
+            if (!sum && !dom(barPreviews)[0] && !hasFocus(dom('#pv-bottombar')[0])) {
                 $hof.hide();
             }
         }, 2000);
@@ -187,6 +191,30 @@ const userAlive = () => {
 
 const next = () => session && session.moveIdx(1);
 const prev = () => session && session.moveIdx(-1);
+
+const closeChecksum = () => {
+    if (sum) {
+        const hadFocus = hasFocus(sum.$el[0]);
+        sum.stop();
+        sum = null;
+        dom('#pv-checksum').rm();
+        dom('#pv-bar-checksum').attr('aria-expanded', false);
+        if (hadFocus) {
+            focus(dom('#pv-bar-checksum')[0]);
+        }
+    }
+};
+
+const toggleChecksum = () => {
+    if (sum) {
+        closeChecksum();
+    } else if (session) {
+        sum = checksum.create(session.item);
+        dom('<div id="pv-checksum"></div>').app(sum.$el).appTo('#pv-overlay');
+        dom('#pv-bar-checksum').attr('aria-expanded', true);
+    }
+    userAlive();
+};
 
 const toggleFullscreen = () => {
     isFullscreen = !isFullscreen;
@@ -219,15 +247,15 @@ const isActivation = ({keyCode, target}) => {
 
 // Mouse and key events stay in the overlay, but the text of a preview keeps
 // their default action. Tab always does, so the focus can't get stuck.
-const dropMouseEvent = ev => stopEvent(ev, textPreviews);
+const dropMouseEvent = ev => stopEvent(ev, selectable);
 const dropKeyEvent = ev => {
-    stopEvent(ev, ev.key === 'Tab' || hasModifier(ev) || isActivation(ev) ? '*' : textPreviews);
+    stopEvent(ev, ev.key === 'Tab' || hasModifier(ev) || isActivation(ev) ? '*' : selectable);
 };
 
 const shortcuts = {
     8: prev, // backspace
     13: next, // enter
-    27: () => exit(), // eslint-disable-line no-use-before-define -- esc
+    27: () => sum ? closeChecksum() : exit(), // eslint-disable-line no-use-before-define -- esc
     32: next, // space
     37: prev, // left
     39: next, // right
@@ -336,6 +364,7 @@ const showSpinner = (show, src, delay) => {
 };
 
 const exit = () => {
+    closeChecksum();
     session = null;
     showSpinner(false);
     setLabels([]);
@@ -374,9 +403,10 @@ Session.prototype = {
     setIdx(idx) {
         this.idx = (idx + this.items.length) % this.items.length;
         this.item = this.items[this.idx];
+        closeChecksum();
 
         setIndex(this.idx + 1, this.items.length);
-        setRawLink(this.item, this.isDownload);
+        setRawLink(this.item, isFn(this.isDownload) ? this.isDownload(this.item) : this.isDownload);
         setLabels([this.item.label]);
         dom('#pv-overlay').attr('aria-label', this.item.label);
 
@@ -467,16 +497,22 @@ const onClick = (ev, item) => {
 
     pending = null;
     const viewer = findViewer(item.type);
+    if (viewer && viewer.passModifiers && (hasModifier(ev) || ev.shiftKey)) {
+        return; // a new tab or a download at once
+    }
     if (viewer) {
         ev.preventDefault();
         open(item, viewer);
     }
 };
 
-// isDownload: the browser can't show these files itself
-const register = (types, load, adjust, isDownload = false) => {
-    viewers.push({types, load, adjust, isDownload});
+// isDownload: the browser can't show these files itself, true or a function of
+// the item; passModifiers: clicks with ctrl, cmd or shift belong to the browser
+const register = (types, load, adjust, {isDownload = false, passModifiers = false} = {}) => {
+    viewers.push({types, load, adjust, isDownload, passModifiers});
 };
+
+const getTypes = () => viewers.flatMap(viewer => viewer.types);
 
 // For files whose name does not tell their type. matches(item) selects them,
 // and isType(item) looks into one of them and resolves to whether it is of the
@@ -520,6 +556,11 @@ const init = () => {
     asButton(dom('#pv-bar-next'), 'next').on('click', next);
     asButton(dom('#pv-bar-close'), 'close').on('click', exit);
     asButton(dom('#pv-bar-fullscreen'), 'fullscreen').on('click', toggleFullscreen);
+    if (checksum.isEnabled) {
+        asButton(dom('#pv-bar-checksum'), 'sumStart').attr('aria-expanded', false).on('click', toggleChecksum);
+    } else {
+        dom('#pv-bar-checksum').rm();
+    }
 
     dom(win)
         .on('resize', updateGui)
@@ -549,6 +590,7 @@ export default {
     setLabels,
     register,
     registerCheck,
+    getTypes,
     unsupported,
     replace,
     exit,

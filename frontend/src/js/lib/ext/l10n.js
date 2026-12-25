@@ -86,6 +86,17 @@ const defaultTranslations = {
     pkgErrVersion: 'This version of the apk format is not supported.',
     pkgErrAndroid: 'This is an Android app, not a Linux package.',
 
+    previewNone: 'There is no preview for this type of file.',
+    sumStart: 'calculate the SHA-256',
+    sumWorking: 'Calculating ...',
+    sumCopy: 'Copy',
+    sumCopied: 'Copied',
+    sumCheck: 'Run this in the folder of the downloaded file and compare the result:',
+    sumNote: 'The same value means that the download is complete. It does not prove who made the file.',
+    sumBusy: 'The server is busy, try again later.',
+    sumChanged: 'The file changed in the meantime, try again.',
+    sumFailed: 'The checksum can\'t be calculated.',
+
     txtPart: 'Only the beginning of this file is shown. Download it to read all of it.',
 
     arUnpacked: 'Unpacked size',

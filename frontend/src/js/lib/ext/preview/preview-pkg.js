@@ -108,5 +108,5 @@ const load = item => {
 };
 
 if (settings.preview?.enabled !== false && settings['preview-pkg']?.enabled) {
-    preview.register(['ar-apk', 'ar-deb', 'ar-rpm'], load, panel.adjust, true);
+    preview.register(['ar-apk', 'ar-deb', 'ar-rpm'], load, panel.adjust, {isDownload: true});
 }

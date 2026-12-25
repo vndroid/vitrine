@@ -69,6 +69,17 @@
     "pkgErrVersion": "apk biçiminin bu sürümü desteklenmiyor.",
     "pkgErrAndroid": "Bu bir Android uygulaması, Linux paketi değil.",
 
+    "previewNone": "Bu dosya türü için önizleme yok.",
+    "sumStart": "SHA-256 hesapla",
+    "sumWorking": "Hesaplanıyor…",
+    "sumCopy": "Kopyala",
+    "sumCopied": "Kopyalandı",
+    "sumCheck": "Bunu indirilen dosyanın klasöründe çalıştırın ve sonucu karşılaştırın:",
+    "sumNote": "Aynı değer, indirmenin eksiksiz olduğu anlamına gelir. Dosyayı kimin oluşturduğunu kanıtlamaz.",
+    "sumBusy": "Sunucu meşgul, daha sonra yeniden deneyin.",
+    "sumChanged": "Dosya bu sırada değişti, yeniden deneyin.",
+    "sumFailed": "Sağlama toplamı hesaplanamıyor.",
+
     "txtPart": "Bu dosyanın yalnızca başı gösteriliyor. Tamamını okumak için indirin.",
 
     "arUnpacked": "Açılmış boyut",

@@ -13,7 +13,7 @@ const doc = win.document;
 // the modules read the configuration when they are loaded
 Object.assign(config, {
     setup: {PUBLIC_HREF: '/_vitrine/public/', ASSET_VERSION: 'test', IMAGES_VERSION: 'images', ROOT_HREF: '/'},
-    options: {'preview-ar': {enabled: true}, 'preview-pkg': {enabled: true}},
+    options: {checksum: {enabled: true}, 'preview-ar': {enabled: true}, 'preview-pkg': {enabled: true}},
     types: {},
     theme: {},
     langs: {en: 'english'}
@@ -102,12 +102,12 @@ test('ext.preview shows what the buttons of the bar do', async () => {
 
     await open(['hello.deb'], () => ({pkg: info}));
     assert.deepEqual(link(), ['/hello.deb', null, 'hello.deb'], 'the browser can\'t show a package');
-    assert.deepEqual(tips(), ['close', 'download', 'full screen', 'next', 'previous']);
+    assert.deepEqual(tips(), ['close', 'download', 'calculate the SHA-256', 'full screen', 'next', 'previous']);
     preview.exit();
 
     await open(['photo.png'], () => ({}), 'img-png');
     assert.deepEqual(link(), ['/photo.png', '_blank', null]);
-    assert.deepEqual(tips(), ['close', 'open in a new tab', 'full screen', 'next', 'previous']);
+    assert.deepEqual(tips(), ['close', 'open in a new tab', 'calculate the SHA-256', 'full screen', 'next', 'previous']);
     preview.exit();
 
     await open(['hello.deb'], () => ({pkg: info}));

@@ -69,6 +69,17 @@
     "pkgErrVersion": "Cette version du format apk n'est pas prise en charge.",
     "pkgErrAndroid": "Ceci est une application Android, pas un paquet Linux.",
 
+    "previewNone": "Il n'y a pas d'aperçu pour ce type de fichier.",
+    "sumStart": "calculer le SHA-256",
+    "sumWorking": "Calcul en cours…",
+    "sumCopy": "Copier",
+    "sumCopied": "Copié",
+    "sumCheck": "Exécutez ceci dans le dossier du fichier téléchargé et comparez le résultat :",
+    "sumNote": "La même valeur signifie que le téléchargement est complet. Elle ne prouve pas qui a créé le fichier.",
+    "sumBusy": "Le serveur est occupé, réessayez plus tard.",
+    "sumChanged": "Le fichier a changé entre-temps, réessayez.",
+    "sumFailed": "La somme de contrôle ne peut pas être calculée.",
+
     "txtPart": "Seul le début de ce fichier est affiché. Téléchargez-le pour le lire en entier.",
 
     "arUnpacked": "Taille décompressée",

@@ -16,6 +16,18 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   the hint in empty folders, so that they are easier to read. Selected files have
   a light blue background (dark blue in the dark color scheme) with a stronger
   box, and their icons stay visible. The colors of source code did not change.
+- Show the SHA-256 of a file with a new button in the bar of the previews, to
+  check a download. The server calculates it in the background and shows the
+  progress. Set `checksum.enabled` to `false` to switch it off. The new texts are
+  translated by machine, corrections are welcome.
+- Show the name, size, and date of files without a preview on click, like disk
+  images, Office documents, and tar files. Before, a click downloaded them, now
+  there is a download link. Clicks with `Ctrl`, `Cmd`, or `Shift` are left to the
+  browser. Set `preview-file.enabled` to `false` to download files on click as
+  before.
+- Show HTML files inside of vitrine on click, without running their scripts, as
+  before in a tab of their own. Set `preview-html.enabled` to `false` to let the
+  browser open them as before.
 - The lists of a package, like its dependencies, always start closed. Before,
   they were open if they had up to 12 entries.
 - Hide the scroll bars of previews until they are used, except the ones of PDF

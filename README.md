@@ -24,7 +24,18 @@ self-contained server that serves files directly.
   Disable it with `preview-ar.enabled`. Tar files (`.tar`, `.tar.gz`,
   `.tar.xz`, and so on) are left out by design: they have no table of contents,
   so the server would have to read and decompress the whole file to list it. A
-  click downloads them.
+  click shows only their name, size, and date.
+- **Web pages:** Click an HTML file to see it inside of vitrine. Its scripts do
+  not run, just like in a tab of its own. Disable it with
+  `preview-html.enabled`.
+- **Other files:** Click a file without a preview, like a disk image, to see its
+  name, size, and date with a download link. Hold `Ctrl`, `Cmd`, or `Shift` while
+  clicking to leave the file to the browser. Disable it with
+  `preview-file.enabled`, then a click downloads the file.
+- **Checksums:** The fingerprint button in the bar of every preview shows the
+  SHA-256 of the file and the command to compare it with your download. The same
+  value means that the download is complete, not that you can trust the file. The
+  server reads the whole file for it. Disable it with `checksum.enabled`.
 - **Thumbnail generation & caching:** Generate thumbnails for images (natively
   for JPEG, PNG, GIF, BMP, and WebP; via ImageMagick for AVIF, HEIC, TIFF, PSD,
   ICO, JPEG 2000, JPEG XL, and TGA; EXIF-orientation aware), videos (`ffmpeg`),
@@ -378,7 +389,7 @@ list is narrower than 480 px, and the size too when it is narrower than 320 px.
   resolved target. Symlinks pointing to the cache or config directory are never
   served.
 - **Content isolation:** Shared HTML, SVG, and XML files are served with
-  `Content-Security-Policy: sandbox`, and PHP files are served as plain text.
+  `Content-Security-Policy: sandbox`, also in the preview, and PHP files are served as plain text.
   MIME types are never inferred as active document types from file contents:
   files without a recognized extension (such as `.md` or extensionless files)
   whose content resembles HTML or XML are served as `text/plain`.
@@ -408,6 +419,10 @@ list is narrower than 480 px, and the size too when it is narrower than 320 px.
   no file in them is unpacked. The size of the headers, the memory they need
   when unpacked, and the time to read them are limited, and the names are shown
   as plain text.
+- **Checksums:** Only for files that can be downloaded, everything else gets the
+  same answer as a missing file. At most two files are read at the same time, one
+  per client, and reading stops a few seconds after the visitor has left. Results
+  are kept in memory.
 - **Protected internal directories:** The cache and config directories are never
   served, even if placed inside the shared root.
 - **Version header:** Every HTTP response includes

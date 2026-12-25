@@ -32,6 +32,30 @@
         outline-offset: -2px;
     }
 
+    // a file without a preview, see preview-file.js
+    &.plain {
+        width: 480px;
+
+        .pkg-head {
+            margin-bottom: 20px;
+        }
+
+        .pkg-foot {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 4px 20px;
+
+            a {
+                display: inline-block;
+
+                &::first-letter {
+                    text-transform: uppercase;
+                }
+            }
+        }
+    }
+
     .pkg-head {
         display: flex;
         align-items: center;

@@ -236,7 +236,7 @@ func (s *Service) Allowed(name string) bool {
 		return false
 	}
 	real, info, ok := s.tree.ResolveManagedFileInfo(source.requested)
-	return ok && real == source.real && sameSource(info, source.info)
+	return ok && real == source.real && SameSource(info, source.info)
 }
 
 func validDimensions(w, h int) bool {
@@ -405,7 +405,7 @@ func (s *Service) thumb(real string, source *os.File, info os.FileInfo, fileType
 		hdr.apply(img)
 	}
 	current, err := source.Stat()
-	if err != nil || !sameSource(current, info) {
+	if err != nil || !SameSource(current, info) {
 		return "", false
 	}
 	old := fileSize(path)
@@ -533,7 +533,7 @@ func (s *Service) capture(src checkedSource, commands func(in, dest string) [][]
 			break
 		}
 	}
-	if current, err := src.file.Stat(); err != nil || !sameSource(current, src.info) {
+	if current, err := src.file.Stat(); err != nil || !SameSource(current, src.info) {
 		done = false
 	}
 	if !done {

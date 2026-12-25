@@ -19,6 +19,7 @@ import (
 
 	"github.com/vndroid/vitrine/internal/archive"
 	"github.com/vndroid/vitrine/internal/auth"
+	"github.com/vndroid/vitrine/internal/checksum"
 	"github.com/vndroid/vitrine/internal/config"
 	"github.com/vndroid/vitrine/internal/thumb"
 	"github.com/vndroid/vitrine/internal/tree"
@@ -102,7 +103,10 @@ type Server struct {
 	thumbCalls *archive.Slots
 	// detailCalls limits concurrent reads of packages and archives
 	detailCalls *archive.Slots
-	thumb       *thumb.Service
+	// checksumCalls limits concurrent calculations of checksums
+	checksumCalls *archive.Slots
+	checksums     *checksum.Service
+	thumb         *thumb.Service
 	// imagesVersion is the "v" parameter of the icons, see serveAsset
 	imagesVersion string
 }
@@ -110,21 +114,23 @@ type Server struct {
 // New creates a server.
 func New(o Options) *Server {
 	s := &Server{
-		tree:        o.Tree,
-		cfg:         o.Config,
-		assets:      &assets{fsys: o.Public, cache: map[string]*asset{}},
-		public:      o.Public,
-		cacheDir:    o.CacheDir,
-		version:     o.Version,
-		poweredBy:   poweredBy(o.Version),
-		trusted:     o.TrustedProxies,
-		log:         o.Logger,
-		sessions:    auth.NewSessions(),
-		throttle:    auth.NewThrottle(),
-		loginSlots:  archive.NewSlots(),
-		slots:       archive.NewSlots(),
-		thumbCalls:  archive.NewSlots(),
-		detailCalls: archive.NewSlots(),
+		tree:          o.Tree,
+		cfg:           o.Config,
+		assets:        &assets{fsys: o.Public, cache: map[string]*asset{}},
+		public:        o.Public,
+		cacheDir:      o.CacheDir,
+		version:       o.Version,
+		poweredBy:     poweredBy(o.Version),
+		trusted:       o.TrustedProxies,
+		log:           o.Logger,
+		sessions:      auth.NewSessions(),
+		throttle:      auth.NewThrottle(),
+		loginSlots:    archive.NewSlots(),
+		slots:         archive.NewSlots(),
+		thumbCalls:    archive.NewSlots(),
+		detailCalls:   archive.NewSlots(),
+		checksumCalls: archive.NewSlots(),
+		checksums:     checksum.New(thumb.SameSource),
 	}
 	if s.log == nil {
 		s.log = slog.Default()

@@ -69,6 +69,17 @@
     "pkgErrVersion": "Tato verze formátu apk není podporována.",
     "pkgErrAndroid": "Toto je aplikace pro Android, ne balíček pro Linux.",
 
+    "previewNone": "Pro tento typ souboru není k dispozici náhled.",
+    "sumStart": "vypočítat SHA-256",
+    "sumWorking": "Probíhá výpočet…",
+    "sumCopy": "Kopírovat",
+    "sumCopied": "Zkopírováno",
+    "sumCheck": "Spusťte ve složce se staženým souborem a porovnejte výsledek:",
+    "sumNote": "Stejná hodnota znamená, že je stažený soubor úplný. Nedokazuje, kdo soubor vytvořil.",
+    "sumBusy": "Server je zaneprázdněn, zkuste to později.",
+    "sumChanged": "Soubor se mezitím změnil, zkuste to znovu.",
+    "sumFailed": "Kontrolní součet nelze vypočítat.",
+
     "txtPart": "Zobrazen je jen začátek tohoto souboru. Celý si ho přečtete po stažení.",
 
     "arUnpacked": "Velikost po rozbalení",

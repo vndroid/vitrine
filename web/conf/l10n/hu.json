@@ -69,6 +69,17 @@
     "pkgErrVersion": "Az apk formátumnak ez a verziója nem támogatott.",
     "pkgErrAndroid": "Ez egy Android-alkalmazás, nem Linux-csomag.",
 
+    "previewNone": "Ehhez a fájltípushoz nincs előnézet.",
+    "sumStart": "SHA-256 kiszámítása",
+    "sumWorking": "Számítás…",
+    "sumCopy": "Másolás",
+    "sumCopied": "Másolva",
+    "sumCheck": "Futtassa ezt a letöltött fájl mappájában, és hasonlítsa össze az eredményt:",
+    "sumNote": "Az azonos érték azt jelenti, hogy a letöltés teljes. Azt nem bizonyítja, hogy ki készítette a fájlt.",
+    "sumBusy": "A kiszolgáló foglalt, próbálja újra később.",
+    "sumChanged": "A fájl időközben megváltozott, próbálja újra.",
+    "sumFailed": "Az ellenőrző összeg nem számítható ki.",
+
     "txtPart": "Csak a fájl eleje látható. A teljes tartalomhoz töltse le.",
 
     "arUnpacked": "Kicsomagolt méret",

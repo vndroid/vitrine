@@ -69,6 +69,17 @@
     "pkgErrVersion": "Versi format apk ini tidak didukung.",
     "pkgErrAndroid": "Ini adalah aplikasi Android, bukan paket Linux.",
 
+    "previewNone": "Tidak ada pratinjau untuk jenis berkas ini.",
+    "sumStart": "hitung SHA-256",
+    "sumWorking": "Menghitung…",
+    "sumCopy": "Salin",
+    "sumCopied": "Disalin",
+    "sumCheck": "Jalankan ini di folder berkas yang diunduh dan bandingkan hasilnya:",
+    "sumNote": "Nilai yang sama berarti unduhan lengkap. Itu tidak membuktikan siapa yang membuat berkas.",
+    "sumBusy": "Server sedang sibuk, coba lagi nanti.",
+    "sumChanged": "Berkas berubah sementara itu, coba lagi.",
+    "sumFailed": "Checksum tidak dapat dihitung.",
+
     "txtPart": "Hanya bagian awal berkas ini yang ditampilkan. Unduh untuk membaca seluruhnya.",
 
     "arUnpacked": "Ukuran setelah diekstrak",

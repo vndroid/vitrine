@@ -69,6 +69,17 @@
     "pkgErrVersion": "이 버전의 apk 형식은 지원되지 않습니다.",
     "pkgErrAndroid": "이것은 Android 앱이며 Linux 패키지가 아닙니다.",
 
+    "previewNone": "이 유형의 파일은 미리 볼 수 없습니다.",
+    "sumStart": "SHA-256 계산",
+    "sumWorking": "계산 중…",
+    "sumCopy": "복사",
+    "sumCopied": "복사됨",
+    "sumCheck": "다운로드한 파일이 있는 폴더에서 실행하고 결과를 비교하세요:",
+    "sumNote": "값이 같으면 다운로드가 완전하다는 뜻입니다. 누가 파일을 만들었는지는 증명하지 않습니다.",
+    "sumBusy": "서버가 사용 중입니다. 나중에 다시 시도하세요.",
+    "sumChanged": "그사이 파일이 변경되었습니다. 다시 시도하세요.",
+    "sumFailed": "체크섬을 계산할 수 없습니다.",
+
     "txtPart": "이 파일의 앞부분만 표시됩니다. 전체를 읽으려면 다운로드하세요.",
 
     "arUnpacked": "압축을 푼 크기",

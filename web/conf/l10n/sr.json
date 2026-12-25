@@ -69,6 +69,17 @@
     "pkgErrVersion": "Ova verzija formata apk nije podržana.",
     "pkgErrAndroid": "Ovo je Android aplikacija, a ne Linux paket.",
 
+    "previewNone": "Za ovu vrstu fajla nema pregleda.",
+    "sumStart": "izračunaj SHA-256",
+    "sumWorking": "Izračunavanje…",
+    "sumCopy": "Kopiraj",
+    "sumCopied": "Kopirano",
+    "sumCheck": "Pokrenite ovo u folderu preuzetog fajla i uporedite rezultat:",
+    "sumNote": "Ista vrednost znači da je preuzimanje potpuno. Ne dokazuje ko je napravio fajl.",
+    "sumBusy": "Server je zauzet, pokušajte kasnije.",
+    "sumChanged": "Fajl se u međuvremenu promenio, pokušajte ponovo.",
+    "sumFailed": "Kontrolni zbir ne može da se izračuna.",
+
     "txtPart": "Prikazan je samo početak ovog fajla. Preuzmite ga da biste pročitali sve.",
 
     "arUnpacked": "Veličina posle raspakivanja",

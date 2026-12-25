@@ -69,6 +69,17 @@
     "pkgErrVersion": "Hierdie weergawe van die apk-formaat word nie ondersteun nie.",
     "pkgErrAndroid": "Dit is 'n Android-toep, nie 'n Linux-pakket nie.",
 
+    "previewNone": "Daar is geen voorskou vir hierdie soort lêer nie.",
+    "sumStart": "bereken die SHA-256",
+    "sumWorking": "Bereken tans…",
+    "sumCopy": "Kopieer",
+    "sumCopied": "Gekopieer",
+    "sumCheck": "Voer dit langs die afgelaaide lêer uit en vergelyk die resultaat:",
+    "sumNote": "Dieselfde waarde beteken dat die aflaai volledig is. Dit bewys nie wie die lêer gemaak het nie.",
+    "sumBusy": "Die bediener is besig, probeer later weer.",
+    "sumChanged": "Die lêer het intussen verander, probeer weer.",
+    "sumFailed": "Die kontrolesom kan nie bereken word nie.",
+
     "txtPart": "Slegs die begin van hierdie lêer word gewys. Laai dit af om alles te lees.",
 
     "arUnpacked": "Uitgepakte grootte",

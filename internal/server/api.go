@@ -28,6 +28,7 @@ const (
 	errPkgAndroid   = "ERR_PKG_ANDROID"  // an .apk that is an Android app
 	errPkgVersion   = "ERR_PKG_VERSION"  // an .apk of a newer format
 	errArcEncrypted = "ERR_AR_ENCRYPTED" // the names in an archive are encrypted
+	errFileChanged  = "ERR_FILE_CHANGED" // while its checksum was calculated
 )
 
 // apiError is sent as {"err": ..., "msg": ...} with status 200 like h5fs,
@@ -403,6 +404,21 @@ func (s *Server) onGet(r *http.Request, p params) (map[string]any, error) {
 			return nil, err
 		}
 		res["ar"] = list
+	}
+
+	if p.has("checksum") {
+		if !s.cfg.Bool("checksum.enabled", false) {
+			return nil, fail(errDisabled, "checksums disabled")
+		}
+		href, err := p.str("checksum")
+		if err != nil {
+			return nil, err
+		}
+		state, err := s.checksum(r, href)
+		if err != nil {
+			return nil, err
+		}
+		res["checksum"] = state
 	}
 
 	if p.has("thumbs") {

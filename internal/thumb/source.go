@@ -7,7 +7,8 @@ import (
 	"os"
 )
 
-func sameSource(a, b os.FileInfo) bool {
+// SameSource reports whether a file is still the same version of itself.
+func SameSource(a, b os.FileInfo) bool {
 	return os.SameFile(a, b) && a.Size() == b.Size() && a.ModTime().Equal(b.ModTime()) && sameChangeTime(a, b)
 }
 

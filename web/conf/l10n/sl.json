@@ -69,6 +69,17 @@
     "pkgErrVersion": "Ta različica oblike apk ni podprta.",
     "pkgErrAndroid": "To je aplikacija za Android, ne paket za Linux.",
 
+    "previewNone": "Za to vrsto datoteke ni predogleda.",
+    "sumStart": "izračunaj SHA-256",
+    "sumWorking": "Računanje…",
+    "sumCopy": "Kopiraj",
+    "sumCopied": "Kopirano",
+    "sumCheck": "Zaženite to v mapi prenesene datoteke in primerjajte rezultat:",
+    "sumNote": "Enaka vrednost pomeni, da je prenos popoln. Ne dokazuje, kdo je ustvaril datoteko.",
+    "sumBusy": "Strežnik je zaseden, poskusite znova pozneje.",
+    "sumChanged": "Datoteka se je medtem spremenila, poskusite znova.",
+    "sumFailed": "Kontrolne vsote ni mogoče izračunati.",
+
     "txtPart": "Prikazan je samo začetek te datoteke. Za branje celotne vsebine jo prenesite.",
 
     "arUnpacked": "Velikost po razširitvi",

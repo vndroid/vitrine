@@ -69,6 +69,17 @@
     "pkgErrVersion": "Esta versão do formato apk não é compatível.",
     "pkgErrAndroid": "Este é um aplicativo Android, não um pacote Linux.",
 
+    "previewNone": "Não há pré-visualização para este tipo de arquivo.",
+    "sumStart": "calcular o SHA-256",
+    "sumWorking": "Calculando…",
+    "sumCopy": "Copiar",
+    "sumCopied": "Copiado",
+    "sumCheck": "Execute isto na pasta do arquivo baixado e compare o resultado:",
+    "sumNote": "O mesmo valor significa que o download está completo. Ele não prova quem criou o arquivo.",
+    "sumBusy": "O servidor está ocupado, tente novamente mais tarde.",
+    "sumChanged": "O arquivo mudou nesse meio-tempo, tente novamente.",
+    "sumFailed": "Não é possível calcular a soma de verificação.",
+
     "txtPart": "Apenas o início deste arquivo é exibido. Baixe-o para ler tudo.",
 
     "arUnpacked": "Tamanho descompactado",

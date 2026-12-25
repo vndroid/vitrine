@@ -248,5 +248,5 @@ const load = item => {
 };
 
 if (settings.preview?.enabled !== false && settings['preview-ar']?.enabled) {
-    preview.register(['ar-7z', 'ar-rar', 'ar-zip'], load, panel.adjust, true);
+    preview.register(['ar-7z', 'ar-rar', 'ar-zip'], load, panel.adjust, {isDownload: true});
 }

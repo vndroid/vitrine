@@ -69,6 +69,17 @@
     "pkgErrVersion": "Šī apk formāta versija netiek atbalstīta.",
     "pkgErrAndroid": "Šī ir Android lietotne, nevis Linux pakotne.",
 
+    "previewNone": "Šāda veida failam nav priekšskatījuma.",
+    "sumStart": "aprēķināt SHA-256",
+    "sumWorking": "Notiek aprēķins…",
+    "sumCopy": "Kopēt",
+    "sumCopied": "Nokopēts",
+    "sumCheck": "Palaidiet šo lejupielādētā faila mapē un salīdziniet rezultātu:",
+    "sumNote": "Vienāda vērtība nozīmē, ka lejupielāde ir pilnīga. Tā nepierāda, kas failu izveidoja.",
+    "sumBusy": "Serveris ir aizņemts, mēģiniet vēlāk.",
+    "sumChanged": "Fails pa to laiku ir mainījies, mēģiniet vēlreiz.",
+    "sumFailed": "Kontrolsummu nevar aprēķināt.",
+
     "txtPart": "Tiek rādīts tikai šī faila sākums. Lai izlasītu visu, lejupielādējiet to.",
 
     "arUnpacked": "Izmērs pēc atpakošanas",

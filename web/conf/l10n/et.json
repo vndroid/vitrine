@@ -69,6 +69,17 @@
     "pkgErrVersion": "Seda apk-vormingu versiooni ei toetata.",
     "pkgErrAndroid": "See on Androidi rakendus, mitte Linuxi pakett.",
 
+    "previewNone": "Seda tüüpi failil pole eelvaadet.",
+    "sumStart": "arvuta SHA-256",
+    "sumWorking": "Arvutamine…",
+    "sumCopy": "Kopeeri",
+    "sumCopied": "Kopeeritud",
+    "sumCheck": "Käivitage see allalaaditud faili kaustas ja võrrelge tulemust:",
+    "sumNote": "Sama väärtus tähendab, et allalaadimine on täielik. See ei tõesta, kes faili tegi.",
+    "sumBusy": "Server on hõivatud, proovige hiljem uuesti.",
+    "sumChanged": "Fail muutus vahepeal, proovige uuesti.",
+    "sumFailed": "Kontrollsummat ei saa arvutada.",
+
     "txtPart": "Näidatakse ainult selle faili algust. Kogu sisu lugemiseks laadige see alla.",
 
     "arUnpacked": "Suurus lahtipakituna",
