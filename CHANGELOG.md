@@ -31,8 +31,11 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   languages. Batch files (`.bat`, `.cmd`) are scripts now (`txt-script`), so a
   click shows them as well. New types are `txt-checksum`,
   `txt-csv`, `txt-docker`, `txt-sql`, `txt-toml`, `txt-ts`, `txt-yaml`, `x-db`,
-  `x-font`, and `x-torrent`. Files with the extension `.ts` stay videos. If you
-  have your own `types.json`, it is used as it is.
+  `x-font`, and `x-torrent`. If you have your own `types.json`, it is used as it
+  is.
+- Show TypeScript files with the extensions `.ts` and `.mts` on click. Videos use
+  them as well, so the page reads the first 1024 bytes: text is shown, a video
+  is still downloaded. In lists, both have the icon of a video.
 - Show the text of these source files on click, and of Java, PHP, Scala, TeX,
   RSS, SQL, and Maven files. CSV files are still downloaded, add `txt-csv` to
   `preview-txt.styles` to show them.

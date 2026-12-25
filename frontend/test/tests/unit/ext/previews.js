@@ -3,3 +3,4 @@ await import('./previewPkg.js');
 await import('./previewAr.js');
 await import('./previewImg.js');
 await import('./previewTxt.js');
+await import('./previewTs.js');

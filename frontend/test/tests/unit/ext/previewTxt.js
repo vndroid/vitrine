@@ -11,7 +11,7 @@ let respond = null; // answers a request: {content, status, range, progress}
 let requests = [];
 
 // the module reads its settings and the request class when it is loaded
-settings['preview-txt'] = {enabled: true, maxSize: 100000, styles: {'txt-yaml': 3}};
+settings['preview-txt'] = {enabled: true, maxSize: 100000, styles: {'txt-ts': 3, 'txt-yaml': 3}};
 const {XMLHttpRequest} = win;
 win.XMLHttpRequest = class {
     static DONE = 4;
@@ -130,6 +130,8 @@ test('ext.preview-txt colors by the name of the file', async () => {
     assert.deepEqual(await colors('node { } // b', 'Jenkinsfile'), ['comment // b']);
     assert.deepEqual(await colors('{"a": "b"}\n{"a": "c"}', 'a.jsonl'), ['string &quot;b&quot;', 'string &quot;c&quot;']);
     assert.deepEqual(await colors('<A><!-- b --></A>', 'a.csproj'), ['comment &lt;!-- b --&gt;']);
+    assert.deepEqual(await colors('const a = 1; // b', 'a.mts'), ['keyword const', 'comment // b']);
+    assert.deepEqual(await colors('<?xml version="1.0"?><!-- b --><TS/>', 'de.ts'), ['string &quot;1.0&quot;', 'comment &lt;!-- b --&gt;'], 'Qt');
     assert.deepEqual(await colors('const a', 'a.zig'), [], 'not known');
     assert.deepEqual(await colors('const a', 'a.constructor'), []);
 });

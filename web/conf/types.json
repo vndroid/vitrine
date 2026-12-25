@@ -93,7 +93,8 @@
     "vid-rm":          ["*.rm"],
     "vid-swf":         ["*.swf"],
     "vid-ts":          ["*.m2ts", "*.mts", "*.ts"],
-    // .ts itself stays with the videos: both use it
+    // .ts and .mts stay with the videos: both use them. A click looks into the
+    // file and shows it as txt-ts if it is text
     "txt-ts":          ["*.cts", "*.d.ts", "*.tsx"],
     "vid-vob":         ["*.vob"],
     "vid-webm":        ["*.webm"],

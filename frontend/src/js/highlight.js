@@ -90,9 +90,12 @@ Object.keys(names).forEach(language => names[language].forEach(name => byName.se
 
 const find = name => byName.get(name) || hljs.getLanguage(name) && name;
 
-const findForFile = label => {
+const findForFile = (label, text) => {
     const name = label.toLowerCase();
     const parts = name.split('.');
+    if (name.endsWith('.ts') && text.startsWith('<?xml')) {
+        return 'xml'; // a translation of Qt
+    }
     // dockerfile.dev, but dev.dockerfile as well
     return byName.get(name) || find(parts[parts.length - 1]) || (parts[0] === 'dockerfile' ? 'dockerfile' : null);
 };
@@ -101,7 +104,7 @@ const findForFile = label => {
 // language is not known: guessing it takes long and is often wrong.
 globalThis.onmessage = ({data: {id, text, label, language}}) => {
     globalThis.postMessage({id, isStarted: true});
-    const found = label ? findForFile(label) : find((language || '').toLowerCase());
+    const found = label ? findForFile(label, text) : find((language || '').toLowerCase());
     const html = found ? hljs.highlight(text, {language: found, ignoreIllegals: true}).value : null;
     globalThis.postMessage({id, html});
 };

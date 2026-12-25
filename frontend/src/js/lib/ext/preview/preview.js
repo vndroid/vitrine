@@ -46,6 +46,11 @@ let spinnerTimeoutId = null;
 let session = null;
 let opener = null; // had the focus before
 
+const viewers = [];
+let check = null; // see registerCheck
+let pending = null; // the clicked item that is being checked
+const checked = new WeakSet();
+
 const centerContent = () => {
     const $container = dom('#pv-container');
 
@@ -243,6 +248,19 @@ const exit = () => {
     }
 };
 
+const findViewer = type => viewers.filter(viewer => includes(viewer.types, type)).pop();
+
+const isUnchecked = item => !!check && !checked.has(item) && check.matches(item);
+
+// Finds out the real type of an item if its name does not tell it.
+const checkType = async item => {
+    if (isUnchecked(item)) {
+        const isType = await check.isType(item).catch(() => false);
+        checked.add(item);
+        item.type = isType ? check.type : item.type;
+    }
+};
+
 const Session = (items, idx, options) => {
     const inst = Object.assign(Object.create(Session.prototype), {items, ...options});
     inst.setIdx(idx);
@@ -271,7 +289,7 @@ Session.prototype = {
                 });
                 dom('#pv-container').hide().clr();
                 showSpinner(true, item.thumbSquare || item.icon, 200);
-                return this.load(item);
+                return checkType(item).then(() => this.loadChecked(item));
             })
             // delay for testing
             // .then(x => new Promise(resolve => setTimeout(() => resolve(x), 1000)))
@@ -289,31 +307,85 @@ Session.prototype = {
             });
     },
 
+    loadChecked(item) {
+        if (session !== this || item !== this.item) {
+            return null;
+        }
+        if (includes(this.types, item.type)) {
+            return this.load(item);
+        }
+        // something else after all: go on to the next one in this direction
+        this.items.splice(this.idx, 1);
+        this.setIdx(this.isBackward ? this.idx - 1 : this.idx);
+        return null;
+    },
+
     moveIdx(delta) {
+        this.isBackward = delta < 0;
         this.setIdx(this.idx + delta);
+    }
+};
+
+const open = (item, viewer) => {
+    const {types} = viewer;
+    const matchedItems = compact(dom('#items .item').map(el => {
+        const matchedItem = el._item;
+        const type = isUnchecked(matchedItem) ? check.type : matchedItem.type;
+        return includes(types, type) ? matchedItem : null;
+    }));
+
+    session = Session(matchedItems, matchedItems.indexOf(item), viewer);
+    enter();
+};
+
+// The link is clicked again when the type is known: without a viewer for it,
+// the browser does what it always does.
+const checkClicked = (item, link) => {
+    if (pending === item) {
+        return;
+    }
+    pending = item;
+    checkType(item).then(() => {
+        if (pending === item && link.isConnected) {
+            link.click();
+        }
+    });
+};
+
+const onClick = (ev, item) => {
+    if (isUnchecked(item)) {
+        if (!hasModifier(ev) && !ev.shiftKey) {
+            ev.preventDefault();
+            checkClicked(item, ev.currentTarget);
+        }
+        return;
+    }
+
+    pending = null;
+    const viewer = findViewer(item.type);
+    if (viewer) {
+        ev.preventDefault();
+        open(item, viewer);
     }
 };
 
 // isDownload: the browser can't show these files itself
 const register = (types, load, adjust, isDownload = false) => {
-    const initItem = item => {
-        if (item.$view && includes(types, item.type)) {
-            item.$view.find('a').on('click', ev => {
-                ev.preventDefault();
-
-                const matchedItems = compact(dom('#items .item').map(el => {
-                    const matchedItem = el._item;
-                    return includes(types, matchedItem.type) ? matchedItem : null;
-                }));
-
-                session = Session(matchedItems, matchedItems.indexOf(item), {load, adjust, isDownload});
-                enter();
-            });
-        }
-    };
-
-    event.sub('view.changed', added => each(added, initItem));
+    viewers.push({types, load, adjust, isDownload});
 };
+
+// For files whose name does not tell their type. matches(item) selects them,
+// and isType(item) looks into one of them and resolves to whether it is of the
+// given type; otherwise it keeps the one it has.
+const registerCheck = (matches, type, isType) => {
+    check = {matches, type, isType};
+};
+
+event.sub('view.changed', added => each(added, item => {
+    if (item.$view && (findViewer(item.type) || isUnchecked(item))) {
+        item.$view.find('a').on('click', ev => onClick(ev, item));
+    }
+}));
 
 const init = () => {
     if (!settings.enabled) {
@@ -368,6 +440,7 @@ const unsupported = (item, message = 'previewUnsupported') => {
 export default {
     setLabels,
     register,
+    registerCheck,
     unsupported,
     replace,
     exit,

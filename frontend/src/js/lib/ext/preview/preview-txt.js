@@ -3,6 +3,7 @@ import util from '../../util/index.js';
 import event from '../../core/event.js';
 import allsettings from '../../core/settings.js';
 import highlight from './highlight.js';
+import isText from './is-text.js';
 import preview from './preview.js';
 const {keys, dom, sanitizeHtml} = util;
 
@@ -119,7 +120,11 @@ const load = item => {
 
 const init = () => {
     if (settings.enabled) {
-        preview.register(keys(settings.styles), load, updateGui);
+        const types = keys(settings.styles);
+        preview.register(types, load, updateGui);
+        if (types.includes('txt-ts')) {
+            preview.registerCheck(item => item.type === 'vid-ts' && (/\.m?ts$/i).test(item.label), 'txt-ts', isText);
+        }
     }
 };
 
