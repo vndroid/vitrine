@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"image"
 	"image/color"
+	"image/draw"
 	"image/jpeg"
 	"image/png"
 	"log/slog"
@@ -19,6 +20,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	xdraw "golang.org/x/image/draw"
 
 	"github.com/vndroid/vitrine/internal/config"
 	"github.com/vndroid/vitrine/internal/tree"
@@ -1114,6 +1117,39 @@ func TestLargeVideoAndDocumentAreConverted(t *testing.T) {
 		}
 		if !ok {
 			t.Errorf("%s: not converted", name)
+		}
+	}
+}
+
+// Large images are scaled in stripes, the result must be the same.
+func TestScaleInStripes(t *testing.T) {
+	src := image.NewNRGBA(image.Rect(10, 20, 2610, 1820))
+	for i := range src.Pix {
+		src.Pix[i] = uint8(i*7 + i/977*31 + i/10400*13) // also transparent
+	}
+	photo := image.NewYCbCr(src.Rect, image.YCbCrSubsampleRatio420)
+	for i := range photo.Y {
+		photo.Y[i] = uint8(40 + i%2600/20 + i/2600/40)
+	}
+	for i := range photo.Cb {
+		photo.Cb[i], photo.Cr[i] = uint8(60+i%1300/10), uint8(200-i/1300/10)
+	}
+	part := image.Rect(30, 40, 2530, 1800)
+	for name, img := range map[string]image.Image{"noise": src, "photo": photo} {
+		want, got := image.NewRGBA(image.Rect(0, 0, 1900, 1338)), image.NewRGBA(image.Rect(0, 0, 1900, 1338))
+		draw.Draw(want, want.Rect, image.White, image.Point{}, draw.Src)
+		draw.Draw(got, got.Rect, image.White, image.Point{}, draw.Src)
+		xdraw.CatmullRom.Scale(want, want.Rect, img, part, xdraw.Over, nil)
+		scale(got, img, part)
+		sum, worst := 0, 0
+		for i := range want.Pix {
+			d := int(want.Pix[i]) - int(got.Pix[i])
+			sum, worst = sum+max(d, -d), max(worst, d, -d)
+		}
+		mean := float64(sum) / float64(len(want.Pix))
+		t.Logf("%s: mean %.3f, worst %d", name, mean, worst)
+		if name == "photo" && worst > 2 || mean > 1 {
+			t.Errorf("%s: differs by %.3f, at most %d", name, mean, worst)
 		}
 	}
 }

@@ -124,7 +124,7 @@ func renderSource(f io.ReadSeeker, size int64, width, height int, useExif bool, 
 	}
 	dst := image.NewRGBA(image.Rect(0, 0, pw, ph))
 	draw.Draw(dst, dst.Bounds(), image.NewUniform(color.White), image.Point{}, draw.Src)
-	xdraw.CatmullRom.Scale(dst, dst.Bounds(), src, crop, xdraw.Over, nil)
+	scale(dst, src, crop)
 	t := parseProfile(profile)
 	if raw != nil && raw.adobeRGB && profile == nil {
 		t = adobeRGB()
@@ -133,6 +133,42 @@ func renderSource(f io.ReadSeeker, size int64, width, height int, useExif bool, 
 		t.apply(dst)
 	}
 	return orient(dst, o), nil
+}
+
+// maxScaleCells bounds the memory for scaling: the scaler keeps 32 bytes for
+// each column of the result and row of the source.
+const maxScaleCells = 2 << 20
+
+// scale draws a part of an image onto the whole of dst. Thumbnails are made
+// in one go; for a preview of a large photo that would take 200 MB and more,
+// so the width and the height are scaled one after the other, in stripes.
+func scale(dst *image.RGBA, src image.Image, part image.Rectangle) {
+	w, h, rows := dst.Rect.Dx(), dst.Rect.Dy(), part.Dy()
+	if w*rows <= maxScaleCells {
+		xdraw.CatmullRom.Scale(dst, dst.Rect, src, part, xdraw.Over, nil)
+		return
+	}
+	// a scaler keeps its memory for the next stripe of the same size
+	var scaler xdraw.Scaler
+	var last [4]int
+	stripe := func(to *image.RGBA, dr image.Rectangle, from image.Image, sr image.Rectangle, op xdraw.Op) {
+		if size := [4]int{dr.Dx(), dr.Dy(), sr.Dx(), sr.Dy()}; size != last {
+			scaler, last = xdraw.CatmullRom.NewScaler(size[0], size[1], size[2], size[3]), size
+		}
+		scaler.Scale(to, dr, from, sr, op, nil)
+	}
+	narrow := image.NewRGBA(image.Rect(0, 0, w, rows))
+	step := max(maxScaleCells/2/w, 1)
+	for y := 0; y < rows; y += step {
+		end := min(y+step, rows)
+		stripe(narrow, image.Rect(0, y, w, end), src,
+			image.Rect(part.Min.X, part.Min.Y+y, part.Max.X, part.Min.Y+end), xdraw.Src)
+	}
+	step = max(maxScaleCells/2/rows, 1)
+	for x := 0; x < w; x += step {
+		end := min(x+step, w)
+		stripe(dst, image.Rect(x, 0, end, h).Add(dst.Rect.Min), narrow, image.Rect(x, 0, end, rows), xdraw.Over)
+	}
 }
 
 // isCMYK reports whether a file is a JPEG for printing.

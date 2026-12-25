@@ -32,6 +32,7 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   and as thumbnails, with the JPEG image that the camera stored in the file. The
   raw data is not developed, and no other program is needed. If you have your own
   lists of types, add `img-raw` to `thumbnails.img` and `preview-img.types`.
+- Need less memory to scale large images for the preview.
 - The lists of a package, like its dependencies, always start closed. Before,
   they were open if they had up to 12 entries.
 - Hide the scroll bars of previews until they are used, except the ones of PDF
