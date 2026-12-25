@@ -4,6 +4,13 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Security: remove forms, input fields, and buttons from Markdown files, in the
+  preview and in custom headers and footers. A file could show a login form that
+  sends the password of a visitor to another server. The checkboxes of task
+  lists stay. Custom headers and footers of HTML can still have forms.
+
 ## 0.8.0 - 2026-12-25
 
 - Make the page accessible: every control works with the keyboard and shows the

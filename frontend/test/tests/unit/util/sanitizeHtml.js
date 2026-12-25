@@ -54,3 +54,27 @@ test('util.sanitizeHtml() drops style attributes only when strict', () => {
     assert.ok(!strict.includes('style'), 'strict removes inline styles');
     assert.ok(strict.includes('cover') && strict.includes('<b>x</b>'), 'strict keeps the content');
 });
+
+test('util.sanitizeHtml() drops forms only when strict', () => {
+    const task = '<ul><li><input checked="" disabled="" type="checkbox"> done</li></ul>';
+    const dirty = [
+        '<form action="https://example.com/login"><label>Password <input type="password"></label>',
+        '<input><input type="submit" value="Send"><input type="image" src="https://example.com/x.png">',
+        '<input type="checkbox"><button>Log in</button><textarea>area</textarea>',
+        '<select><option>one</option></select></form><dialog open>window</dialog>',
+        task
+    ].join('');
+    const count = html => {
+        const el = global.window.document.createElement('div');
+        el.innerHTML = html;
+        return el.querySelectorAll('form, input, button, textarea, select, option, dialog').length;
+    };
+
+    const strict = sanitizeHtml(dirty, true);
+    assert.equal(count(strict), 1, 'strict keeps only the checkbox of the task list');
+    assert.ok(strict.includes('type="checkbox"') && strict.includes('disabled') && strict.includes('done'), 'that one is there');
+    assert.ok(!strict.includes('example.com'), 'no address of the form is left');
+    assert.ok(strict.includes('Password') && strict.includes('Log in'), 'the text stays');
+
+    assert.ok(count(sanitizeHtml(dirty)) > 5, 'a custom HTML header can have a form');
+});

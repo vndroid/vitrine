@@ -28,3 +28,11 @@ test('util.renderCustomHtml() keeps inline styles of HTML, not of Markdown', () 
     assert.ok(!markdown.includes('style'), 'Markdown has no styles at all');
     assert.ok(markdown.includes('centered'), 'but keeps its text');
 });
+
+test('util.renderCustomHtml() has task lists but no forms in Markdown', () => {
+    const form = '<form action="/x"><input type="password"><button>go</button></form>';
+    const markdown = renderCustomHtml(`- [x] done\n- [ ] open\n\n${form}`, 'md');
+    assert.equal(markdown.match(/<input/g).length, 2, 'the two checkboxes');
+    assert.ok(!markdown.includes('<form') && !markdown.includes('<button') && !markdown.includes('password'), 'no form');
+    assert.ok(renderCustomHtml(form, 'html').includes('<form'), 'HTML keeps it');
+});
