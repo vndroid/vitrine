@@ -3,10 +3,8 @@
 package auth
 
 import (
-	"crypto/sha512"
 	"crypto/subtle"
 	"encoding/base64"
-	"encoding/hex"
 	"fmt"
 	"regexp"
 	"strings"
@@ -21,36 +19,22 @@ var bcryptCost = 12
 // MaxPasswordLength bounds the work spent on a login attempt.
 const MaxPasswordLength = 1024
 
-// emptySHA512 is the SHA512 of the empty string, the former h5fs preset
-// that means "no password".
-const emptySHA512 = "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
-
 var (
 	sha512HexRe = regexp.MustCompile(`^[0-9a-fA-F]{128}$`)
 	argon2Re    = regexp.MustCompile(`^\$(argon2id|argon2i)\$v=19\$m=(\d+),t=(\d+),p=(\d+)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$`)
 )
 
-// LoginEnabled reports whether a usable password hash is configured:
-// bcrypt or argon2 (as written by PHP's password_hash) or a SHA512 hex
-// digest; empty or the former preset disable the login.
+// LoginEnabled reports whether a usable password hash is configured: bcrypt
+// or argon2 (as written by PHP's password_hash).
 func LoginEnabled(hash string) bool {
-	if hash == "" || strings.EqualFold(hash, emptySHA512) {
-		return false
-	}
-	return isBcrypt(hash) || argon2Re.MatchString(hash) || sha512HexRe.MatchString(hash)
+	return isBcrypt(hash) || argon2Re.MatchString(hash)
 }
 
-// IsWeakPasswordHash reports whether hash is a plain SHA512 hex digest: it
-// has no salt and one round, so it can be guessed offline very fast. It is
-// still accepted for old configurations.
-func IsWeakPasswordHash(hash string) bool {
-	return sha512HexRe.MatchString(strings.TrimSpace(hash)) && !IsEmptyPasswordHash(hash)
-}
-
-// IsEmptyPasswordHash reports whether hash is the SHA512 of the empty
-// password, the former h5fs preset that disables the login.
-func IsEmptyPasswordHash(hash string) bool {
-	return strings.EqualFold(strings.TrimSpace(hash), emptySHA512)
+// IsSHA512 reports whether hash is a plain SHA512 hex digest. These were
+// accepted up to version 0.6.3; they have no salt and one round, so they can
+// be guessed offline very fast.
+func IsSHA512(hash string) bool {
+	return sha512HexRe.MatchString(hash)
 }
 
 func isBcrypt(hash string) bool {
@@ -63,19 +47,14 @@ func Verify(hash, password string) bool {
 	if !LoginEnabled(hash) || len(password) > MaxPasswordLength {
 		return false
 	}
-	switch {
-	case isBcrypt(hash):
-		// bcrypt only uses the first 72 bytes, like PHP
-		if len(password) > 72 {
-			password = password[:72]
-		}
-		return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) == nil
-	case strings.HasPrefix(hash, "$argon2"):
+	if strings.HasPrefix(hash, "$argon2") {
 		return verifyArgon2(hash, password)
-	default:
-		sum := sha512.Sum512([]byte(password))
-		return subtle.ConstantTimeCompare([]byte(hex.EncodeToString(sum[:])), []byte(strings.ToLower(hash))) == 1
 	}
+	// bcrypt only uses the first 72 bytes, like PHP
+	if len(password) > 72 {
+		password = password[:72]
+	}
+	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) == nil
 }
 
 func verifyArgon2(hash, password string) bool {

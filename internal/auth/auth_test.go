@@ -20,12 +20,9 @@ func init() { bcryptCost = bcrypt.MinCost }
 func TestLoginEnabled(t *testing.T) {
 	for hash, want := range map[string]bool{
 		"":                                  false,
-		emptySHA512:                         false,
-		strings.ToUpper(emptySHA512):        false,
 		"plain":                             false,
 		"$2y$10$abc":                        false, // malformed bcrypt
 		"$2y$10$" + strings.Repeat("a", 53): true,
-		strings.Repeat("ab", 64):            true,
 		"$argon2id$v=19$m=65536,t=4,p=1$c2FsdHNhbHRzYWx0$aGFzaGhhc2hoYXNo": true,
 	} {
 		if got := LoginEnabled(hash); got != want {
@@ -70,14 +67,15 @@ func TestVerifyArgon2(t *testing.T) {
 	}
 }
 
-func TestVerifySHA512(t *testing.T) {
-	sum := sha512.Sum512([]byte("legacy"))
-	h := strings.ToUpper(hex.EncodeToString(sum[:]))
-	if !Verify(h, "legacy") || Verify(h, "other") {
-		t.Error("sha512 verify failed")
-	}
-	if Verify(emptySHA512, "") {
-		t.Error("the former preset must not log in")
+func TestSHA512IsRefused(t *testing.T) {
+	for _, password := range []string{"legacy", ""} {
+		sum := sha512.Sum512([]byte(password))
+		h := hex.EncodeToString(sum[:])
+		for _, h := range []string{h, strings.ToUpper(h)} {
+			if !IsSHA512(h) || LoginEnabled(h) || Verify(h, password) {
+				t.Errorf("SHA512 of %q must not log in", password)
+			}
+		}
 	}
 }
 

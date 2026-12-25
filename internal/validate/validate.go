@@ -275,13 +275,11 @@ func (v *validator) passhash(n *node) {
 	h := strings.TrimSpace(n.value.(string))
 	switch {
 	case h == "":
-	case auth.IsWeakPasswordHash(h):
-		v.add(n, Warning, "passhash", "unsalted SHA512 hash: it can be guessed offline very fast, create a bcrypt hash with \"vitrine passwd\"")
 	case auth.LoginEnabled(h):
-	case auth.IsEmptyPasswordHash(h):
-		v.add(n, Warning, "passhash", "hash of the empty password: the login is disabled")
+	case auth.IsSHA512(h):
+		v.add(n, Error, "passhash", "SHA512 hashes are no longer supported (create a bcrypt hash with \"vitrine passwd\"): the login is disabled")
 	default:
-		v.add(n, Error, "passhash", "not a bcrypt, argon2 or SHA512 hash (create one with \"vitrine passwd\"): the login is disabled")
+		v.add(n, Error, "passhash", "not a bcrypt or argon2 hash (create one with \"vitrine passwd\"): the login is disabled")
 	}
 }
 

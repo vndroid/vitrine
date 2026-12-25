@@ -261,8 +261,7 @@ Then verify your config with `vitrine validate -config <dir>`. Notes:
 - The hash is a plain JSON string in `options.json`. If passing it in a shell
   command, wrap it in single quotes so the `$` characters are not expanded.
 - Hashes produced by PHP's `password_hash()` (bcrypt or argon2) are also
-  accepted. Unsalted SHA-512 hex digests still work for legacy compatibility,
-  but are weak and should be replaced with bcrypt.
+  accepted. Unsalted SHA-512 hex digests are no longer supported.
 - After 5 failed login attempts within 15 minutes, a client is locked out for 15
   minutes. Behind a reverse proxy, make sure `-trusted-proxy` is configured.
 - Changing or removing `passhash` invalidates all active admin sessions as soon

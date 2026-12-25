@@ -6,6 +6,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 ## Unreleased
 
+- **Breaking:** Refuse unsalted SHA-512 hashes as `passhash`. They can be guessed
+  very fast if the configuration leaks. With such a hash, vitrine starts as
+  usual, but the admin login is disabled and `vitrine validate` reports an
+  error. Before the upgrade, create a bcrypt hash with `vitrine passwd`.
 - Show the content of ZIP, 7z, and RAR archives on click: a tree of the folders
   and files in it, with sizes and dates. Before, a click downloaded the
   archive, now the download button is in the bar of the preview. Archives with

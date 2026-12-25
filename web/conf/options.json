@@ -3,13 +3,12 @@
     Password hash.
 
     Hash of the admin password (the admin page is /-/admin). The admin login is disabled as long as
-    no password is set (empty string, or the former preset: the SHA512 hash
-    of the empty string).
+    no password is set (empty string).
 
     Recommended: a bcrypt hash, e.g. generated with
         vitrine passwd
-    Hashes created by PHP's password_hash() (bcrypt or argon2) and plain
-    SHA512 hex digests are still accepted for compatibility with PHP.
+    Hashes created by PHP's password_hash() (bcrypt or argon2) are accepted as
+    well. SHA512 hex digests are not supported any more.
 
     After 5 failed logins within 15 minutes a client is locked out for 15 minutes.
     */
