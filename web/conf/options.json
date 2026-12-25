@@ -271,7 +271,9 @@
       If the browser can't show an image, the server sends a JPEG image of it
         with a width of up to 1920 pixels, for the types it converts with
         ImageMagick (see "thumbnails"). So you can add img-heic, img-tiff,
-        x-psd, ... here. They have to be in "thumbnails.img" as well
+        x-psd, ... here. They have to be in "thumbnails.img" as well.
+      RAW photos (img-raw) are shown with the JPEG image that the camera stored
+        in the file, this needs no ImageMagick but the type in "thumbnails.img"
     - size: number, sample size, or false for original size. With a size the
         server always sends a JPEG image of this width
     */
@@ -490,7 +492,9 @@
         img-heic, img-ico, img-jp2, img-jxl, img-tga, img-tiff and x-psd are
         converted with ImageMagick (the Docker image has the coders; elsewhere
         they need ImageMagick 7 with the matching support). Sources larger than
-        256 MiB are skipped; transparent areas become white
+        256 MiB are skipped; transparent areas become white. img-raw uses the
+        JPEG image that the camera stored in the file, the raw data itself is
+        not developed. A few files have none and get no thumbnail
     - mov: array of strings, file types captured with ffmpeg, supported:
         vid-avi, vid-flv, vid-mkv, vid-mov, vid-mp4, vid-mpg, vid-ts, vid-vob, vid-webm, vid-wmv
     - doc: array of strings, file types captured with ImageMagick, supported:
@@ -515,7 +519,7 @@
     */
     "thumbnails": {
         "enabled": true,
-        "img": ["img-avif", "img-bmp", "img-gif", "img-heic", "img-ico", "img-jp2", "img-jpg", "img-jxl", "img-png", "img-tga", "img-tiff", "img-webp", "x-psd"],
+        "img": ["img-avif", "img-bmp", "img-gif", "img-heic", "img-ico", "img-jp2", "img-jpg", "img-jxl", "img-png", "img-raw", "img-tga", "img-tiff", "img-webp", "x-psd"],
         "mov": ["vid-avi", "vid-flv", "vid-mkv", "vid-mov", "vid-mp4", "vid-mpg", "vid-webm"],
         "doc": ["x-pdf", "x-ps"],
         "delay": 1,

@@ -80,6 +80,7 @@
     "sumChanged": "Die Datei wurde inzwischen geändert, bitte erneut versuchen.",
     "sumFailed": "Die Prüfsumme kann nicht berechnet werden.",
 
+    "imgSmall": "Diese Datei enthält nur ein kleines Bild der Kamera.",
     "txtPart": "Nur der Anfang dieser Datei wird angezeigt. Zum vollständigen Lesen herunterladen.",
 
     "arUnpacked": "Entpackte Größe",

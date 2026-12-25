@@ -10,7 +10,7 @@ const win = global.window;
 const doc = win.document;
 
 // the module reads its settings when it is loaded
-settings['preview-img'] = {enabled: true, size: false, types: ['img-avif', 'img-gif']};
+settings['preview-img'] = {enabled: true, size: false, types: ['img-avif', 'img-gif', 'img-raw']};
 const {default: preview} = await import('../../../../src/js/lib/ext/preview/preview.js');
 await import('../../../../src/js/lib/ext/preview/preview-img.js');
 const overlay = dom('#pv-overlay')[0];
@@ -50,7 +50,7 @@ const open = async (label, {drawn = [], blank = [], thumb = null}) => {
     doc.body.innerHTML = '<ul id="items"></ul>';
     doc.body.appendChild(overlay);
     const $view = dom('<li class="item"><a href="#"></a></li>').appTo('#items');
-    const item = {label, type: 'img-' + label.split('.').pop(), absHref: '/' + label, icon: 'x.svg', $view};
+    const item = {label, type: 'img-' + label.split('.').pop().replace('nef', 'raw'), absHref: '/' + label, icon: 'x.svg', $view};
     $view[0]._item = item;
     event.pub('view.changed', [item], []);
     $view.find('a')[0].click();
@@ -93,4 +93,15 @@ test('ext.preview-img does not ask for types the server does not convert', async
     assert.equal(shown, 'l10n-previewUnsupported');
     assert.deepEqual(requests, []);
     assert.equal((await open('b.gif', {blank: ['/b.gif']})).shown, '/b.gif', 'transparent images stay');
+});
+
+test('ext.preview-img never loads a RAW photo itself', async () => {
+    // drawn: Safari can show some of them
+    const {shown, labels, requests} = await open('a.nef', {drawn: ['/a.nef', '/t.jpg'], thumb: '/t.jpg'});
+    assert.equal(shown, '/t.jpg');
+    assert.equal(labels[1], 'JPEG 0x0', 'the size of the image in the file');
+    assert.equal(labels[2], 'This file only has a small image from the camera.');
+    assert.deepEqual(requests, [{type: 'img', href: '/a.nef', width: 1920, height: 0}]);
+
+    assert.equal((await open('b.nef', {drawn: ['/b.nef']})).shown, 'l10n-previewUnsupported', 'no image in the file');
 });

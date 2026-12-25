@@ -28,6 +28,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Show HTML files inside of vitrine on click, without running their scripts, as
   before in a tab of their own. Set `preview-html.enabled` to `false` to let the
   browser open them as before.
+- Show RAW photos (CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2, PEF, and SRW) on click
+  and as thumbnails, with the JPEG image that the camera stored in the file. The
+  raw data is not developed, and no other program is needed. If you have your own
+  lists of types, add `img-raw` to `thumbnails.img` and `preview-img.types`.
 - The lists of a package, like its dependencies, always start closed. Before,
   they were open if they had up to 12 entries.
 - Hide the scroll bars of previews until they are used, except the ones of PDF

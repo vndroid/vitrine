@@ -80,6 +80,7 @@
     "sumChanged": "A fájl időközben megváltozott, próbálja újra.",
     "sumFailed": "Az ellenőrző összeg nem számítható ki.",
 
+    "imgSmall": "Ez a fájl csak egy kis képet tartalmaz a fényképezőgépből.",
     "txtPart": "Csak a fájl eleje látható. A teljes tartalomhoz töltse le.",
 
     "arUnpacked": "Kicsomagolt méret",

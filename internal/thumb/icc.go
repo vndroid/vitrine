@@ -160,22 +160,8 @@ func parseProfile(data []byte) *colorTransform {
 				toXYZ[row][i] = fixed(xyz[8+4*row:])
 			}
 		}
-		// white must stay white, whatever the rounding and the white point
-		for row := range 3 {
-			sum := toXYZ[row][0] + toXYZ[row][1] + toXYZ[row][2]
-			if sum < 0.5 || sum > 1.5 {
-				return nil
-			}
-			for i := range 3 {
-				toXYZ[row][i] *= whiteD50[row] / sum
-			}
-		}
-		for row := range 3 {
-			for i := range 3 {
-				for k := range 3 {
-					t.matrix[row][i] += xyzToSRGB[row][k] * toXYZ[k][i]
-				}
-			}
+		if !t.setPrimaries(toXYZ) {
+			return nil
 		}
 	default:
 		return nil
@@ -185,6 +171,45 @@ func parseProfile(data []byte) *colorTransform {
 	}
 	return t
 }
+
+// setPrimaries fills in the matrix. White must stay white, whatever the
+// rounding and the white point.
+func (t *colorTransform) setPrimaries(toXYZ [3][3]float64) bool {
+	for row := range 3 {
+		sum := toXYZ[row][0] + toXYZ[row][1] + toXYZ[row][2]
+		if sum < 0.5 || sum > 1.5 {
+			return false
+		}
+		for i := range 3 {
+			toXYZ[row][i] *= whiteD50[row] / sum
+		}
+	}
+	for row := range 3 {
+		for i := range 3 {
+			for k := range 3 {
+				t.matrix[row][i] += xyzToSRGB[row][k] * toXYZ[k][i]
+			}
+		}
+	}
+	return true
+}
+
+// adobeRGB returns the transform of Adobe RGB (1998), for images of cameras
+// that only name their color space.
+var adobeRGB = sync.OnceValue(func() *colorTransform {
+	t := &colorTransform{}
+	for i := range t.curves {
+		for v := range t.curves[i] {
+			t.curves[i][v] = math.Pow(float64(v)/255, 563.0/256)
+		}
+	}
+	t.setPrimaries([3][3]float64{
+		{0.60974, 0.20528, 0.14919},
+		{0.31111, 0.62567, 0.06322},
+		{0.01947, 0.06087, 0.74457},
+	})
+	return t
+})
 
 // fixed reads an s15Fixed16 number.
 func fixed(b []byte) float64 {

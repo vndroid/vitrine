@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"hash/fnv"
+	"image"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -49,7 +50,7 @@ var (
 )
 
 var defaultCategoryTypes = map[string][]string{
-	"img": {"img-avif", "img-bmp", "img-gif", "img-heic", "img-ico", "img-jp2", "img-jpg", "img-jxl", "img-png", "img-tga", "img-tiff", "img-webp", "x-psd"},
+	"img": {"img-avif", "img-bmp", "img-gif", "img-heic", "img-ico", "img-jp2", "img-jpg", "img-jxl", "img-png", "img-raw", "img-tga", "img-tiff", "img-webp", "x-psd"},
 	"mov": {"vid-avi", "vid-flv", "vid-mkv", "vid-mov", "vid-mp4", "vid-mpg", "vid-webm"},
 	"doc": {"x-pdf", "x-ps"},
 }
@@ -263,7 +264,7 @@ func (s *Service) allowedSize(category, fileType string, w, h int) bool {
 		return w == sample
 	}
 	// the preview shows the original, except for the browsers that can't
-	return w == fallbackSample && magickImages[fileType] != ""
+	return w == fallbackSample && (magickImages[fileType] != "" || fileType == rawType)
 }
 
 func (s *Service) category(fileType string) string {
@@ -364,7 +365,7 @@ func (s *Service) thumb(real string, source *os.File, info os.FileInfo, fileType
 				hdr = readHDR(source, info.Size())
 			}
 			captured, ok = s.captureImage(src, format, hdr != nil)
-		} else if isCMYK(source, info.Size()) {
+		} else if fileType != rawType && isCMYK(source, info.Size()) {
 			// Go ignores the profile, use it only without ImageMagick
 			captured, _ = s.captureImage(src, "jpeg", false)
 		}
@@ -397,7 +398,13 @@ func (s *Service) thumb(real string, source *os.File, info os.FileInfo, fileType
 	}
 	// Embedded EXIF thumbnails are used only for thumbnails, not samples.
 	useExif := s.cfg.IsTrue("thumbnails.exif") && height != 0
-	img, err := render(input, width, height, useExif)
+	var img *image.RGBA
+	var err error
+	if fileType == rawType {
+		img, err = renderRaw(source, info.Size(), width, height)
+	} else {
+		img, err = render(input, width, height, useExif)
+	}
 	if err != nil {
 		return "", false
 	}

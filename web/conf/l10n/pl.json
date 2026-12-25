@@ -80,6 +80,7 @@
     "sumChanged": "Plik w międzyczasie się zmienił, spróbuj ponownie.",
     "sumFailed": "Nie można obliczyć sumy kontrolnej.",
 
+    "imgSmall": "Ten plik zawiera tylko mały obraz z aparatu.",
     "txtPart": "Wyświetlany jest tylko początek tego pliku. Pobierz go, aby przeczytać całość.",
 
     "arUnpacked": "Rozmiar po rozpakowaniu",

@@ -80,6 +80,7 @@
     "sumChanged": "Il file è cambiato nel frattempo, riprova.",
     "sumFailed": "Impossibile calcolare il checksum.",
 
+    "imgSmall": "Questo file contiene solo una piccola immagine della fotocamera.",
     "txtPart": "Viene mostrato solo l'inizio di questo file. Scaricarlo per leggerlo tutto.",
 
     "arUnpacked": "Dimensione estratta",

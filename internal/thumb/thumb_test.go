@@ -366,6 +366,7 @@ func TestFallbackSample(t *testing.T) {
 	}{
 		{``, "img-avif", fallbackSample, 0, true},
 		{``, "img-heic", fallbackSample, 0, true},
+		{``, "img-raw", fallbackSample, 0, true},
 		{``, "img-avif", fallbackSample, fallbackSample, false},
 		{``, "img-avif", fallbackSample - 1, 0, false},
 		{``, "img-png", fallbackSample, 0, false},
@@ -798,7 +799,7 @@ func TestRunExpiry(t *testing.T) {
 // in the default list but in neither place never gets a thumbnail (ICO was
 // once like that).
 func TestDefaultImageTypesAreDecodable(t *testing.T) {
-	goDecoded := map[string]bool{"img-bmp": true, "img-gif": true, "img-jpg": true, "img-png": true, "img-webp": true}
+	goDecoded := map[string]bool{rawType: true, "img-bmp": true, "img-gif": true, "img-jpg": true, "img-png": true, "img-webp": true}
 	for _, typ := range defaultCategoryTypes["img"] {
 		_, magick := magickImages[typ]
 		if !goDecoded[typ] && !magick {

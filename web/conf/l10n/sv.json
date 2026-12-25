@@ -80,6 +80,7 @@
     "sumChanged": "Filen ändrades under tiden, försök igen.",
     "sumFailed": "Kontrollsumman kan inte beräknas.",
 
+    "imgSmall": "Den här filen har bara en liten bild från kameran.",
     "txtPart": "Endast början av den här filen visas. Ladda ner den för att läsa allt.",
 
     "arUnpacked": "Uppackad storlek",

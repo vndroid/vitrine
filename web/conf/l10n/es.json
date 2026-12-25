@@ -80,6 +80,7 @@
     "sumChanged": "El archivo ha cambiado mientras tanto, inténtelo de nuevo.",
     "sumFailed": "No se puede calcular la suma de verificación.",
 
+    "imgSmall": "Este archivo solo tiene una imagen pequeña de la cámara.",
     "txtPart": "Solo se muestra el principio de este archivo. Descárguelo para leerlo completo.",
 
     "arUnpacked": "Tamaño descomprimido",

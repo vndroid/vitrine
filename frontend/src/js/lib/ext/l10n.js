@@ -97,6 +97,7 @@ const defaultTranslations = {
     sumChanged: 'The file changed in the meantime, try again.',
     sumFailed: 'The checksum can\'t be calculated.',
 
+    imgSmall: 'This file only has a small image from the camera.',
     txtPart: 'Only the beginning of this file is shown. Download it to read all of it.',
 
     arUnpacked: 'Unpacked size',

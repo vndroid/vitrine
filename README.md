@@ -36,9 +36,14 @@ self-contained server that serves files directly.
   SHA-256 of the file and the command to compare it with your download. The same
   value means that the download is complete, not that you can trust the file. The
   server reads the whole file for it. Disable it with `checksum.enabled`.
+- **RAW photos:** Click a CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2, PEF, or SRW
+  file to see it without a special program. vitrine shows the JPEG image that the
+  camera stored in the file, it does not develop the raw data. Some old cameras
+  only stored a small image, and a few files have none.
 - **Thumbnail generation & caching:** Generate thumbnails for images (natively
   for JPEG, PNG, GIF, BMP, and WebP; via ImageMagick for AVIF, HEIC, TIFF, PSD,
-  ICO, JPEG 2000, JPEG XL, and TGA; EXIF-orientation aware), videos (`ffmpeg`),
+  ICO, JPEG 2000, JPEG XL, and TGA; EXIF-orientation aware), RAW photos (the
+  JPEG image that the camera stored in them), videos (`ffmpeg`),
   and PDF/PostScript files (ImageMagick and Ghostscript). Cached thumbnails are
   bounded by total size (`thumbnails.maxCacheSize`) and can optionally expire
   after a configurable period of inactivity (`thumbnails.maxCacheTime`).

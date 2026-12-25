@@ -80,6 +80,7 @@
     "sumChanged": "Le fichier a changé entre-temps, réessayez.",
     "sumFailed": "La somme de contrôle ne peut pas être calculée.",
 
+    "imgSmall": "Ce fichier ne contient qu'une petite image de l'appareil photo.",
     "txtPart": "Seul le début de ce fichier est affiché. Téléchargez-le pour le lire en entier.",
 
     "arUnpacked": "Taille décompressée",

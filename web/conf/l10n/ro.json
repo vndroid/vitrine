@@ -80,6 +80,7 @@
     "sumChanged": "Fișierul s-a schimbat între timp, încercați din nou.",
     "sumFailed": "Suma de control nu poate fi calculată.",
 
+    "imgSmall": "Acest fișier conține doar o imagine mică de la cameră.",
     "txtPart": "Este afișat doar începutul acestui fișier. Descărcați-l pentru a-l citi în întregime.",
 
     "arUnpacked": "Dimensiunea dezarhivată",

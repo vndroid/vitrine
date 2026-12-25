@@ -1,5 +1,6 @@
 import util from '../../util/index.js';
 import server from '../../server.js';
+import event from '../../core/event.js';
 import allsettings from '../../core/settings.js';
 import preview from './preview.js';
 const {dom, includes} = util;
@@ -12,6 +13,12 @@ const settings = Object.assign({
     types: []
 }, allsettings['preview-img']);
 const tpl = '<img id="pv-content-img"/>';
+const smallTpl = '<li role="none" class="bar-left bar-label"><span class="l10n-imgSmall"></span></li>';
+
+// Browsers can't show RAW photos. The server sends the JPEG image that the
+// camera stored in the file (raw.go), some old ones only stored a small one.
+const rawType = 'img-raw';
+const smallRaw = 800;
 
 const updateGui = () => {
     const el = dom('#pv-content-img')[0];
@@ -22,13 +29,21 @@ const updateGui = () => {
     const elW = el.offsetWidth;
 
     const labels = [preview.item.label];
-    if (!dom(el).hasCls('sample')) {
-        const elNW = el.naturalWidth;
-        const elNH = el.naturalHeight;
+    const isRaw = preview.item.type === rawType;
+    const elNW = el.naturalWidth;
+    const elNH = el.naturalHeight;
+    if (isRaw) {
+        labels.push(`JPEG ${elNW}x${elNH}`);
+    } else if (!dom(el).hasCls('sample')) {
         labels.push(String(elNW) + 'x' + String(elNH));
         labels.push(String((100 * elW / elNW).toFixed(0)) + '%');
     }
     preview.setLabels(labels);
+    if (isRaw && Math.max(elNW, elNH) < smallRaw) {
+        const $small = dom(smallTpl);
+        $small.appTo('#pv-buttons');
+        event.pub('l10n.refresh', $small);
+    }
 };
 
 // how often to ask a server that is busy (33 seconds)
@@ -94,6 +109,7 @@ const loadImage = (href, isChecked) => new Promise(resolve => {
 });
 
 const load = item => {
+    const isRaw = item.type === rawType;
     const isConverted = includes(convertedTypes, item.type);
     const isWanted = () => preview.item === item;
     const original = () => isWanted() ? loadImage(item.absHref, isConverted) : null;
@@ -103,8 +119,8 @@ const load = item => {
 
     // without a sample (e.g. too large to scale) show the original
     return Promise.resolve(settings.size ? sample(settings.size) : null)
-        .then($el => $el || original())
-        .then($el => $el || !isConverted || settings.size ? $el : sample(fallbackSize))
+        .then($el => $el || isRaw ? $el : original()) // don't load a RAW file for nothing
+        .then($el => $el || !(isConverted || isRaw) || settings.size ? $el : sample(fallbackSize))
         .then($el => $el ? $el.attr('alt', item.label) : preview.unsupported(item));
 };
 

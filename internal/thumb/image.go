@@ -38,7 +38,16 @@ var errSource = errors.New("thumb: unsupported or too large image")
 // aspect ratio.
 func render(f *os.File, width, height int, useExif bool) (*image.RGBA, error) {
 	fi, err := f.Stat()
-	if err != nil || fi.Size() <= 0 || fi.Size() > maxSourceBytes {
+	if err != nil {
+		return nil, errSource
+	}
+	return renderSource(f, fi.Size(), width, height, useExif, nil)
+}
+
+// renderSource is render for a file or a part of one. raw is set for the
+// preview of a RAW file.
+func renderSource(f io.ReadSeeker, size int64, width, height int, useExif bool, raw *rawInfo) (*image.RGBA, error) {
+	if size <= 0 || size > maxSourceBytes {
 		return nil, errSource
 	}
 	cfg, format, err := image.DecodeConfig(f)
@@ -58,6 +67,9 @@ func render(f *os.File, width, height int, useExif bool) (*image.RGBA, error) {
 		o, profile = info.orientation, info.profile
 		if useExif && height != 0 && info.thumb != nil {
 			src = embeddedThumb(info, cfg, width, height)
+		}
+		if raw != nil {
+			o = raw.orientationOf(o, cfg)
 		}
 	} else {
 		profile = embeddedProfile(f, format)
@@ -113,7 +125,11 @@ func render(f *os.File, width, height int, useExif bool) (*image.RGBA, error) {
 	dst := image.NewRGBA(image.Rect(0, 0, pw, ph))
 	draw.Draw(dst, dst.Bounds(), image.NewUniform(color.White), image.Point{}, draw.Src)
 	xdraw.CatmullRom.Scale(dst, dst.Bounds(), src, crop, xdraw.Over, nil)
-	if t := parseProfile(profile); t != nil {
+	t := parseProfile(profile)
+	if raw != nil && raw.adobeRGB && profile == nil {
+		t = adobeRGB()
+	}
+	if t != nil {
 		t.apply(dst)
 	}
 	return orient(dst, o), nil
