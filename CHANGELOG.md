@@ -34,6 +34,7 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Show the names of the buttons in the top bar and in the menu when the mouse is
   over them or the keyboard focuses them, like in the previews. Set
   `view.tooltips` to `false` to switch them off, also in the previews.
+- Move the language to the end of the menu.
 - Better layout of Markdown files in the preview: tables have borders, and
   headings, lists, and quotes have more space.
 
