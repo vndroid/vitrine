@@ -312,9 +312,9 @@ func TestThumbnailsAreSRGB(t *testing.T) {
 	}
 }
 
-// The images of ImageMagick keep their profile until they are rendered, and
-// nothing else of their metadata.
-func TestMagickKeepsTheProfile(t *testing.T) {
+// ImageMagick converts the colors by the profile and keeps nothing else of the
+// metadata.
+func TestMagickUsesTheProfile(t *testing.T) {
 	if _, err := exec.LookPath("magick"); err != nil {
 		t.Skip("ImageMagick not installed")
 	}
@@ -343,7 +343,7 @@ func TestMagickKeepsTheProfile(t *testing.T) {
 			continue
 		}
 		src := openSource(t, p)
-		capture, ok := s.captureImage(src, magickImages[s.cfg.FileType(c.name)])
+		capture, ok := s.captureImage(src, magickImages[s.cfg.FileType(c.name)], false)
 		if !ok {
 			t.Errorf("%s: conversion failed", c.name)
 			continue
@@ -362,6 +362,52 @@ func TestMagickKeepsTheProfile(t *testing.T) {
 		}
 		if got := img.RGBAAt(16, 16); !closeTo(got, c.want, 6) {
 			t.Errorf("%s = %v, want %v (profile kept: %v)", c.name, got, c.want, bytes.Contains(data, []byte("ICC_PROFILE")))
+		}
+	}
+}
+
+// CMYK images are converted by their profile, also JPEGs, which Go can decode.
+func TestCMYK(t *testing.T) {
+	const cmyk = "/usr/share/ghostscript/iccprofiles/default_cmyk.icc"
+	if _, err := os.Stat(cmyk); err != nil {
+		t.Skip("no CMYK profile")
+	}
+	if _, err := exec.LookPath("magick"); err != nil {
+		t.Skip("ImageMagick not installed")
+	}
+	s, root := service(t, "")
+	srgb := filepath.Join(t.TempDir(), "srgb.icc")
+	writeFile(t, srgb, srgbProfile())
+	for _, name := range []string{"a.jpg", "b.tiff", "c.psd"} {
+		p := filepath.Join(root, name)
+		if out, err := exec.Command("magick", "-size", "300x300", "xc:rgb(180,110,70)", "-profile", srgb, "-black-point-compensation", "-profile", cmyk, "-quality", "95", p).CombinedOutput(); err != nil {
+			t.Fatalf("%s: %s", name, out)
+		}
+		for _, hasMagick := range []bool{false, true} {
+			s.hasCmd = func(string) bool { return hasMagick }
+			src := openSource(t, p)
+			if name == "a.jpg" && !isCMYK(src.file, src.info.Size()) {
+				t.Fatal("a.jpg is not CMYK")
+			}
+			got, ok := s.thumb(p, src.file, src.info, s.cfg.FileType(name), "img", 240, 240)
+			if !hasMagick {
+				if ok != (name == "a.jpg") {
+					t.Errorf("%s without ImageMagick: %v", name, ok)
+				}
+				os.Remove(filepath.Join(s.dir, got))
+				continue
+			}
+			if !ok {
+				t.Errorf("%s: no thumbnail", name)
+				continue
+			}
+			img, err := renderPath(filepath.Join(s.dir, got), 32, 32, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if c := img.RGBAAt(16, 16); !closeTo(c, color.RGBA{180, 110, 70, 255}, 8) {
+				t.Errorf("%s = %v", name, c)
+			}
 		}
 	}
 }

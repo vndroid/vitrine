@@ -14,8 +14,8 @@ import (
 // Color profiles: photos of many cameras and phones are not stored in sRGB
 // (Display P3, Adobe RGB, ...), but thumbnails have no profile and are shown
 // as sRGB. The usual RGB profiles (three primaries and a curve for each) are
-// converted; tables (CMYK, scanners, printers) are not, such an image keeps
-// its numbers.
+// converted; tables (scanners, printers) are not, such an image keeps its
+// numbers. ImageMagick knows them, it converts CMYK and what Go can't decode.
 
 // maxProfileBytes bounds an ICC profile; the ones that are converted have a
 // few kilobytes.

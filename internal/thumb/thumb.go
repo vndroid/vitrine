@@ -355,11 +355,18 @@ func (s *Service) thumb(real string, source *os.File, info os.FileInfo, fileType
 	// Finish any conversion before taking the thumbnail lock. A capture and
 	// a thumbnail can hash to the same lock stripe.
 	var captured string
+	var hdr *hdrColors
 	ok := true
 	switch category {
 	case "img":
 		if format, convert := magickImages[fileType]; convert {
-			captured, ok = s.captureImage(src, format)
+			if format == "avif" || format == "heic" {
+				hdr = readHDR(source, info.Size())
+			}
+			captured, ok = s.captureImage(src, format, hdr != nil)
+		} else if isCMYK(source, info.Size()) {
+			// Go ignores the profile, use it only without ImageMagick
+			captured, _ = s.captureImage(src, "jpeg", false)
 		}
 	case "mov":
 		captured, ok = s.captureMov(src, fileType)
@@ -393,6 +400,9 @@ func (s *Service) thumb(real string, source *os.File, info os.FileInfo, fileType
 	img, err := render(input, width, height, useExif)
 	if err != nil {
 		return "", false
+	}
+	if hdr != nil {
+		hdr.apply(img)
 	}
 	current, err := source.Stat()
 	if err != nil || !sameSource(current, info) {
@@ -432,10 +442,10 @@ func (s *Service) captureMov(src checkedSource, fileType string) (string, bool) 
 }
 
 // captureImage converts images Go can't decode (AVIF, HEIC, ICO, JPEG 2000,
-// JPEG XL, TGA, TIFF, PSD) to JPEG with ImageMagick. Transparent areas
-// become white, CMYK is converted to sRGB. Of the metadata only the color
-// profile is kept: render converts the colors.
-func (s *Service) captureImage(src checkedSource, format string) (string, bool) {
+// JPEG XL, TGA, TIFF, PSD, CMYK JPEG) to JPEG with ImageMagick. Transparent
+// areas become white, and the colors are converted to sRGB by the profile of
+// the image. The colors of an HDR image stay as they are, see hdrColors.
+func (s *Service) captureImage(src checkedSource, format string, isHDR bool) (string, bool) {
 	if src.info.Size() > maxMagickSourceBytes || !s.hasCmd("magick") {
 		return "", false
 	}
@@ -443,10 +453,22 @@ func (s *Service) captureImage(src checkedSource, format string) (string, bool) 
 		// an explicit coder: the input is never auto-detected from its content
 		in := format + ":" + path + "[0]"
 		resize := fmt.Sprintf("%dx%d>", maxThumbDimension, maxThumbDimension)
-		args := append([]string{"magick"}, magickLimits...)
-		args = append(args, in, "-auto-orient", "-colorspace", "sRGB", "-background", "white", "-alpha", "remove", "-alpha", "off",
-			"-resize", resize, "-quality", "90", "+profile", "!icc,*", "+set", "comment", "jpg:"+dest)
-		return [][]string{args}
+		command := func(keep string, convert ...string) []string {
+			args := append([]string{"magick"}, magickLimits...)
+			args = append(append(args, in, "-auto-orient", "-resize", resize), convert...)
+			return append(args, "-colorspace", "sRGB", "-background", "white", "-alpha", "remove", "-alpha", "off",
+				"-quality", "90", "+profile", keep, "+set", "comment", "jpg:"+dest)
+		}
+		if isHDR {
+			return [][]string{command("*")}
+		}
+		// without the conversion, for example because the profile is broken:
+		// render uses the profile if it can
+		plain := command("!icc,*")
+		if profile := s.srgbFile(); profile != "" {
+			return [][]string{command("!icc,*", "-profile", profile), plain}
+		}
+		return [][]string{plain}
 	})
 }
 

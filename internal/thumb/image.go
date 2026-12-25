@@ -119,6 +119,12 @@ func render(f *os.File, width, height int, useExif bool) (*image.RGBA, error) {
 	return orient(dst, o), nil
 }
 
+// isCMYK reports whether a file is a JPEG for printing.
+func isCMYK(r io.ReaderAt, size int64) bool {
+	cfg, err := jpeg.DecodeConfig(io.NewSectionReader(r, 0, size))
+	return err == nil && cfg.ColorModel == color.CMYKModel
+}
+
 // embeddedThumb decodes the EXIF thumbnail if it covers width x height
 // (no upscaling) and has the aspect ratio of the photo (no black bars).
 func embeddedThumb(info jpegInfo, photo image.Config, width, height int) image.Image {

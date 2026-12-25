@@ -76,6 +76,12 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   rows are moved.
 - Correct "download" in Greek and "parent directory" in Croatian, and add the
   usual date format to Norwegian, Romanian, Serbian, and Turkish.
+- Correct the colors of CMYK images in thumbnails. The color profile of the image
+  was ignored, so they were too bright and garish. This needs ImageMagick, which
+  is part of the Docker image.
+- Correct the brightness of HDR images (AVIF and HEIC with PQ or HLG) in
+  thumbnails, they were gray and pale. The thumbnails of all images are created
+  again once after the upgrade.
 - Wrap long messages of the preview on phones. They were cut off on both sides,
   like the one for Android apps in many languages.
 - Add a new favicon: a round glass case in graphite with a V that carries its

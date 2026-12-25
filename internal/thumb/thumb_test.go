@@ -889,7 +889,7 @@ func TestMagickTransparencyIsWhite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	capture, ok := s.captureImage(checkedSource{sourceID("img", p, info), p, source, info}, "tiff")
+	capture, ok := s.captureImage(checkedSource{sourceID("img", p, info), p, source, info}, "tiff", false)
 	if !ok {
 		t.Fatal("conversion failed")
 	}
