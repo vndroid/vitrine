@@ -14,8 +14,9 @@ func TestAssetsCarryTheVersion(t *testing.T) {
 	for _, target := range []string{"/", "/-/admin"} {
 		body := do(s, "GET", target, "", nil).Body.String()
 		for _, want := range []string{
-			`href="/_vitrine/public/images/favicon/favicon-16-32.ico?v=test"`,
-			`href="/_vitrine/public/images/favicon/favicon-152.png?v=test"`,
+			`href="/_vitrine/public/images/favicon/favicon.ico?v=test"`,
+			`href="/_vitrine/public/images/favicon/favicon.svg?v=test"`,
+			`href="/_vitrine/public/images/favicon/favicon-180.png?v=test"`,
 			`href="/_vitrine/public/css/styles.css?v=test"`,
 			`<script src="/_vitrine/public/js/scripts.js?v=test"`,
 		} {

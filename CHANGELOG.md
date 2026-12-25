@@ -29,6 +29,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   added to `preview-img.types` without setting `preview-img.size`.
 - Wrap long messages of the preview on phones. They were cut off on both sides,
   like the one for Android apps in many languages.
+- Add a new favicon: a round glass case in graphite with a V that carries its
+  shelf. The old one, a gray folder, was hard to see in dark tab bars and had a
+  black background on the home screen of iPhones.
 
 ## 0.6.3 - 2026-12-24
 
