@@ -98,6 +98,7 @@ type Server struct {
 	sessions   *auth.Sessions
 	throttle   *auth.Throttle
 	loginSlots *archive.Slots
+	logins     loginCounts
 	slots      *archive.Slots
 	// thumbCalls limits concurrent thumbnail requests
 	thumbCalls *archive.Slots
@@ -241,10 +242,13 @@ func (s *Server) serveBuiltin(w http.ResponseWriter, r *http.Request, rel string
 	}
 	switch name {
 	case AdminPath, AdminPath + "/":
+		answeredBy(w, handlerPage)
 		s.renderPage(w, r, "info", "")
 	case HealthyPath:
+		answeredBy(w, handlerHealth)
 		s.probe(w, r, http.StatusOK, "vitrine is healthy.\n")
 	case ReadyPath:
+		answeredBy(w, handlerHealth)
 		if s.isReady() {
 			s.probe(w, r, http.StatusOK, "vitrine is ready.\n")
 		} else {
@@ -257,6 +261,7 @@ func (s *Server) serveBuiltin(w http.ResponseWriter, r *http.Request, rel string
 
 // serveReserved serves the frontend and thumbnails.
 func (s *Server) serveReserved(w http.ResponseWriter, r *http.Request, rest string) {
+	answeredBy(w, handlerAsset)
 	name, err := unescape(rest)
 	if err != nil {
 		s.notFound(w)
@@ -279,6 +284,7 @@ func (s *Server) serveReserved(w http.ResponseWriter, r *http.Request, rest stri
 	case strings.HasPrefix(name, "public/"):
 		s.serveAsset(w, r, strings.TrimPrefix(name, "public/"))
 	case strings.HasPrefix(name, "thumbs/"):
+		answeredBy(w, handlerThumbnail)
 		s.serveThumb(w, r, strings.TrimPrefix(name, "thumbs/"))
 	default:
 		s.notFound(w)
@@ -288,6 +294,7 @@ func (s *Server) serveReserved(w http.ResponseWriter, r *http.Request, rest stri
 // serveShared serves the index page or the JSON listing of managed folders,
 // the index file of unmanaged folders and shared files.
 func (s *Server) serveShared(w http.ResponseWriter, r *http.Request, href string) {
+	answeredBy(w, handlerFile)
 	p, err := s.tree.ToPath(href)
 	if err != nil {
 		s.notFound(w)
@@ -316,8 +323,10 @@ func (s *Server) serveShared(w http.ResponseWriter, r *http.Request, href string
 			// the path below the root, so links keep their hrefs
 			w.Header().Set("Vary", "Accept")
 			if wantsJSON(r) {
+				answeredBy(w, handlerListing)
 				s.serveListing(w, p)
 			} else {
+				answeredBy(w, handlerPage)
 				s.renderPage(w, r, "index", p)
 			}
 			return

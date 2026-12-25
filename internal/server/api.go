@@ -254,6 +254,7 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 
 // handleAPI dispatches POST requests.
 func (s *Server) handleAPI(w http.ResponseWriter, r *http.Request) {
+	answeredBy(w, handlerAPI)
 	p, err := parseParams(r)
 	if err != nil {
 		s.apiFail(w, err)
@@ -264,6 +265,7 @@ func (s *Server) handleAPI(w http.ResponseWriter, r *http.Request) {
 		s.apiFail(w, err)
 		return
 	}
+	answeredBy(w, apiHandler(action, p))
 	switch action {
 	case "get":
 		res, err := s.onGet(r, p)

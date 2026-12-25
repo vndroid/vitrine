@@ -38,6 +38,9 @@ type Config struct {
 	mu         sync.Mutex // serializes loading
 	loginCheck func(passhash string) bool
 	cur        atomic.Pointer[snapshot]
+
+	reloadFailed atomic.Bool  // the last attempt to load it
+	loaded       atomic.Int64 // when it was last loaded, in Unix milliseconds
 }
 
 type snapshot struct {
@@ -65,7 +68,14 @@ func Load(dir string, defaults fs.FS) (*Config, error) {
 		return nil, err
 	}
 	c.cur.Store(s)
+	c.loaded.Store(time.Now().UnixMilli())
 	return c, nil
+}
+
+// LastLoad returns when the current configuration was loaded, and whether
+// the files are fine: false if a later attempt failed.
+func (c *Config) LastLoad() (at time.Time, ok bool) {
+	return time.UnixMilli(c.loaded.Load()), !c.reloadFailed.Load()
 }
 
 // Reload reads the configuration again. On errors the current one stays.
@@ -73,9 +83,11 @@ func (c *Config) Reload() error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	s, err := c.load()
+	c.reloadFailed.Store(err != nil)
 	if err != nil {
 		return err
 	}
+	c.loaded.Store(time.Now().UnixMilli())
 	old := c.snap()
 	s.credentialVersion = old.credentialVersion
 	if s.passhash != old.passhash {

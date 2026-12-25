@@ -55,6 +55,8 @@ self-contained server that serves files directly.
   [README files](#readme-files)).
 - **JSON listings:** Scripts can read every folder as JSON (see
   [JSON listing](#json-listing)).
+- **Metrics:** Prometheus can read requests, traffic, thumbnails, and refused
+  operations from an address of its own (see [Metrics](#metrics)).
 - **Localization:** Supports 35 languages.
 - **QR codes:** The info panel shows the address of a file or folder as a QR code.
 - **Admin interface:** Built-in admin page at `/-/admin` protected by bcrypt
@@ -87,6 +89,7 @@ Then open http://localhost:8080/ in your browser.
 | `-follow-symlinks` | `VITRINE_FOLLOW_SYMLINKS` | `false` | Serve symlinks whose targets lie outside the shared root |
 | `-access-log` | `VITRINE_ACCESS_LOG` | `false` | Log every request (client IP, method, path, status, bytes, duration) |
 | `-log-format` | `VITRINE_LOG_FORMAT` | `text` | Log output format (`text` or `json`) |
+| `-metrics-listen` | `VITRINE_METRICS_LISTEN` | | Address and port for Prometheus (see [Metrics](#metrics)), off by default |
 
 Useful commands and flags:
 
@@ -177,6 +180,77 @@ logged.
 The Docker image defines a `HEALTHCHECK` that polls `/-/healthy` every 30
 seconds (respecting `VITRINE_LISTEN` and `VITRINE_BASE_PATH`), so `docker ps`
 reports `healthy` or `unhealthy`.
+
+### Metrics
+
+vitrine can show its metrics to [Prometheus](https://prometheus.io/). They are
+off by default. Give them an address of their own to switch them on:
+
+```sh
+vitrine -root /srv/share -metrics-listen 127.0.0.1:8081
+curl http://127.0.0.1:8081/metrics
+```
+
+The address of the share never shows them, so a reverse proxy cannot make them
+public by accident. The metrics have no password: use an address that only
+Prometheus can reach. With Docker, put both containers into the same network, set
+`VITRINE_METRICS_LISTEN=:8081`, and do not publish the port with `-p`:
+
+```yaml
+scrape_configs:
+  - job_name: vitrine
+    static_configs:
+      - targets: ["vitrine:8081"]
+```
+
+| Metric | Labels | Meaning |
+| --- | --- | --- |
+| `vitrine_http_requests_total` | `handler`, `code` | Finished requests |
+| `vitrine_http_time_to_first_byte_seconds` | `handler` | Histogram of the time until a response starts |
+| `vitrine_http_response_bytes_total` | `handler` | Bytes sent, counted while a download runs |
+| `vitrine_http_requests_in_flight` | | Requests being answered, with running downloads |
+| `vitrine_http_responses_aborted_total` | | Responses not sent completely |
+| `vitrine_operations_in_progress` | `operation` | Expensive operations that are running |
+| `vitrine_operations_refused_total` | `operation` | Expensive operations refused because of the limits |
+| `vitrine_admin_logins_total` | `result` | Logins as `success`, `failure`, or `locked` |
+| `vitrine_thumbnail_requests_total` | `type`, `result` | Thumbnails that were `cached`, `created`, or `failed` |
+| `vitrine_thumbnail_creation_seconds` | `type` | Histogram of the time to create a thumbnail |
+| `vitrine_thumbnails_waiting` | | Thumbnails waiting for others to finish |
+| `vitrine_thumbnail_cache_bytes`, `vitrine_thumbnail_cache_limit_bytes` | | Size of the thumbnail cache and its limit |
+| `vitrine_share_accessible` | | `1` if the shared directory can be read, like `/-/ready` |
+| `vitrine_config_last_reload_successful` | | `0` if a changed config has an error and the previous one is still used |
+| `vitrine_config_last_reload_success_timestamp_seconds` | | When the current config was loaded |
+| `vitrine_build_info` | `version`, `goversion` | Always `1` |
+
+The usual `go_*` and `process_*` metrics for goroutines, memory, CPU time, and
+open files are there, too.
+
+- `handler` is what answered the request: `page`, `listing` (JSON), `file`,
+  `asset` (scripts, styles, icons), `thumbnail`, `package` (tar and zip
+  downloads), `health`, `other`, and `api` with `api_thumbnails`, `api_details`
+  (contents of packages and archives), `api_checksum`, `api_search`, and
+  `api_login` for questions of the page.
+- `code` is the class of the status, like `2xx`. The API answers some errors with
+  the status 200.
+- An aborted response is usually no error: browsers stop a video or a PDF file
+  when they have enough of it.
+- A refused operation is repeated by the page after a moment. Many of them over a
+  long time mean that the limits are too low, or that a client asks too much.
+- A broken file counts as `failed` each time somebody opens its folder.
+
+The metrics never contain paths, file names, or addresses of clients. Use the
+access log to find out which files are downloaded.
+
+Some useful queries:
+
+```promql
+# traffic in bytes per second
+sum(rate(vitrine_http_response_bytes_total[5m]))
+# 95 % of the folder pages start within this time
+histogram_quantile(0.95, sum by (le) (rate(vitrine_http_time_to_first_byte_seconds_bucket{handler="page"}[5m])))
+# share of the thumbnails that came from the cache
+sum(rate(vitrine_thumbnail_requests_total{result="cached"}[1h])) / sum(rate(vitrine_thumbnail_requests_total[1h]))
+```
 
 ### JSON listing
 

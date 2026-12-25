@@ -90,6 +90,8 @@ type Service struct {
 	waiting atomic.Int64 // renders and captures waiting for sem
 	locks   [lockStripes]sync.Mutex
 
+	stats map[string]*Stats // by category, never changed
+
 	usageMu    sync.Mutex
 	usage      int64
 	usageKnown bool
@@ -122,7 +124,8 @@ func New(tr *tree.Tree, cfg *config.Config, cacheDir string, hasCmd func(string)
 	}
 	return &Service{
 		tree: tr, cfg: cfg, dir: dir, hasCmd: hasCmd, log: log,
-		sem: make(chan struct{}, min(runtime.NumCPU(), 4)),
+		sem:   make(chan struct{}, min(runtime.NumCPU(), 4)),
+		stats: map[string]*Stats{"img": {}, "mov": {}, "doc": {}},
 	}, nil
 }
 
@@ -347,12 +350,25 @@ func (s *Service) thumb(real string, source *os.File, info os.FileInfo, fileType
 	path := filepath.Join(s.dir, name)
 	mu := s.lock(name)
 	mu.Lock()
-	if fresh(path) {
-		mu.Unlock()
+	cached := fresh(path)
+	mu.Unlock()
+	stats := s.stats[category]
+	if cached {
+		stats.Cached.Inc()
 		return name, true
 	}
-	mu.Unlock()
+	start := time.Now()
+	if !s.create(src, path, mu, fileType, category, width, height) {
+		stats.Failed.Inc()
+		return "", false
+	}
+	stats.Created.Observe(time.Since(start))
+	return name, true
+}
 
+// create makes the thumbnail at path, which mu locks.
+func (s *Service) create(src checkedSource, path string, mu *sync.Mutex, fileType, category string, width, height int) bool {
+	source, info := src.file, src.info
 	// Finish any conversion before taking the thumbnail lock. A capture and
 	// a thumbnail can hash to the same lock stripe.
 	var captured string
@@ -375,16 +391,16 @@ func (s *Service) thumb(real string, source *os.File, info os.FileInfo, fileType
 		captured, ok = s.captureDoc(src, fileType)
 	}
 	if !ok {
-		return "", false
+		return false
 	}
 
 	mu.Lock()
 	defer mu.Unlock()
 	if fresh(path) {
-		return name, true
+		return true
 	}
 	if !s.reserve() || !s.acquire() {
-		return "", false
+		return false
 	}
 	defer func() { <-s.sem }()
 	input := source
@@ -392,7 +408,7 @@ func (s *Service) thumb(real string, source *os.File, info os.FileInfo, fileType
 		var err error
 		input, err = os.Open(captured)
 		if err != nil {
-			return "", false
+			return false
 		}
 		defer input.Close()
 	}
@@ -406,22 +422,22 @@ func (s *Service) thumb(real string, source *os.File, info os.FileInfo, fileType
 		img, err = render(input, width, height, useExif)
 	}
 	if err != nil {
-		return "", false
+		return false
 	}
 	if hdr != nil {
 		hdr.apply(img)
 	}
 	current, err := source.Stat()
 	if err != nil || !SameSource(current, info) {
-		return "", false
+		return false
 	}
 	old := fileSize(path)
 	if err := writeJPEG(path, img); err != nil {
 		s.log.Warn("write thumbnail", "err", err)
-		return "", false
+		return false
 	}
 	s.add(fileSize(path) - old)
-	return name, true
+	return true
 }
 
 // checkedSource is a source that was opened through the tree.

@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -62,8 +63,8 @@ func main() {
 // serverFlags are the options of "vitrine": the flags, also settable as
 // VITRINE_<NAME> environment variables.
 type serverFlags struct {
-	root, listen, confDir, cacheDir, basePath, logFormat, proxies *string
-	follow, accessLog                                             *bool
+	root, listen, confDir, cacheDir, basePath, logFormat, proxies, metrics *string
+	follow, accessLog                                                      *bool
 }
 
 func newServerFlags() (*flag.FlagSet, *serverFlags) {
@@ -78,6 +79,7 @@ func newServerFlags() (*flag.FlagSet, *serverFlags) {
 		accessLog: fset.Bool("access-log", envBool("ACCESS_LOG"), "log every request (client, method, path, status, bytes, duration)"),
 		logFormat: fset.String("log-format", env("LOG_FORMAT", "text"), `log format, "text" or "json"`),
 		proxies:   fset.String("trusted-proxy", env("TRUSTED_PROXY", ""), "comma separated IPs/CIDRs of reverse proxies whose X-Real-IP, X-Forwarded-For and X-Forwarded-Proto headers are trusted"),
+		metrics:   fset.String("metrics-listen", env("METRICS_LISTEN", ""), "address that serves metrics for Prometheus at /metrics, e.g. 127.0.0.1:8081; without a password, so keep it private (default: off)"),
 	}
 	fset.Usage = func() { printHelp(fset.Output(), fset) }
 	return fset, f
@@ -152,6 +154,15 @@ func run(args []string) error {
 	if *accessLog {
 		handler = srv.AccessLog(srv, log)
 	}
+	if *f.metrics != "" {
+		m := srv.NewMetrics()
+		handler = m.Count(handler)
+		stop, err := serveMetrics(*f.metrics, m, log)
+		if err != nil {
+			return err
+		}
+		defer stop()
+	}
 	httpSrv := &http.Server{
 		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,
@@ -204,6 +215,29 @@ func run(args []string) error {
 	}
 	ln.Wait(shutdownCtx) // slow clients are still receiving
 	return nil
+}
+
+// serveMetrics serves the metrics on their own address until stop is called.
+func serveMetrics(addr string, m http.Handler, log *slog.Logger) (stop func(), err error) {
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		return nil, fmt.Errorf("-metrics-listen: %w", err)
+	}
+	srv := &http.Server{
+		Handler:           m,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       2 * time.Minute,
+		MaxHeaderBytes:    16 << 10,
+	}
+	log.Info("metrics enabled", "listen", ln.Addr().String(), "path", server.MetricsPath)
+	go func() {
+		if err := srv.Serve(ln); !errors.Is(err, http.ErrServerClosed) {
+			log.Error("metrics stopped", "err", err)
+		}
+	}()
+	return func() { srv.Close() }, nil
 }
 
 // passwd reads a password (without echo on a terminal) and prints its

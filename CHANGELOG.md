@@ -21,6 +21,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   search and filter results hide it. Set `readme.enabled` to `false` to switch it
   off. The new text is translated by machine, corrections are welcome. See the
   README.
+- Add metrics for Prometheus: requests, traffic, running and refused operations,
+  thumbnails, and the state of the shared folder and the configuration. They are
+  off by default and have an address of their own, `-metrics-listen` or
+  `VITRINE_METRICS_LISTEN`. See the README.
 - Better layout of Markdown files in the preview: tables have borders, and
   headings, lists, and quotes have more space.
 

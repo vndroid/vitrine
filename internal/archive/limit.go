@@ -5,6 +5,8 @@ import (
 	"io"
 	"sync"
 	"time"
+
+	"github.com/vndroid/vitrine/internal/metrics"
 )
 
 // maxSlots caps "download.maxConcurrent".
@@ -16,6 +18,7 @@ type Slots struct {
 	mu      sync.Mutex
 	active  int
 	clients map[string]int
+	refused metrics.Counter
 }
 
 // NewSlots returns an empty limiter.
@@ -28,6 +31,7 @@ func (s *Slots) Acquire(client string, maxConcurrent, maxPerClient int) (release
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.active >= maxConcurrent || s.clients[client] >= maxPerClient {
+		s.refused.Inc()
 		return nil, false
 	}
 	s.active++
@@ -44,6 +48,16 @@ func (s *Slots) Acquire(client string, maxConcurrent, maxPerClient int) (release
 		})
 	}, true
 }
+
+// Active returns how many slots are taken.
+func (s *Slots) Active() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.active
+}
+
+// Refused returns how often no slot was free.
+func (s *Slots) Refused() uint64 { return s.refused.Value() }
 
 // ErrTooSlow aborts a download that takes too long or is read too slowly.
 var ErrTooSlow = errors.New("archive: download too slow or too long")
