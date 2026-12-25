@@ -548,6 +548,9 @@ const init = () => {
         .on('keydown', dropKeyEvent)
         .on('keypress', dropKeyEvent);
 
+    if (allsettings.view?.tooltips === false) {
+        dom('#pv-bottombar .bar-tip').rm();
+    }
     watchScrollbars(dom('#pv-overlay')[0]);
     dom('#pv-spinner').hide();
     dom('#pv-prev-area').on('click', prev);

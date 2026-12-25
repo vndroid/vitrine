@@ -113,7 +113,7 @@ const blockTpl =
         `<div class="block">
             <h1 class="l10n-language">Language</h1>
             <div class="select">
-                <select id="langs" name="langs" title="language" class="l10n_al-language"/>
+                <select id="langs" name="langs" class="l10n_al-language"/>
             </div>
         </div>`;
 const optionTpl = '<option/>';

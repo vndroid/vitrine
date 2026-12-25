@@ -488,6 +488,13 @@ the names and states of the controls in the language of the page.
 | `Esc` | Close the menu, the search, the filter, or a preview |
 | `←` `→` | Previous or next file in a preview |
 
+Buttons that only have an icon show their name when the mouse is over them or the
+keyboard focuses them. Set `view.tooltips` to `false` to switch this off:
+
+```json
+{"view": {"tooltips": false}}
+```
+
 A preview keeps the focus until it is closed, then the focus goes back to the
 file. The page follows two settings of the system: with more contrast, texts and
 lines get stronger colors, and with reduced motion, nothing fades.

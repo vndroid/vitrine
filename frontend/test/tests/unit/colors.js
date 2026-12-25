@@ -52,7 +52,7 @@ test('texts have the contrast of WCAG AA in both schemes', () => {
             const value = contrast(color(front), color(back));
             assert.ok(value >= least, `${name}: ${front} on ${back} is ${value.toFixed(2)}`);
         });
-        ['back-check', 'back-button'].forEach(back => {
+        ['back-check', 'back-button', 'back-tip'].forEach(back => {
             assert.ok(contrast('#ffffff', color(back)) >= 4.5, `${name}: white on ${back}`);
         });
         const titles = Number((/--opacity-header: ([\d.]+)/).exec(block)[1]);
