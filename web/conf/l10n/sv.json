@@ -1,6 +1,7 @@
 {
     "lang": "svenska",
 
+    "dateFormat": "YYYY-MM-DD HH:mm",
     "details": "detaljerad",
     "download": "ladda ner",
     "previewUnsupported": "Webbläsaren kan inte öppna den här filen.",

@@ -1,6 +1,7 @@
 {
     "lang": "türkçe",
 
+    "dateFormat": "DD.MM.YYYY HH:mm",
     "details": "detaylar",
     "download": "indir",
     "previewUnsupported": "Tarayıcı bu dosyayı açamıyor.",

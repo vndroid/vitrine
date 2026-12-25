@@ -74,6 +74,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Don't lose clicks with `autorefresh`. Each refresh put all rows in again, also
   if nothing had changed, and a click at this moment had no effect. Now only new
   rows are moved.
+- Correct "download" in Greek and "parent directory" in Croatian, and add the
+  usual date format to Norwegian, Romanian, Serbian, and Turkish.
 - Wrap long messages of the preview on phones. They were cut off on both sides,
   like the one for Android apps in many languages.
 - Add a new favicon: a round glass case in graphite with a V that carries its

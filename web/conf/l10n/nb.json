@@ -1,6 +1,7 @@
 {
     "lang": "norwegian",
 
+    "dateFormat": "DD.MM.YYYY HH:mm",
     "details": "detaljer",
     "download": "last ned",
     "previewUnsupported": "Nettleseren kan ikke åpne denne filen.",

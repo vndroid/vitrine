@@ -1,6 +1,7 @@
 {
     "lang": "română",
 
+    "dateFormat": "DD.MM.YYYY HH:mm",
     "details": "detalii",
     "download": "descarcă",
     "previewUnsupported": "Browserul nu poate deschide acest fișier.",

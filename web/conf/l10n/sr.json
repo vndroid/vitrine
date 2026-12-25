@@ -1,6 +1,7 @@
 {
     "lang": "srpski",
 
+    "dateFormat": "DD.MM.YYYY. HH:mm",
     "details": "detalji",
     "download": "download",
     "previewUnsupported": "Pregledač ne može da otvori ovaj fajl.",
