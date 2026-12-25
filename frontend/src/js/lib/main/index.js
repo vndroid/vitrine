@@ -3,7 +3,6 @@ import '../view/colorscheme.js';
 import '../ext/autorefresh.js';
 import '../ext/contextmenu.js';
 import '../ext/crumb.js';
-import '../ext/custom.js';
 import '../ext/download.js';
 import '../ext/filter.js';
 import '../ext/google-analytics.js';

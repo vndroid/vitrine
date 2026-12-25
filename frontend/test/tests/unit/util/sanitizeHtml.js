@@ -31,31 +31,23 @@ test('util.sanitizeHtml() drops style elements, ids and names', () => {
         '<a href="https://example.com/" target="_blank">link</a>'
     ].join('');
 
-    [false, true].forEach(isStrict => {
-        const clean = sanitizeHtml(dirty, isStrict);
-        const mode = isStrict ? 'strict' : 'lenient';
-        assert.ok(!clean.includes('<style'), `${mode}: removes style elements, also in svg`);
-        assert.ok(!(/\sid=/).test(clean), `${mode}: removes id attributes`);
-        assert.ok(!(/\sname=/).test(clean), `${mode}: removes name attributes`);
-        assert.ok(clean.includes('class="keep"'), `${mode}: keeps the class`);
-        assert.ok(clean.includes('href="https://example.com/"'), `${mode}: keeps links`);
-        assert.ok(!clean.includes('target='), `${mode}: removes the target`);
-        assert.ok(clean.includes('<p>text</p>') && clean.includes('<p>more</p>'), `${mode}: keeps the text around a style element`);
-    });
+    const clean = sanitizeHtml(dirty);
+    assert.ok(!clean.includes('<style'), 'removes style elements, also in svg');
+    assert.ok(!(/\sid=/).test(clean), 'removes id attributes');
+    assert.ok(!(/\sname=/).test(clean), 'removes name attributes');
+    assert.ok(clean.includes('class="keep"'), 'keeps the class');
+    assert.ok(clean.includes('href="https://example.com/"'), 'keeps links');
+    assert.ok(!clean.includes('target='), 'removes the target');
+    assert.ok(clean.includes('<p>text</p>') && clean.includes('<p>more</p>'), 'keeps the text around a style element');
 });
 
-test('util.sanitizeHtml() drops style attributes only when strict', () => {
-    const dirty = '<div style="position:fixed;inset:0;background:red">cover</div><b style="color:red">x</b>';
-
-    const lenient = sanitizeHtml(dirty);
-    assert.ok(lenient.includes('style="position:fixed;inset:0;background:red"'), 'lenient keeps inline styles');
-
-    const strict = sanitizeHtml(dirty, true);
-    assert.ok(!strict.includes('style'), 'strict removes inline styles');
-    assert.ok(strict.includes('cover') && strict.includes('<b>x</b>'), 'strict keeps the content');
+test('util.sanitizeHtml() drops style attributes', () => {
+    const clean = sanitizeHtml('<div style="position:fixed;inset:0;background:red">cover</div><b style="color:red">x</b>');
+    assert.ok(!clean.includes('style'), 'removes inline styles');
+    assert.ok(clean.includes('cover') && clean.includes('<b>x</b>'), 'keeps the content');
 });
 
-test('util.sanitizeHtml() drops forms only when strict', () => {
+test('util.sanitizeHtml() drops forms', () => {
     const task = '<ul><li><input checked="" disabled="" type="checkbox"> done</li></ul>';
     const dirty = [
         '<form action="https://example.com/login"><label>Password <input type="password"></label>',
@@ -70,11 +62,9 @@ test('util.sanitizeHtml() drops forms only when strict', () => {
         return el.querySelectorAll('form, input, button, textarea, select, option, dialog').length;
     };
 
-    const strict = sanitizeHtml(dirty, true);
-    assert.equal(count(strict), 1, 'strict keeps only the checkbox of the task list');
-    assert.ok(strict.includes('type="checkbox"') && strict.includes('disabled') && strict.includes('done'), 'that one is there');
-    assert.ok(!strict.includes('example.com'), 'no address of the form is left');
-    assert.ok(strict.includes('Password') && strict.includes('Log in'), 'the text stays');
-
-    assert.ok(count(sanitizeHtml(dirty)) > 5, 'a custom HTML header can have a form');
+    const clean = sanitizeHtml(dirty);
+    assert.equal(count(clean), 1, 'keeps only the checkbox of the task list');
+    assert.ok(clean.includes('type="checkbox"') && clean.includes('disabled') && clean.includes('done'), 'that one is there');
+    assert.ok(!clean.includes('example.com'), 'no address of the form is left');
+    assert.ok(clean.includes('Password') && clean.includes('Log in'), 'the text stays');
 });

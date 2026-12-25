@@ -55,8 +55,8 @@ self-contained server that serves files directly.
   [README files](#readme-files)).
 - **JSON listings:** Scripts can read every folder as JSON (see
   [JSON listing](#json-listing)).
-- **Customization & localization:** Supports custom per-folder headers and
-  footers, 35 languages, and QR code generation.
+- **Localization:** Supports 35 languages.
+- **QR codes:** The info panel shows the address of a file or folder as a QR code.
 - **Admin interface:** Built-in admin page at `/-/admin` protected by bcrypt
   authentication and rate limiting.
 
@@ -324,7 +324,7 @@ For example, to always show light pages:
 {"view": {"colorSchemes": ["light"]}}
 ```
 
-Custom headers, footers, and stylesheets have to work on a dark background too.
+Stylesheets of your own have to work on a dark background too.
 Leave the text color alone, or set one for each scheme with the CSS function
 `light-dark()`, e.g., `color: light-dark(#b00020, #ff8a80)`. Printed pages are
 always light.
@@ -428,18 +428,17 @@ list is narrower than 480 px, and the size too when it is narrower than 320 px.
 - **Verified thumbnail sources:** Thumbnails are also generated from the
   verified file descriptor directly on Linux and macOS, rather than reopening by
   path (on other platforms, they are opened by path and discarded if the source
-  file changed in the meantime). Custom headers and footers larger than 1 MiB
-  are ignored.
+  file changed in the meantime).
 - **Thumbnail access control:** Cached thumbnails are only served while their
   source file remains servable. If a source file is deleted, hidden, or moved
   into an unlisted folder, its thumbnail is no longer served. After a server
   restart, thumbnails become servable again once requested by a directory
   listing.
-- **HTML/Markdown sanitization:** Markdown files and custom HTML headers are
-  sanitized with DOMPurify, stripping `<style>` elements as well as `id` and
-  `name` attributes. Markdown also loses inline `style` attributes, forms, input
-  fields, and buttons, so that a file can't ask for a password. A `README.md`
-  below a list doesn't load anything from other servers either.
+- **Markdown sanitization:** Markdown files are sanitized with DOMPurify. They
+  lose scripts, `<style>` elements, and `style`, `id`, and `name` attributes, as
+  well as forms, input fields, and buttons, so that a file can't ask for a
+  password. A `README.md` below a list doesn't load anything from other servers
+  either.
 - **Package metadata:** Only the start of an `.rpm`, `.deb`, or `.apk` file is
   parsed, with limits on everything that is read, unpacked, and returned.
   Nothing in a package is executed, and its values are shown as plain text.

@@ -1,10 +1,8 @@
 package tree
 
 import (
-	"bytes"
 	"encoding/json"
 	"io"
-	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -389,20 +387,6 @@ func TestSearchContinuesAfterDeepBranch(t *testing.T) {
 	}
 }
 
-func TestCustom(t *testing.T) {
-	tr, _ := fixture(t)
-	c := tr.Custom("/sub/")
-	if c.Header.Content == nil || *c.Header.Content != "# header" || *c.Header.Type != "md" {
-		t.Errorf("header = %+v", c.Header)
-	}
-	if c.Footer.Content == nil || *c.Footer.Type != "html" {
-		t.Errorf("footer = %+v", c.Footer)
-	}
-	if c := tr.Custom("/"); c.Footer.Content != nil {
-		t.Error("root has no footer")
-	}
-}
-
 func TestNormalizeBase(t *testing.T) {
 	for in, want := range map[string]string{
 		"": "", "/": "", "files": "/files", "/files/": "/files", "//a//b/": "/a/b", "/my files": "/my%20files",
@@ -588,34 +572,5 @@ func TestLinkToHiddenShowsOwnMetadata(t *testing.T) {
 				t.Error("a link to a visible folder must stay a folder")
 			}
 		}
-	}
-}
-
-func TestCustomFileSizeLimit(t *testing.T) {
-	tr, root := fixture(t)
-	file := filepath.Join(root, "sub", "_vitrine.header.html")
-	if err := os.WriteFile(file, make([]byte, maxCustomBytes+1), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	custom := tr.Custom("/sub/")
-	if custom.Header.Content == nil || *custom.Header.Content != "# header" {
-		t.Fatal("oversized customization should fall back to the parent")
-	}
-}
-
-// An oversized custom file is ignored and logged once.
-func TestLargeCustomIsLoggedOnce(t *testing.T) {
-	tr, root := fixture(t)
-	if err := os.WriteFile(filepath.Join(root, "sub/_vitrine.header.html"), make([]byte, maxCustomBytes+1), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	var buf bytes.Buffer
-	old := slog.Default()
-	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
-	defer slog.SetDefault(old)
-	tr.Custom("/sub/")
-	tr.Custom("/sub/")
-	if n := strings.Count(buf.String(), "too large"); n != 1 {
-		t.Errorf("logged %d times: %s", n, buf.String())
 	}
 }

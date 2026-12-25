@@ -43,7 +43,7 @@ const render = (content, item) => {
     if (style === 1) {
         return dom(preTpl).text(content);
     } else if (style === 2) {
-        const $div = dom(divTpl).addCls('markdown').html(sanitizeHtml(marked.parse(content), true));
+        const $div = dom(divTpl).addCls('markdown').html(sanitizeHtml(marked.parse(content)));
         $div.find('pre > code[class*="language-"]').each(el => {
             if (el.textContent.length <= maxHighlightLength) {
                 highlight(el, {language: (/language-(\S+)/).exec(el.className)[1]});

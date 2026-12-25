@@ -6,10 +6,15 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 ## Unreleased
 
-- Security: remove forms, input fields, and buttons from Markdown files, in the
-  preview and in custom headers and footers. A file could show a login form that
-  sends the password of a visitor to another server. The checkboxes of task
-  lists stay. Custom headers and footers of HTML can still have forms.
+- **Breaking:** Remove custom headers and footers (`_vitrine.header.html`,
+  `_vitrine.footers.md`, and so on) with the option `custom`. Put the text of a
+  folder into its `README.md`. There is no replacement for HTML, for a text above
+  the list, and for a text that also appears in all subfolders. The old files
+  stay hidden by the default `view.hidden`, and `vitrine validate` warns about the
+  option.
+- Security: remove forms, input fields, and buttons from Markdown files. A file
+  could show a login form that sends the password of a visitor to another server.
+  The checkboxes of task lists stay.
 
 - Show the file `README.md` of a folder below its list. Only this exact name is
   used. The first 100 KB are shown, images from other servers become links, and

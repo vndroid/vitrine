@@ -79,7 +79,7 @@ func TestOptions(t *testing.T) {
 		"options.json": `{
   "passhash": "nope",
   "serach": {},
-  "hasCustomPasshash": true,
+  "hasCustomPasshash": true, "custom": {"enabled": true},
   "view": {"hidden": ["(?=x)"], "colorSchemes": ["dark", "blue"], "modes": [], "theme": "x", "unmanaged": ["a/b"]},
   "download": {"enabled": 1, "type": "7z", "minRate": "32768"},
   "thumbnails": {"size": 0, "img": ["img-nope"], "doc": ["x-pdf", "img-jpg"]},
@@ -94,6 +94,7 @@ func TestOptions(t *testing.T) {
 		`options.json:2:15: error: passhash: not a bcrypt or argon2 hash`,
 		`options.json:3:3: warning: unknown option "serach" (did you mean "search"?), it is ignored`,
 		`options.json:4:3: warning: hasCustomPasshash: set by vitrine`,
+		`options.json:4:30: warning: custom: custom headers and footers were removed`,
 		`error: view.hidden[0]: pattern "(?=x)" is not supported`,
 		`error: view.colorSchemes[1]: "blue" is not one of auto, light, dark`,
 		`error: view.modes: must not be empty`,
@@ -115,7 +116,7 @@ func TestOptions(t *testing.T) {
 			t.Errorf("missing %q in\n%s", want, got)
 		}
 	}
-	if Errors(issues) != 12 || len(issues) != 19 {
+	if Errors(issues) != 12 || len(issues) != 20 {
 		t.Errorf("%d errors, %d issues:\n%s", Errors(issues), len(issues), got)
 	}
 }

@@ -331,17 +331,6 @@ func (s *Server) onGet(r *http.Request, p params) (map[string]any, error) {
 		res["items"] = s.tree.Items(href, what)
 	}
 
-	if p.has("custom") {
-		if !s.cfg.Bool("custom.enabled", false) {
-			return nil, fail(errDisabled, "custom disabled")
-		}
-		href, err := p.str("custom")
-		if err != nil {
-			return nil, err
-		}
-		res["custom"] = s.tree.Custom(href)
-	}
-
 	if p.has("l10n") {
 		if !s.cfg.Bool("l10n.enabled", false) {
 			return nil, fail(errDisabled, "l10n disabled")

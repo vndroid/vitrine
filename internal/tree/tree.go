@@ -30,8 +30,6 @@ type Tree struct {
 	sizeCache map[string]sizeEntry
 
 	subfolders subfolderCache
-
-	largeCustom sync.Map // oversized custom files already logged
 }
 
 type sizeEntry struct {

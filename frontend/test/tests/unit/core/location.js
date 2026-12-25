@@ -1,6 +1,5 @@
 import scar from 'scar';
 import config from '../../../../src/js/lib/config.js';
-import settings from '../../../../src/js/lib/core/settings.js';
 import server from '../../../../src/js/lib/server.js';
 
 const {test, assert} = scar;
@@ -57,33 +56,4 @@ test('core.location keeps a late answer in its folder', () => withServer(async a
     location.refresh();
     await answer('/quick/', ['c', 'd']);
     assert.equal(refreshed.join(), '/quick/,0,0', 'nothing is added again');
-}));
-
-test('core.location gets the custom header with the items', () => withServer(async answer => {
-    const before = settings.custom;
-    const custom = text => ({custom: {header: {content: text, type: 'html'}, footer: {content: null, type: null}}});
-    try {
-        settings.custom = {enabled: true};
-        location.setLocation('/one/');
-        location.setLocation('/two/');
-        const query = await answer('/two/', ['a'], custom('two'));
-        assert.equal(query.custom, '/two/');
-        await answer('/one/', ['a'], custom('one'));
-        assert.equal(Item.get('/two/').custom.header.content, 'two', 'the header of its own folder');
-        assert.equal(Item.get('/one/').custom.header.content, 'one');
-
-        location.refresh();
-        assert.equal((await answer('/two/', ['a'])).custom, undefined, 'not with an automatic refresh');
-        assert.equal(Item.get('/two/').custom.header.content, 'two');
-
-        location.setLocation('/two/');
-        assert.equal((await answer('/two/', ['a'], custom('new'))).custom, '/two/', 'again with the next visit');
-        assert.equal(Item.get('/two/').custom.header.content, 'new');
-
-        settings.custom = {enabled: false};
-        location.setLocation('/three/');
-        assert.equal((await answer('/three/', ['a'])).custom, undefined);
-    } finally {
-        settings.custom = before;
-    }
 }));

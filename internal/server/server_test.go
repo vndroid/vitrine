@@ -411,16 +411,12 @@ func TestAPIErrors(t *testing.T) {
 	}
 }
 
-func TestAPIL10nAndCustom(t *testing.T) {
+func TestAPIL10n(t *testing.T) {
 	s, _ := newTestServer(t, fixtureOpts{})
 	res := post(t, s, `{"action":"get","l10n":["de","../../etc/passwd",""]}`)
 	l10n := res["l10n"].(map[string]any)
 	if len(l10n) != 1 || l10n["de"].(map[string]any)["isoCode"] != "de" {
 		t.Errorf("l10n = %v", l10n)
-	}
-	res = post(t, s, `{"action":"get","custom":"/sub/"}`)
-	if res["custom"].(map[string]any)["header"].(map[string]any)["content"] != nil {
-		t.Error("no header expected")
 	}
 }
 

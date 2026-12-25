@@ -207,6 +207,9 @@ func (v *validator) object(n, def *node, path string) {
 		case path == "" && key == "hasCustomPasshash":
 			v.addAt(n.keyOff[key], Warning, p, "set by vitrine, the value is ignored")
 			continue
+		case path == "" && key == "custom":
+			v.addAt(n.keyOff[key], Warning, p, "custom headers and footers were removed, it is ignored; the file README.md of a folder is shown instead")
+			continue
 		}
 		d := def.fields[key]
 		if d == nil {

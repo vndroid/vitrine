@@ -20,10 +20,8 @@ const run = async () => {
     await import('./tests/unit/util/stopEvent.js');
     await import('./tests/unit/util/withVersion.js');
     await import('./tests/unit/util/sanitizeHtml.js');
-    await import('./tests/unit/util/customHtml.js');
     await import('./tests/unit/ext/previews.js');
     await import('./tests/unit/core/location.js');
-    await import('./tests/unit/ext/custom.js');
     await import('./tests/unit/ext/download.js');
     await import('./tests/unit/ext/thumbnails.js');
     await import('./tests/unit/ext/tree.js');
