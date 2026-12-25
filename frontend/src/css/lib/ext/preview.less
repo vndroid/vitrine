@@ -16,6 +16,15 @@
     background: @col-grey-900;
 }
 
+// only shown while they are used, see showScrollbar in preview.js
+#pv-overlay * {
+    scrollbar-color: transparent transparent;
+
+    &.scrolling {
+        scrollbar-color: @col-text-secondary transparent;
+    }
+}
+
 #pv-overlay :focus-visible {
     outline-color: #6cf; // the bar is always dark
 }

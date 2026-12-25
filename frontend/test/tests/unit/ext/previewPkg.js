@@ -83,7 +83,7 @@ test('ext.preview-pkg shows the metadata', async () => {
         ['Homepage', 'Built', 'Package size', 'Installed size'], 'only what the package has, with labels');
     assert.deepEqual(dom('.pkg-rel').map(el => el.textContent), ['Pre-Depends', 'Depends']);
     assert.deepEqual(dom('.pkg-count').map(el => el.textContent), ['1', '13 / 4213']);
-    assert.deepEqual(dom('#pv-content-pkg details').map(el => el.open), [true, false], 'long lists start closed');
+    assert.deepEqual(dom('#pv-content-pkg details').map(el => el.open), [false, false], 'the lists start closed');
     preview.exit();
 });
 

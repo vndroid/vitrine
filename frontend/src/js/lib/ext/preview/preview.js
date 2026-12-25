@@ -46,11 +46,40 @@ let spinnerIsVisible = false;
 let spinnerTimeoutId = null;
 let session = null;
 let opener = null; // had the focus before
+let scrolled = null; // its scroll bar is shown
+let scrolledTimeoutId = null;
 
 const viewers = [];
 let check = null; // see registerCheck
 let pending = null; // the clicked item that is being checked
 const checked = new WeakSet();
+
+// The scroll bars of a preview are shown while it scrolls and while the mouse is
+// on them.
+const showScrollbar = el => {
+    if (scrolled && scrolled !== el) {
+        scrolled.classList.remove('scrolling');
+    }
+    scrolled = el;
+    el.classList.add('scrolling');
+    win.clearTimeout(scrolledTimeoutId);
+    scrolledTimeoutId = win.setTimeout(() => el.classList.remove('scrolling'), 1000);
+};
+
+const isOnScrollbar = ({target, clientX, clientY}) => {
+    const rect = target.getBoundingClientRect();
+    return target.scrollHeight > target.clientHeight && clientX >= rect.left + target.clientLeft + target.clientWidth ||
+        target.scrollWidth > target.clientWidth && clientY >= rect.top + target.clientTop + target.clientHeight;
+};
+
+const watchScrollbars = overlay => {
+    overlay.addEventListener('scroll', ev => showScrollbar(ev.target), true);
+    overlay.addEventListener('mousemove', ev => {
+        if (isOnScrollbar(ev)) {
+            showScrollbar(ev.target);
+        }
+    }, true);
+};
 
 const centerContent = () => {
     const $container = dom('#pv-container');
@@ -483,6 +512,7 @@ const init = () => {
         .on('keydown', dropKeyEvent)
         .on('keypress', dropKeyEvent);
 
+    watchScrollbars(dom('#pv-overlay')[0]);
     dom('#pv-spinner').hide();
     dom('#pv-prev-area').on('click', prev);
     dom('#pv-next-area').on('click', next);

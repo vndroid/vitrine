@@ -16,6 +16,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   the hint in empty folders, so that they are easier to read. Selected files have
   a light blue background (dark blue in the dark color scheme) with a stronger
   box, and their icons stay visible. The colors of source code did not change.
+- The lists of a package, like its dependencies, always start closed. Before,
+  they were open if they had up to 12 entries.
+- Hide the scroll bars of previews until they are used, except the ones of PDF
+  files and web pages.
 
 ## 0.7.0 - 2026-12-24
 

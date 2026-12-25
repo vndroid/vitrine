@@ -18,8 +18,6 @@ const errors = {
     ERR_PKG_ANDROID: 'pkgErrAndroid',
     ERR_PKG_VERSION: 'pkgErrVersion'
 };
-// longer lists start closed
-const maxOpenItems = 12;
 // how often to ask a server that is busy (18 seconds)
 const maxRetries = 10;
 const tpl =
@@ -66,7 +64,6 @@ const addRelation = ($relations, {name, items, total}) => {
     $details.find('.pkg-rel').addCls('l10n-pkg' + name);
     $details.find('.pkg-count').text(total > items.length ? `${items.length} / ${total}` : total);
     each(items, item => dom('<li></li>').text(item).appTo($details.find('ul')));
-    $details[0].open = items.length <= maxOpenItems;
     $details.appTo($relations);
 };
 
