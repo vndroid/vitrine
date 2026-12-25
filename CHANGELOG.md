@@ -4,7 +4,7 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
-## Unreleased
+## 0.7.0 - 2026-12-24
 
 - **Breaking:** Refuse unsalted SHA-512 hashes as `passhash`. They can be guessed
   very fast if the configuration leaks. With such a hash, vitrine starts as
