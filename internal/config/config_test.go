@@ -81,6 +81,33 @@ func TestFileType(t *testing.T) {
 		"doc.pdf":    "x-pdf",
 		"Notes.MD":   "txt-md",
 		"unknown.xy": "file",
+
+		"compose.yml":        "txt-yaml",
+		"Cargo.toml":         "txt-toml",
+		"Dockerfile":         "txt-docker",
+		"dump.SQL":           "txt-sql",
+		"vitrine.iso":        "x-disc",
+		"vitrine.iso.sha256": "txt-checksum",
+		"SHA256SUMS":         "txt-checksum",
+		"backup.tar.gz":      "ar-gz",
+		"backup.tar.zst":     "ar",
+		"site.html":          "txt-html",
+		"libfoo.rlib":        "bin",
+		"recording.ts":       "vid-ts",
+		"index.d.ts":         "txt-ts",
+		"CMakeLists.txt":     "txt-source",
+
+		// the extension says more than the start of the name
+		"README":             "txt-readme",
+		"readme.md":          "txt-md",
+		"readme.pdf":         "x-pdf",
+		"INSTALL":            "txt-install",
+		"install.sh":         "txt-script",
+		"installer.exe":      "bin-exe",
+		"install-1.2.tar.gz": "ar-gz",
+		"changelog.gz":       "ar-gz",
+		"license.png":        "img-png",
+		"contributors.zip":   "ar-zip",
 	}
 	for name, want := range tests {
 		if got := c.FileType(name); got != want {

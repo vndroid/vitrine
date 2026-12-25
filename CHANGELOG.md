@@ -21,6 +21,20 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   were `.bz2`, `.lzma`, and `.z` files, which have the type `ar` now. If you
   have your own `types.json`, move these files as well: they are no ZIP
   archives, so a click on them would only show that they can't be read.
+- Know about 170 more file names, so they have a matching icon: YAML, TOML, CSV,
+  SQL, TypeScript, Kotlin, Swift, Lua, Dockerfile, checksums, XZ, Zstandard,
+  Opus, EPUB, disk images, fonts, and others. New types are `txt-checksum`,
+  `txt-csv`, `txt-docker`, `txt-sql`, `txt-toml`, `txt-ts`, `txt-yaml`, `x-db`,
+  `x-font`, and `x-torrent`. Files with the extension `.ts` stay videos. If you
+  have your own `types.json`, it is used as it is.
+- Show the text of these source files on click, and of Java, PHP, Scala, TeX,
+  RSS, and Maven files. CSV and SQL files, which are often large, are still
+  downloaded, add `txt-csv` and `txt-sql` to `preview-txt.styles` to show them.
+- Go by the extension for files like `installer.exe`, `install.tar.gz`, or
+  `readme.png`. They were taken for text because of the start of their name, and
+  a click loaded the whole file as text.
+- Show source files above 50,000 characters without colors. Coloring a JSON or
+  JavaScript file of 200 KB blocked the page for more than 10 seconds.
 - Show AVIF images that the browser can't decode. Chrome and Safari showed an
   empty checkerboard for some of them (12 bits per color, or a damaged file),
   and Firefox refuses others. The server now sends a JPEG image in these cases,

@@ -12,7 +12,8 @@ const settings = Object.assign({
     enabled: false,
     styles: {}
 }, allsettings['preview-txt']);
-// larger code blocks are shown without highlighting
+// larger files and code blocks are shown without highlighting: its time grows
+// with the square of the length, 200 KB would block the page for 13 seconds
 const maxHighlightLength = 50000;
 const preTpl = '<pre id="pv-content-txt" tabindex="-1"></pre>';
 const divTpl = '<div id="pv-content-txt" tabindex="-1"></div>';
@@ -71,9 +72,11 @@ const load = item => {
                 return $div;
             } else if (style === 3) {
                 const $code = dom('<code></code>').text(content);
-                win.setTimeout(() => {
-                    lolight.el($code[0]);
-                }, content.length < 20000 ? 0 : 500);
+                if (content.length <= maxHighlightLength) {
+                    win.setTimeout(() => {
+                        lolight.el($code[0]);
+                    }, content.length < 20000 ? 0 : 500);
+                }
                 return dom(preTpl).app($code);
             }
 
