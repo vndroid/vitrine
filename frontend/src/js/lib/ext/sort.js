@@ -50,7 +50,31 @@ const cmpFn = (prop, reverse, ignorecase, natural) => {
     };
 };
 
-const sortItems = (column, reverse) => {
+// Puts the rows in order, but leaves the ones alone that are already: a click
+// is lost if its row is taken out between press and release, for example by
+// an automatic refresh.
+const moveRows = (rows, fn, added) => {
+    const isAdded = new Set(added.map(item => item.$view[0]));
+    const sorted = rows.slice().sort(fn);
+    const old = rows.filter(el => !isAdded.has(el));
+    const oldSorted = sorted.filter(el => !isAdded.has(el));
+    const staying = new Set(old.every((el, i) => el === oldSorted[i]) ? old : []);
+    const $items = dom('#items')[0];
+
+    // move neighbors in one go, see view.js
+    let fragment = global.window.document.createDocumentFragment();
+    sorted.forEach(el => {
+        if (!staying.has(el)) {
+            fragment.appendChild(el);
+        } else if (fragment.firstChild) {
+            $items.insertBefore(fragment, el);
+            fragment = global.window.document.createDocumentFragment();
+        }
+    });
+    $items.appendChild(fragment);
+};
+
+const sortItems = (column, reverse, added = []) => {
     const $headers = dom('#items li.header a');
     const $header = dom('#items li.header a.' + columnClasses[column]);
     const fn = cmpFn(columnProps[column], reverse, settings.ignorecase, settings.natural);
@@ -60,18 +84,15 @@ const sortItems = (column, reverse) => {
     $headers.rmCls('ascending').rmCls('descending');
     $header.addCls(reverse ? 'descending' : 'ascending');
 
-    // move the rows in one go, see view.js
-    const fragment = global.window.document.createDocumentFragment();
-    each(toArray(dom('#items .item:not(.folder-parent)')).sort(fn), el => fragment.appendChild(el));
-    dom('#items')[0].appendChild(fragment);
+    moveRows(toArray(dom('#items .item:not(.folder-parent)')), fn, added);
 };
 
-const onContentChanged = () => {
+const onContentChanged = added => {
     const order = store.get(storekey);
     const column = order && order.column || settings.column;
     const reverse = order && order.reverse || settings.reverse;
 
-    sortItems(column, reverse);
+    sortItems(column, reverse, added);
 };
 
 const addToggles = () => {

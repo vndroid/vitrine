@@ -27,9 +27,7 @@ const run = async () => {
     await import('./tests/unit/ext/download.js');
     await import('./tests/unit/ext/thumbnails.js');
     await import('./tests/unit/ext/tree.js');
-    await import('./tests/unit/view/position.js');
-    await import('./tests/unit/view/viewmode.js');
-    await import('./tests/unit/view/colorscheme.js');
+    await import('./tests/unit/view/views.js');
 
     pin.pin_html();
     const suite = await scar.test.run({sync: true});

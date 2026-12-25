@@ -71,6 +71,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   or there is a message if it can't read the file either. This works for all
   types that ImageMagick converts, so `img-heic`, `img-tiff`, and others can be
   added to `preview-img.types` without setting `preview-img.size`.
+- Don't lose clicks with `autorefresh`. Each refresh put all rows in again, also
+  if nothing had changed, and a click at this moment had no effect. Now only new
+  rows are moved.
 - Wrap long messages of the preview on phones. They were cut off on both sides,
   like the one for Android apps in many languages.
 - Add a new favicon: a round glass case in graphite with a V that carries its
