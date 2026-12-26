@@ -53,6 +53,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   has `"maxIconSize": 40`, remove it to get this; a number still limits the size.
 - The first value of `view.sizes` is the default size, as documented. It was
   always the smallest one.
+- Opening the search closes the filter, and the other way around. Both replaced
+  the list without knowing of each other: a filter looked at the folder, not at
+  the results of the search, and a late answer of the search replaced the
+  filtered list.
 - Better layout of Markdown files in the preview: tables have borders, and
   headings, lists, and quotes have more space.
 

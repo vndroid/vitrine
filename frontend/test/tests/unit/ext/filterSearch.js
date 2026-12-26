@@ -1,0 +1,115 @@
+import scar from 'scar';
+import settings from '../../../../src/js/lib/core/settings.js';
+import location from '../../../../src/js/lib/core/location.js';
+import server from '../../../../src/js/lib/server.js';
+import view from '../../../../src/js/lib/view/view.js';
+
+const {test, assert} = scar;
+const win = global.window;
+const doc = win.document;
+
+settings.filter = {enabled: true, debounceTime: 0};
+settings.search = {enabled: true, debounceTime: 0};
+const {default: base} = await import('../../../../src/js/lib/view/base.js');
+await import('../../../../src/js/lib/ext/filter.js');
+await import('../../../../src/js/lib/ext/search.js');
+
+const wait = (ms = 10) => new Promise(resolve => setTimeout(resolve, ms));
+const tool = id => base.$toolbar[0].querySelector('#' + id);
+const isOpen = id => tool(id).classList.contains('active');
+const open = () => ['filter', 'search'].filter(isOpen).join();
+const click = id => tool(id).querySelector('img').click();
+const type = async (id, text) => {
+    const input = tool(id).querySelector('input');
+    input.value = text;
+    input.dispatchEvent(new win.Event('keyup'));
+    await wait();
+};
+
+// Runs a test with a folder of two files. The list is what the view got last;
+// a search is answered by the test.
+const withFolder = async fn => {
+    const saved = {getItem: location.getItem, request: server.request, setItems: view.setItems, setLocation: view.setLocation};
+    const page = {list: 'folder', searches: []};
+    location.getItem = () => ({content: {a: {label: 'a.jpg'}, b: {label: 'b.png'}}});
+    server.request = data => new Promise(resolve => page.searches.push({
+        pattern: data.search.pattern,
+        answer: async () => {
+            resolve({search: []});
+            await wait();
+        }
+    }));
+    view.setItems = items => {
+        page.list = items.map(item => item.label).join() || 'results';
+    };
+    view.setLocation = () => {
+        page.list = 'folder';
+    };
+    doc.body.replaceChildren(base.$topbar[0], base.$mainrow[0]);
+    try {
+        await fn(page);
+    } finally {
+        ['filter', 'search'].filter(isOpen).forEach(click);
+        base.$toolbar[0].querySelectorAll('input').forEach(input => {
+            input.value = '';
+        });
+        location.getItem = saved.getItem;
+        server.request = saved.request;
+        view.setItems = saved.setItems;
+        view.setLocation = saved.setLocation;
+    }
+};
+
+test('ext.filter and ext.search are never open at the same time', () => withFolder(async page => {
+    assert.equal(open(), '');
+    click('filter');
+    assert.equal(open(), 'filter');
+    await type('filter', 'jpg');
+    assert.equal(page.list, 'a.jpg');
+
+    click('search');
+    assert.equal(open(), 'search');
+    assert.equal(page.list, 'folder', 'the filter is off');
+    assert.equal(doc.activeElement.name, 'search');
+    assert.equal(tool('filter').querySelector('img').getAttribute('aria-expanded'), 'false');
+    assert.equal(tool('search').querySelector('img').getAttribute('aria-expanded'), 'true');
+    await type('search', 'x');
+    await page.searches[0].answer();
+    assert.equal(page.list, 'results');
+
+    click('filter');
+    assert.equal(open(), 'filter');
+    assert.equal(doc.activeElement.name, 'filter');
+    assert.equal(tool('filter').querySelector('input').value, 'jpg', 'the text stays');
+    assert.equal(page.list, 'a.jpg', 'and works again');
+
+    click('search');
+    assert.equal(page.searches.length, 2, 'the same search is sent again');
+    await page.searches[1].answer();
+    assert.equal(page.list, 'results');
+    click('search');
+    assert.equal(open(), '');
+    assert.equal(page.list, 'folder');
+}));
+
+test('ext.search does not replace the list after a change to the filter', () => withFolder(async page => {
+    click('search');
+    await type('search', 'x');
+    assert.ok(tool('search').classList.contains('pending'));
+    click('filter');
+    assert.ok(!tool('search').classList.contains('pending'));
+    await type('filter', 'png');
+    await page.searches[0].answer();
+    assert.equal(page.list, 'b.png');
+}));
+
+test('ext.search is not sent for a text typed right before a change to the filter', () => withFolder(async page => {
+    click('search');
+    const input = tool('search').querySelector('input');
+    input.value = 'x';
+    input.dispatchEvent(new win.Event('keyup'));
+    click('filter');
+    await wait();
+    assert.equal(page.searches.length, 0);
+    assert.equal(open(), 'filter');
+}));

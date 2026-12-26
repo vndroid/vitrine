@@ -59,9 +59,19 @@ const update = () => {
 
 const toggle = () => {
     inputIsVisible = !inputIsVisible;
+    if (inputIsVisible) {
+        event.pub('toolbar.opened', 'filter');
+    }
     update();
     if (inputIsVisible) {
         $input[0].focus();
+    }
+};
+
+// Both replace the list, so only one of them is open. The text stays.
+const onOpened = name => {
+    if (name !== 'filter' && inputIsVisible) {
+        toggle();
     }
 };
 
@@ -89,6 +99,7 @@ const init = () => {
     asButton($filter.find('img'), 'filter').attr('aria-expanded', false).on('click', toggle);
     $input.on('keydown', onKeydown).on('keyup', debounce(update, settings.debounceTime));
     event.sub('location.changed', reset);
+    event.sub('toolbar.opened', onOpened);
 };
 
 
