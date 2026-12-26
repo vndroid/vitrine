@@ -32,14 +32,12 @@ const onChanged = (mode, size) => {
     dom('#viewmode-settings .mode').rmCls('active').attr('aria-pressed', false);
     dom('#viewmode-' + mode).addCls('active').attr('aria-pressed', true);
 
-    // Each view has its own steps. The size stays when the view changes, so it
-    // can be one that this view shows like another one.
-    const shown = view.cropSize(size, mode);
+    // each view has its own steps
     sizes = view.getSizes(mode);
     const $slider = dom('#viewmode-size')
         .attr('max', sizes.length - 1)
-        .val(sizes.findIndex(s => view.cropSize(s, mode) === shown))
-        .attr('aria-valuetext', shown + ' px');
+        .val(sizes.indexOf(size))
+        .attr('aria-valuetext', view.cropSize(size, mode) + ' px');
     if (sizes.length > 1) {
         $slider.rmCls('invisible');
     } else {

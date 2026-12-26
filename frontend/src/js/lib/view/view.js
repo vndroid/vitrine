@@ -128,13 +128,42 @@ const addCssStyles = () => {
     dom('<style></style>').text(styles.join('\n')).appTo('head');
 };
 
+// The sizes that look different in a view. All sizes beyond a limit look like
+// the limit, only the one next to it is left.
+const getSizes = mode => {
+    const shown = new Map();
+    each(sortedSizes, size => {
+        const cropped = cropSize(size, mode);
+        const other = shown.get(cropped);
+        if (other === undefined || Math.abs(size - cropped) < Math.abs(other - cropped)) {
+            shown.set(cropped, size);
+        }
+    });
+    return [...shown.values()];
+};
+
+// The step of a view for a size. A stored one can be missing in the settings.
+const nearestSize = (size, mode) => {
+    const distance = s => Math.abs(cropSize(s, mode) - cropSize(size, mode));
+    return getSizes(mode).reduce((best, s) => distance(s) < distance(best) ? s : best);
+};
+
+// The size at the same place of the slider in another view, which can have
+// another number of steps.
+const sizeAtSameStep = (size, from, to) => {
+    const steps = getSizes(from);
+    const others = getSizes(to);
+    const place = steps.indexOf(nearestSize(size, from)) / Math.max(1, steps.length - 1);
+    return others[Math.round(place * (others.length - 1))];
+};
+
 const set = (mode, size) => {
     const stored = store.get(storekey);
 
     mode = mode || stored && stored.mode;
     size = size || stored && stored.size;
     mode = includes(settings.modes, mode) ? mode : settings.modes[0];
-    size = includes(settings.sizes, size) ? size : settings.sizes[0];
+    size = nearestSize(size > 0 ? size : settings.sizes[0], mode);
     store.put(storekey, {mode, size});
 
     each(checkedModes, m => {
@@ -158,21 +187,12 @@ const set = (mode, size) => {
 
 const getModes = () => checkedModes;
 const getMode = () => store.get(storekey).mode;
-const setMode = mode => set(mode, null);
-
-// The sizes that look different in a view. All sizes beyond a limit look like
-// the limit, only the one next to it is left.
-const getSizes = mode => {
-    const shown = new Map();
-    each(sortedSizes, size => {
-        const cropped = cropSize(size, mode);
-        const other = shown.get(cropped);
-        if (other === undefined || Math.abs(size - cropped) < Math.abs(other - cropped)) {
-            shown.set(cropped, size);
-        }
-    });
-    return [...shown.values()];
+const setMode = mode => {
+    // nothing is stored any more if the visitor has just deleted it
+    const {mode: from, size} = store.get(storekey) || {};
+    set(mode, includes(modes, from) ? sizeAtSameStep(size, from, mode) : null);
 };
+
 const getSize = () => store.get(storekey).size;
 const setSize = size => set(null, size);
 

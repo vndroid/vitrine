@@ -100,19 +100,53 @@ test('view.viewmode has a slider with the sizes that differ in the view', () => 
     });
 });
 
-test('view.viewmode keeps the size when the view changes', () => {
+test('view.viewmode keeps the place of the slider when the view changes', () => {
     start();
     const slider = doc.getElementById('viewmode-size');
     const state = mode => {
         click('viewmode-' + mode);
-        return [view.getSize(), slider.value, slider.getAttribute('aria-valuetext')];
+        return [view.getSize(), Number(slider.value), slider.getAttribute('aria-valuetext')];
     };
-    assert.deepEqual(state('icons'), [20, '0', '80 px']);
-    assert.deepEqual(state('details'), [20, '0', '20 px']);
-    view.setSize(300);
-    assert.deepEqual(state('details'), [300, '3', '80 px'], 'the last step');
-    assert.deepEqual(state('grid'), [300, '5', '160 px']);
-    assert.deepEqual(state('icons'), [300, '5', '300 px']);
+    const modes = ['details', 'grid', 'icons'];
+    const last = mode => view.getSizes(mode).length - 1;
+    modes.forEach(from => modes.forEach(to => {
+        click('viewmode-' + from);
+        view.setSize(view.getSizes(from)[0]);
+        assert.equal(state(to)[1], 0, `${from} to ${to}, the smallest`);
+        click('viewmode-' + from);
+        view.setSize(view.getSizes(from)[last(from)]);
+        assert.equal(state(to)[1], last(to), `${from} to ${to}, the largest`);
+    }));
+    click('viewmode-details');
+    view.setSize(40);
+    assert.deepEqual(state('grid'), [80, 2, '80 px'], 'the second of 4 and the third of 6');
+    assert.deepEqual(state('details'), [40, 1, '40 px'], 'and back');
+    assert.deepEqual(state('details'), [40, 1, '40 px'], 'the same view again');
+    store.put('view', undefined);
+    assert.deepEqual(state('icons'), [80, 0, '80 px'], 'the visitor has deleted the data of the page');
+});
+
+test('view.view takes the nearest size for one that it does not have', async () => {
+    const {view: options} = settings;
+    const stored = store.get('view');
+    settings.view = {...options, sizes: [20, 40, 80, 120, 240]};
+    const start2 = async (mode, size) => {
+        store.put('view', {mode, size});
+        const {default: other} = await import(`../../../../src/js/lib/view/view.js?${mode}${size}`);
+        other.$el.rm();
+        return [other.getMode(), other.getSize()];
+    };
+    try {
+        assert.deepEqual(await start2('icons', 300), ['icons', 240]);
+        assert.deepEqual(await start2('icons', 100), ['icons', 80]);
+        assert.deepEqual(await start2('icons', 20), ['icons', 80], 'smaller than the view shows');
+        assert.deepEqual(await start2('grid', 130), ['grid', 120]);
+        assert.deepEqual(await start2('details', 300), ['details', 80], 'larger than the view shows');
+        assert.deepEqual(await start2('details', 'x'), ['details', 20], 'the default');
+    } finally {
+        settings.view = options;
+        store.put('view', stored);
+    }
 });
 
 test('view.view starts with the first size of the configuration', async () => {
@@ -125,9 +159,8 @@ test('view.view starts with the first size of the configuration', async () => {
         ({default: other} = await import('../../../../src/js/lib/view/view.js?sizes'));
         assert.equal(other.getSize(), 60);
         assert.deepEqual(other.getSizes('grid'), [40, 60, 80, 100], 'the slider goes from small to large');
-        other.setSize(100);
-        other.setMode('grid');
-        assert.equal(other.getSize(), 100, 'the choice of the visitor');
+        other.setSize(40);
+        assert.equal(other.getSize(), 40, 'the choice of the visitor');
     } finally {
         settings.view = options;
         store.put('view', stored);

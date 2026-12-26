@@ -39,6 +39,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - The slider for the size only has the steps that change something in the current
   view. Two thirds of it had no effect in the details, and a third in the other
   views.
+- The slider keeps its place when the view changes. The size in pixels was kept,
+  so the largest details turned into the smallest icons. A stored size that is
+  not in the configuration any more gives the nearest one, not the default.
 - Icons of folders and of files without a thumbnail grow with the size of the
   view, half as fast as thumbnails. They stayed at 40 px. If the configuration
   has `"maxIconSize": 40`, remove it to get this; a number still limits the size.
