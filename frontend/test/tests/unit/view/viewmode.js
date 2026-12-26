@@ -137,6 +137,39 @@ test('view.view starts with the first size of the configuration', async () => {
     }
 });
 
+test('view.view makes icons without a thumbnail grow with the view', async () => {
+    const {view: options} = settings;
+    // the limits of the icons in the styles of the view that was loaded last
+    const icons = mode => {
+        const text = [...doc.head.querySelectorAll('style')].pop().textContent;
+        const re = new RegExp(`view-${mode}\\.view-size-(\\d+) \\.\\w+ img:not\\(\\.thumb\\) {max-width: (\\d+)px; max-height: \\2px}`, 'g');
+        return [...text.matchAll(re)].map(match => match.slice(1).map(Number));
+    };
+    const load = async (maxIconSize, name) => {
+        settings.view = {...options, sizes: [20, 40, 60, 80, 160, 300], maxIconSize};
+        const {default: other} = await import('../../../../src/js/lib/view/view.js?' + name);
+        other.$el.rm();
+        return ['details', 'grid', 'icons'].map(mode => icons(mode).map(([, px]) => px));
+    };
+    const stored = store.get('view');
+    try {
+        assert.deepEqual(await load(null, 'grow'), [
+            [20, 40, 50, 60, 60, 60],
+            [40, 40, 50, 60, 100, 100],
+            [40, 40, 40, 40, 80, 150]
+        ]);
+        assert.deepEqual(await load(40, 'limit'), [
+            [20, 40, 40, 40, 40, 40],
+            [40, 40, 40, 40, 40, 40],
+            [40, 40, 40, 40, 40, 40]
+        ], 'a configuration with the old default looks as before');
+        assert.deepEqual((await load(1000, 'full'))[2], [80, 80, 80, 80, 160, 300], 'like thumbnails');
+    } finally {
+        settings.view = options;
+        store.put('view', stored);
+    }
+});
+
 test('view.sidebar toggles what is on screen', () => {
     start();
     click('sidebar-toggle');

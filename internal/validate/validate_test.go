@@ -147,6 +147,21 @@ func TestAllowedHosts(t *testing.T) {
 	}
 }
 
+func TestMaxIconSize(t *testing.T) {
+	for value, want := range map[string]string{
+		`null`:  "",
+		`40`:    "",
+		`0`:     "error: view.maxIconSize: 0 is less than 1",
+		`"40"`:  "error: view.maxIconSize: expected null or a size in pixels, got string",
+		`false`: "error: view.maxIconSize: expected null or a size in pixels, got boolean",
+	} {
+		got := short(check(t, map[string]string{"options.json": `{"view": {"maxIconSize": ` + value + `}}`}))
+		if want == "" && got != "" || want != "" && !strings.Contains(got, want) {
+			t.Errorf("%s: got %q, want %q", value, got, want)
+		}
+	}
+}
+
 func TestPasshashes(t *testing.T) {
 	for hash, want := range map[string]string{
 		"":                                  "",

@@ -16,7 +16,7 @@ const settings = Object.assign({
     binaryPrefix: false,
     hideFolders: false,
     hideParentFolder: false,
-    maxIconSize: 40,
+    maxIconSize: null,
     modes,
     setParentFolderLabels: false,
     sizes
@@ -64,6 +64,21 @@ const cropSize = (size, mode) => {
     return Math.min(max, Math.max(min, size));
 };
 
+// The size of an icon without a thumbnail. It grows half as fast as its tile:
+// a large plain icon would draw more attention than the pictures next to it.
+// With a limit it fills the tile up to that.
+const iconSize = (tile, mode) => {
+    if (settings.maxIconSize) {
+        return Math.min(tile, settings.maxIconSize);
+    }
+    if (mode === 'icons') {
+        return Math.round(tile / 2);
+    }
+    return tile > 40 ? Math.round(40 + (tile - 40) / 2) : tile;
+};
+
+const iconStyle = px => `:not(.thumb) {max-width: ${px}px; max-height: ${px}px}`;
+
 const createStyles = size => {
     const dsize = cropSize(size, 'details');
     const gsize = cropSize(size, 'grid');
@@ -79,6 +94,7 @@ const createStyles = size => {
         `${detailsPrefix} .item .size {line-height: ${dsize + 14}px ${important}}`,
         `${detailsPrefix} .square {width: ${dsize}px ${important} height: ${dsize}px ${important}}`,
         `${detailsPrefix} .square img {width: ${dsize}px ${important} height: ${dsize}px ${important}}`,
+        `${detailsPrefix} .square img${iconStyle(iconSize(dsize, 'details'))}`,
         `${detailsPrefix} .label {margin-left: ${dsize + 32}px ${important}}`,
         // placeholder height of rows skipped by content-visibility (the line
         // height, the border is added to it): with another one the rows
@@ -88,10 +104,12 @@ const createStyles = size => {
         `${gridPrefix} .item .label {line-height: ${gsize}px ${important}}`,
         `${gridPrefix} .square {width: ${gsize}px ${important} height: ${gsize}px ${important}}`,
         `${gridPrefix} .square img {width: ${gsize}px ${important} height: ${gsize}px ${important}}`,
+        `${gridPrefix} .square img${iconStyle(iconSize(gsize, 'grid'))}`,
 
         `${iconsPrefix} .item {width: ${ilsize}px ${important}}`,
         `${iconsPrefix} .landscape {width: ${ilsize}px ${important} height: ${isize}px ${important}}`,
         `${iconsPrefix} .landscape img {width: ${isize}px ${important} height: ${isize}px ${important}}`,
+        `${iconsPrefix} .landscape img${iconStyle(iconSize(isize, 'icons'))}`,
         `${iconsPrefix} .landscape .thumb {width: ${ilsize}px ${important}}`
     ];
 
@@ -107,7 +125,6 @@ const createStyles = size => {
 
 const addCssStyles = () => {
     const styles = map(sortedSizes, size => createStyles(size));
-    styles.push(`#view .icon img {max-width: ${settings.maxIconSize}px; max-height: ${settings.maxIconSize}px;}`);
     dom('<style></style>').text(styles.join('\n')).appTo('head');
 };
 

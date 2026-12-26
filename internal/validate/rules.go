@@ -27,7 +27,7 @@ var rules = map[string]rule{
 	"sort.column":                     intRange(0, 2),
 	"sort.folders":                    intRange(0, 2),
 	"tree.maxSubfolders":              intRange(0, -1),
-	"view.maxIconSize":                intRange(1, -1),
+	"view.maxIconSize":                iconSize,
 	"view.colorSchemes":               nonEmptySubset("auto", "light", "dark"),
 	"view.modes":                      nonEmptySubset("details", "grid", "icons"),
 	"view.sizes":                      eachInt(1, 1000),
@@ -220,6 +220,17 @@ func previewSize(v *validator, n *node, path string) {
 		}
 	case kNumber:
 		checkInt(v, n, path, 1, 4096, Error)
+	}
+}
+
+// iconSize checks null (grows with the view) or a limit.
+func iconSize(v *validator, n *node, path string) {
+	switch n.kind {
+	case kNull:
+	case kNumber:
+		checkInt(v, n, path, 1, -1, Error)
+	default:
+		v.add(n, Error, path, "expected null or a size in pixels, got %s", n.kind)
 	}
 }
 

@@ -59,7 +59,9 @@
     - hideIf403: boolean, hide files and folders that are not readable by the server
     Hidden entries are neither listed nor served.
     - hideParentFolder: boolean, hide parent folder links in the main view
-    - maxIconSize: number, max size for icons in the main view
+    - maxIconSize: null or number, size of icons without a thumbnail in the main view
+        null: they grow with the size of the view, half as fast as thumbnails
+        number: they are as large as thumbnails, but at most this size
     - modes: array of strings, subset of ["details", "grid", "icons"]
         the first value indicates the default view mode. If only one value
         is given the view mode is fixed and the selector buttons are hidden.
@@ -93,7 +95,7 @@
         "hideFolders": false,
         "hideIf403": true,
         "hideParentFolder": false,
-        "maxIconSize": 40,
+        "maxIconSize": null,
         "modes": ["details", "grid", "icons"],
         "modeToggle": false,
         "setParentFolderLabels": true,

@@ -39,6 +39,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - The slider for the size only has the steps that change something in the current
   view. Two thirds of it had no effect in the details, and a third in the other
   views.
+- Icons of folders and of files without a thumbnail grow with the size of the
+  view, half as fast as thumbnails. They stayed at 40 px. If the configuration
+  has `"maxIconSize": 40`, remove it to get this; a number still limits the size.
 - The first value of `view.sizes` is the default size, as documented. It was
   always the smallest one.
 - Better layout of Markdown files in the preview: tables have borders, and
