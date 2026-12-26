@@ -11,7 +11,7 @@ const {each, map, includes, intersection, dom, hasFocus, focus} = util;
 
 
 const modes = ['details', 'grid', 'icons'];
-const sizes = [20, 40, 60, 80, 100, 150, 200, 250, 300, 350, 400];
+const sizes = [20, 30, 40, 60, 80, 110, 140, 180, 240];
 const settings = Object.assign({
     binaryPrefix: false,
     hideFolders: false,
@@ -52,10 +52,11 @@ const $items = $view.find('#items');
 const $hint = $view.find('#view-hint');
 
 
-// the smallest and the largest size of each view
+// The smallest and the largest size of each view. A larger grid does not fit
+// on a phone.
 const limits = {
     details: [20, 80],
-    grid: [40, 160],
+    grid: [40, 140],
     icons: [80, 1000]
 };
 

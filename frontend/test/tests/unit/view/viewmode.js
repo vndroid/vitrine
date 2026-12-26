@@ -81,9 +81,9 @@ test('view.viewmode has a slider with the sizes that differ in the view', () => 
     start();
     const slider = doc.getElementById('viewmode-size');
     const steps = {
-        details: [20, 40, 60, 80],
-        grid: [40, 60, 80, 100, 150, 200],
-        icons: [80, 100, 150, 200, 250, 300, 350, 400]
+        details: [20, 30, 40, 60, 80],
+        grid: [40, 60, 80, 110, 140],
+        icons: [80, 110, 140, 180, 240]
     };
     Object.entries(steps).forEach(([mode, sizes]) => {
         assert.deepEqual(view.getSizes(mode), sizes, mode);
@@ -108,22 +108,43 @@ test('view.viewmode keeps the place of the slider when the view changes', () => 
         return [view.getSize(), Number(slider.value), slider.getAttribute('aria-valuetext')];
     };
     const modes = ['details', 'grid', 'icons'];
-    const last = mode => view.getSizes(mode).length - 1;
-    modes.forEach(from => modes.forEach(to => {
+    const pairs = modes.flatMap(from => modes.map(to => [from, to]));
+    pairs.forEach(([from, to]) => view.getSizes(from).forEach((before, step) => {
         click('viewmode-' + from);
-        view.setSize(view.getSizes(from)[0]);
-        assert.equal(state(to)[1], 0, `${from} to ${to}, the smallest`);
-        click('viewmode-' + from);
-        view.setSize(view.getSizes(from)[last(from)]);
-        assert.equal(state(to)[1], last(to), `${from} to ${to}, the largest`);
+        view.setSize(before);
+        const size = view.getSizes(to)[step];
+        assert.deepEqual(state(to), [size, step, size + ' px'], `${from} to ${to}`);
     }));
-    click('viewmode-details');
-    view.setSize(40);
-    assert.deepEqual(state('grid'), [80, 2, '80 px'], 'the second of 4 and the third of 6');
-    assert.deepEqual(state('details'), [40, 1, '40 px'], 'and back');
-    assert.deepEqual(state('details'), [40, 1, '40 px'], 'the same view again');
     store.put('view', undefined);
     assert.deepEqual(state('icons'), [80, 0, '80 px'], 'the visitor has deleted the data of the page');
+});
+
+test('view.view keeps the proportion if the views have different numbers of steps', async () => {
+    const {view: options} = settings;
+    const stored = store.get('view');
+    // the default of older versions: 4, 5 and 7 steps
+    settings.view = {...options, sizes: [20, 40, 60, 80, 100, 140, 180, 220, 260, 300]};
+    try {
+        const {default: other} = await import('../../../../src/js/lib/view/view.js?proportion');
+        other.$el.rm();
+        const change = (from, size, to) => {
+            other.setMode(from);
+            other.setSize(size);
+            other.setMode(to);
+            return other.getSize();
+        };
+        const ends = {details: [20, 80], grid: [40, 140], icons: [80, 300]};
+        const pairs = Object.keys(ends).flatMap(from => Object.keys(ends).map(to => [from, to]));
+        pairs.forEach(([from, to]) => {
+            assert.equal(change(from, ends[from][0], to), ends[to][0], `${from} to ${to}`);
+            assert.equal(change(from, ends[from][1], to), ends[to][1], `${from} to ${to}`);
+        });
+        assert.equal(change('details', 40, 'icons'), 140, 'the second of 4 and the third of 7');
+        assert.equal(change('icons', 140, 'details'), 40, 'and back');
+    } finally {
+        settings.view = options;
+        store.put('view', stored);
+    }
 });
 
 test('view.view takes the nearest size for one that it does not have', async () => {
@@ -188,7 +209,7 @@ test('view.view makes icons without a thumbnail grow with the view', async () =>
     try {
         assert.deepEqual(await load(null, 'grow'), [
             [20, 40, 50, 60, 60, 60],
-            [40, 40, 50, 60, 100, 100],
+            [40, 40, 50, 60, 90, 90],
             [40, 40, 40, 40, 80, 150]
         ]);
         assert.deepEqual(await load(40, 'limit'), [

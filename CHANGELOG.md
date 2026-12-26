@@ -39,6 +39,12 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - The slider for the size only has the steps that change something in the current
   view. Two thirds of it had no effect in the details, and a third in the other
   views.
+- Every view has five sizes by default: 20, 30, 40, 60, and 80 px in the details,
+  40, 60, 80, 110, and 140 px in the grid, and 80, 110, 140, 180, and 240 px for
+  the icons. The smallest ones did not change. The largest ones of the grid (160)
+  and of the icons (300) did not fit on a phone, and thumbnails were blurry above
+  240. If the configuration has the old list in `view.sizes`, remove it to get
+  this; the grid now ends at 140 with every list.
 - The slider keeps its place when the view changes. The size in pixels was kept,
   so the largest details turned into the smallest icons. A stored size that is
   not in the configuration any more gives the nearest one, not the default.

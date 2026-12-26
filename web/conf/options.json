@@ -74,9 +74,11 @@
         is given the view size is fixed and the selector buttons are hidden.
         The user selected view size is also stored local in modern browsers
         so that it will be persistent.
-        The details show sizes from 20 to 80, the grid from 40 to 160, and the
+        The details show sizes from 20 to 80, the grid from 40 to 140, and the
         icons from 80 on; the slider only offers the sizes a view can show.
-        It keeps its place when the view changes.
+        It keeps its place when the view changes. The default list has five
+        sizes for each view. Icons above 240 are blurry with the default
+        "thumbnails.size".
     - theme: string, name of one of the bundled icon themes ("default" or "comity")
     - tooltips: boolean, show the names of buttons that only have an icon and of the
         slider for the size when the mouse is over them or the keyboard focuses them
@@ -100,7 +102,7 @@
         "modes": ["details", "grid", "icons"],
         "modeToggle": false,
         "setParentFolderLabels": true,
-        "sizes": [20, 40, 60, 80, 100, 140, 180, 220, 260, 300],
+        "sizes": [20, 30, 40, 60, 80, 110, 140, 180, 240],
         "theme": "comity",
         "tooltips": true,
         "unmanaged": ["index.html", "index.htm", "index.php"],
