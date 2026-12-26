@@ -340,9 +340,10 @@
     },
 
     /*
-    Show the details of rpm, deb and apk (Alpine, OpenWrt) packages on click,
-    like the version and the dependencies. Signatures are not verified. Without
-    it a click downloads the package.
+    Show the details of rpm, deb, apk (Alpine, OpenWrt) and ipk (OpenWrt up to
+    24.10, Yocto) packages on click, like the version and the dependencies.
+    Signatures are not verified. The ones of an ipk of OpenWrt with more than
+    16 MiB are not shown. Without it a click downloads the package.
     */
     "preview-pkg": {
         "enabled": true

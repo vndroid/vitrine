@@ -28,7 +28,7 @@ const fixedTypes = {
     'preview-html': ['txt-html'],
     'preview-pdf': ['x-pdf'],
     'preview-ar': ['ar-7z', 'ar-rar', 'ar-zip'],
-    'preview-pkg': ['ar-apk', 'ar-deb', 'ar-rpm']
+    'preview-pkg': ['ar-apk', 'ar-deb', 'ar-ipk', 'ar-rpm']
 };
 const names = ['preview-aud', 'preview-img', 'preview-txt', 'preview-vid', ...keys(fixedTypes)];
 

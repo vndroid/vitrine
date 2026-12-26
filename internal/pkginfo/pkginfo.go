@@ -1,6 +1,7 @@
-// Package pkginfo reads the metadata of rpm, deb and apk (Alpine, OpenWrt)
-// packages, such as the name, the version and the dependencies. Only the start
-// of a file is read, nothing in it is executed and signatures are not verified.
+// Package pkginfo reads the metadata of rpm, deb, apk (Alpine, OpenWrt) and ipk
+// (OpenWrt, Yocto) packages, such as the name, the version and the dependencies.
+// Only the start of a file is read, except for an ipk, nothing in it is executed
+// and signatures are not verified.
 // Packages are not trusted: whatever is read, unpacked or returned is
 // limited, so a crafted file can't use up time or memory. The flate and gzip
 // readers are not those of the standard library, which make new tables for
@@ -45,7 +46,7 @@ type Relation struct {
 // Info is the metadata of a package. Values a package does not have are
 // empty.
 type Info struct {
-	Format      string     `json:"format"` // rpm, deb, apk or apk3
+	Format      string     `json:"format"` // rpm, deb, apk, apk3 or ipk
 	Name        string     `json:"name"`
 	Version     string     `json:"version"`
 	Arch        string     `json:"arch"`
@@ -77,6 +78,8 @@ func Read(r io.ReaderAt, size int64) (*Info, error) {
 		info, err = readRPM(r)
 	case string(magic) == "!<arch>\n":
 		info, err = readDeb(r, size)
+	case bytes.HasPrefix(magic, []byte{0x1f, 0x8b}) && isIPK(r):
+		info, err = readIPK(r, size)
 	case bytes.HasPrefix(magic, []byte{0x1f, 0x8b}):
 		info, err = readAPK(io.NewSectionReader(r, 0, min(size, maxPacked)))
 	case bytes.HasPrefix(magic, []byte("ADB")):

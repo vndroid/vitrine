@@ -4,6 +4,8 @@ import (
 	"errors"
 	"net/http"
 	"os"
+	"path"
+	"strings"
 
 	"github.com/vndroid/vitrine/internal/pkginfo"
 )
@@ -20,11 +22,11 @@ func (s *Server) acquireDetails(r *http.Request) (release func(), ok bool) {
 
 // openDetails opens a file to read the details in it, if it may be served.
 func (s *Server) openDetails(href string) (*os.File, int64, bool) {
-	path, err := s.tree.ToPath(href)
+	p, err := s.tree.ToPath(href)
 	if err != nil {
 		return nil, 0, false
 	}
-	f, ok := s.tree.OpenManagedFile(path)
+	f, ok := s.tree.OpenManagedFile(p)
 	if !ok {
 		return nil, 0, false
 	}
@@ -36,8 +38,8 @@ func (s *Server) openDetails(href string) (*os.File, int64, bool) {
 	return f, fi.Size(), true
 }
 
-// pkgInfo returns the metadata of an rpm, deb or apk package. A file that
-// may not be served gets the same answer as one that is no package.
+// pkgInfo returns the metadata of an rpm, deb, apk or ipk package. A file
+// that may not be served gets the same answer as one that is no package.
 func (s *Server) pkgInfo(r *http.Request, href string) (*pkginfo.Info, error) {
 	release, ok := s.acquireDetails(r)
 	if !ok {
@@ -58,6 +60,10 @@ func (s *Server) pkgInfo(r *http.Request, href string) (*pkginfo.Info, error) {
 		return nil, fail(errPkgVersion, err.Error())
 	case err != nil:
 		return nil, fail(errUnsupported, pkginfo.ErrFormat.Error())
+	}
+	// Yocto makes an ipk like a deb, only the name tells the difference
+	if ext := strings.ToLower(path.Ext(href)); info.Format == "deb" && (ext == ".ipk" || ext == ".opk") {
+		info.Format = "ipk"
 	}
 	return info, nil
 }

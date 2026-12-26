@@ -6,6 +6,13 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 ## Unreleased
 
+- Show the details of ipk packages on click, which OpenWrt used up to 24.10 and
+  Yocto still uses: version, license, description, dependencies, and so on, like
+  those of rpm, deb, and apk packages. OpenWrt puts them at the end of the file,
+  so the server reads all of it, up to 16 MiB; the details of larger packages are
+  not shown. `*.ipk` and `*.opk` files have a type (`ar-ipk`) and an icon of their
+  own.
+- Show the license of a deb package that names one.
 - Add an example with Docker Compose and alerts for Prometheus to the README,
   tested with Prometheus 3.17.
 

@@ -12,7 +12,8 @@ const formats = {
     rpm: 'RPM',
     deb: 'DEB',
     apk: 'APK v2', // of apk-tools, Android apps are named .apk too
-    apk3: 'APK v3'
+    apk3: 'APK v3',
+    ipk: 'IPK'
 };
 const errors = {
     ERR_PKG_ANDROID: 'pkgErrAndroid',
@@ -108,5 +109,5 @@ const load = item => {
 };
 
 if (settings.preview?.enabled !== false && settings['preview-pkg']?.enabled) {
-    preview.register(['ar-apk', 'ar-deb', 'ar-rpm'], load, panel.adjust, {isDownload: true});
+    preview.register(['ar-apk', 'ar-deb', 'ar-ipk', 'ar-rpm'], load, panel.adjust, {isDownload: true});
 }

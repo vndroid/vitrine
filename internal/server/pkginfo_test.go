@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -26,11 +27,25 @@ func apk(info string) string {
 	return b.String()
 }
 
+// deb returns a Debian package without files.
+func deb(control string) string {
+	var b bytes.Buffer
+	w := tar.NewWriter(&b)
+	w.WriteHeader(&tar.Header{Name: "control", Mode: 0o644, Size: int64(len(control))})
+	io.WriteString(w, control)
+	w.Close()
+	return fmt.Sprintf("!<arch>\n%-48s%-10d`\n%s", "control.tar", b.Len(), b.String())
+}
+
 func TestAPIPkg(t *testing.T) {
 	s, root := newTestServer(t, fixtureOpts{base: "/files"})
 	pkg := apk("pkgname = hello\npkgver = 1.0-r0\nsize = 4096\ndepend = musl\n")
+	deb := deb("Package: hello\nVersion: 1.0-r0\nOE: hello\n")
 	for name, content := range map[string]string{
 		"hello #1.apk":          pkg,
+		"yocto.ipk":             deb,
+		"yocto.OPK":             deb,
+		"debian.deb":            deb,
 		"app.apk":               "PK\x03\x04 a zip file",
 		"next.apk":              "ADBz compressed",
 		"broken.apk":            pkg[:20],
@@ -55,6 +70,14 @@ func TestAPIPkg(t *testing.T) {
 	if err := json.Unmarshal([]byte(got), &res); err != nil || res.Pkg.Format != "apk" || res.Pkg.Name != "hello" ||
 		res.Pkg.Version != "1.0-r0" || res.Pkg.Size != 4096 || len(res.Pkg.Relations) != 1 {
 		t.Errorf("package = %s, %v", got, err)
+	}
+
+	// the same content is an ipk of Yocto or a deb, the name tells which
+	for name, want := range map[string]string{"yocto.ipk": "ipk", "yocto.OPK": "ipk", "debian.deb": "deb"} {
+		res.Pkg = pkginfo.Info{}
+		if err := json.Unmarshal([]byte(body(`"/files/`+name+`"`)), &res); err != nil || res.Pkg.Name != "hello" || res.Pkg.Format != want {
+			t.Errorf("%s = %+v, %v, want %s", name, res.Pkg, err, want)
+		}
 	}
 
 	for href, want := range map[string]string{

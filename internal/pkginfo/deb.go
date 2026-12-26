@@ -80,6 +80,7 @@ func readDeb(r io.ReaderAt, size int64) (*Info, error) {
 		Arch:        line(control["architecture"]),
 		Summary:     line(summary),
 		Description: text(description),
+		License:     line(control["license"]), // not in Debian, but in Yocto
 		URL:         line(control["homepage"]),
 		Maintainer:  line(control["maintainer"]),
 		Vendor:      line(control["origin"]),

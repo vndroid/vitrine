@@ -88,7 +88,7 @@ test('ext.preview-pkg shows the metadata', async () => {
 });
 
 test('ext.preview-pkg names the format', async () => {
-    const formats = {rpm: 'RPM', deb: 'DEB', apk: 'APK v2', apk3: 'APK v3'};
+    const formats = {rpm: 'RPM', deb: 'DEB', apk: 'APK v2', apk3: 'APK v3', ipk: 'IPK'};
     for (const format of Object.keys(formats)) {
         await open(['hello'], () => ({pkg: {...info, format}}));
         assert.deepEqual(dom('.pkg-badges span').map(el => el.textContent), [formats[format], 'amd64']);
