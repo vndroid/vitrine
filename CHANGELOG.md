@@ -4,6 +4,12 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Say when a search is incomplete. The server stops after 10,000 entries, 32
+  levels of folders, or 2 seconds, and the page showed the results, or "no match",
+  as if it had looked everywhere.
+
 ## 0.9.1 - 2026-12-26
 
 - Show the details of ipk packages on click, which OpenWrt used up to 24.10 and

@@ -60,7 +60,8 @@ const search = (pattern = '') => {
         }
         $input.rmCls('pending');
         view.setHint('noMatch');
-        view.setItems(map(response.search, item => Item.get(item)));
+        // the server stops after a while in very large folders
+        view.setItems(map(response.search, item => Item.get(item)), response.searchPart ? 'searchPart' : '');
     });
 };
 

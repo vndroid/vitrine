@@ -344,6 +344,8 @@ func TestFolderSize(t *testing.T) {
 	t.Error("sub not listed")
 }
 
+func itemsOf(items []*Item, _ bool) []*Item { return items }
+
 func TestSearch(t *testing.T) {
 	tr, _ := fixture(t)
 	hrefs := func(items []*Item) string {
@@ -353,16 +355,16 @@ func TestSearch(t *testing.T) {
 		}
 		return strings.Join(s, ",")
 	}
-	if got := hrefs(tr.Search("/", `\.TXT$`, true)); got != "/a.txt,/my%20file%231.txt" {
+	if got := hrefs(itemsOf(tr.Search("/", `\.TXT$`, true))); got != "/a.txt,/my%20file%231.txt" {
 		t.Errorf("search txt = %s", got)
 	}
-	if got := hrefs(tr.Search("/", `b\.jpg`, false)); got != "/sub/b.jpg" { // link-in resolves to sub, walked once
+	if got := hrefs(itemsOf(tr.Search("/", `b\.jpg`, false))); got != "/sub/b.jpg" { // link-in resolves to sub, walked once
 		t.Errorf("search jpg = %s", got)
 	}
-	if got := tr.Search("/", `(a)\1`, false); len(got) != 0 {
+	if got, _ := tr.Search("/", `(a)\1`, false); len(got) != 0 {
 		t.Error("unsupported pattern must return nothing")
 	}
-	if got := tr.Search("/sub/.hidden/", `c`, false); len(got) != 0 {
+	if got, _ := tr.Search("/sub/.hidden/", `c`, false); len(got) != 0 {
 		t.Error("search in hidden folder")
 	}
 }
@@ -381,9 +383,53 @@ func TestSearchContinuesAfterDeepBranch(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	items := tr.Search("/", `^zzz-target\.txt$`, false)
+	items, complete := tr.Search("/", `^zzz-target\.txt$`, false)
 	if len(items) != 1 || items[0].Href != "/zzz-target.txt" {
 		t.Fatalf("search = %v, want only the shallow sibling", items)
+	}
+	if complete {
+		t.Error("a folder that is too deep was left out, but the search says it is complete")
+	}
+}
+
+func TestSearchSaysWhenItStopped(t *testing.T) {
+	tr, root := fixture(t)
+	dir := filepath.Join(root, "many")
+	if err := os.MkdirAll(filepath.Join(dir, "sub", "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"1.txt", "2.txt", "sub/3.txt", "sub/sub/4.txt"} { // 6 entries
+		if err := os.WriteFile(filepath.Join(dir, name), nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, c := range []struct {
+		name     string
+		limits   searchLimits
+		found    int
+		complete bool
+	}{
+		{"no limit in the way", searchLimits{100, 10, time.Minute}, 4, true},
+		{"as many entries as allowed", searchLimits{6, 10, time.Minute}, 4, true},
+		{"one entry too many", searchLimits{5, 10, time.Minute}, 3, false},
+		{"stopped in the first folder", searchLimits{1, 10, time.Minute}, 1, false},
+		{"as deep as allowed", searchLimits{100, 2, time.Minute}, 4, true},
+		{"too deep", searchLimits{100, 1, time.Minute}, 3, false},
+		{"no time", searchLimits{100, 10, -1}, 0, false},
+	} {
+		items, complete := tr.search("/many/", `\.txt$`, false, c.limits)
+		if len(items) != c.found || complete != c.complete {
+			t.Errorf("%s: %d found, complete %v, want %d, %v", c.name, len(items), complete, c.found, c.complete)
+		}
+	}
+	// folders that are not searched on purpose are no reason for the note
+	for _, expr := range []string{"", "(", strings.Repeat("a", maxPatternLength+1)} {
+		if _, complete := tr.Search("/many/", expr, false); !complete {
+			t.Errorf("pattern of %d characters: not complete", len(expr))
+		}
+	}
+	if _, complete := tr.Search("/sub/.hidden/", "c", false); !complete {
+		t.Error("a hidden folder does not look like a missing one")
 	}
 }
 
@@ -477,12 +523,12 @@ func TestFollowSymlinks(t *testing.T) {
 	if !strings.Contains(strings.Join(hrefs, ","), "/link-out/x.txt") {
 		t.Errorf("items = %v", hrefs)
 	}
-	var found []string
-	for _, it := range tr.Search("/", `^[xy]\.txt$`, false) {
-		found = append(found, it.Href)
+	var names []string
+	for _, it := range itemsOf(tr.Search("/", `^[xy]\.txt$`, false)) {
+		names = append(names, it.Href)
 	}
-	if strings.Join(found, ",") != "/link-out/sub2/y.txt,/link-out/x.txt" {
-		t.Errorf("search = %v", found)
+	if strings.Join(names, ",") != "/link-out/sub2/y.txt,/link-out/x.txt" {
+		t.Errorf("search = %v", names)
 	}
 }
 
@@ -535,7 +581,7 @@ func TestReservedName(t *testing.T) {
 	if _, ok := tr.ResolveManagedFile(filepath.Join(root, "sub", "-")); !ok {
 		t.Error("file sub/- should be served")
 	}
-	for _, it := range tr.Search("/", "^-$", false) {
+	for _, it := range itemsOf(tr.Search("/", "^-$", false)) {
 		if it.Href == "/-/" || it.Href == "/-" {
 			t.Errorf("search found %s", it.Href)
 		}

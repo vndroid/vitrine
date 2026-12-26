@@ -20,17 +20,21 @@ const announce = $content => {
     }, 150);
 };
 
-// Announces how many folders and files are shown, and where.
-const announceItems = (items, label) => {
+// Announces how many folders and files are shown, where, and a note about them.
+const announceItems = (items, label, note = '') => {
     const count = items.filter(item => !item.isCurrentParentFolder());
     const folders = count.filter(item => item.isFolder()).length;
     const $content = dom(
         `<p><span class="where"></span>
             <span>${folders}</span> <span class="l10n-folders">folders</span>,
             <span>${count.length - folders}</span> <span class="l10n-files">files</span>
+            <span class="note"></span>
         </p>`
     );
     $content.find('.where').text(label ? label + ': ' : '');
+    if (note) {
+        $content.find('.note').addCls('l10n-' + note);
+    }
     announce($content);
 };
 

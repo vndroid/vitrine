@@ -465,6 +465,9 @@
     sequences get OR-ed. Searches will be treated as JavaScript regular
     expressions if you prefix them with "re:".
 
+    A search ends after 10,000 entries, 32 levels of folders, or 2 seconds. The
+    page says so then.
+
     - advanced: boolean, use advanced pattern parsing
     - debounceTime: number, debounce wait time in milliseconds
     - ignorecase: boolean, ignore case

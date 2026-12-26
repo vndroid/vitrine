@@ -364,7 +364,11 @@ func (s *Server) onGet(r *http.Request, p params) (map[string]any, error) {
 		if err != nil {
 			return nil, err
 		}
-		res["search"] = s.tree.Search(href, expr, p.boolean("search.ignorecase"))
+		items, complete := s.tree.Search(href, expr, p.boolean("search.ignorecase"))
+		res["search"] = items
+		if !complete {
+			res["searchPart"] = true
+		}
 	}
 
 	if p.has("pkg") {

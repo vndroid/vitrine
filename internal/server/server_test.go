@@ -421,11 +421,23 @@ func TestAPIL10n(t *testing.T) {
 }
 
 func TestAPISearchEnabled(t *testing.T) {
-	s, _ := newTestServer(t, fixtureOpts{options: `{"search": {"enabled": true}, "view": {"hidden": ["^\\."]}}`})
+	s, root := newTestServer(t, fixtureOpts{options: `{"search": {"enabled": true}, "view": {"hidden": ["^\\."]}}`})
 	res := post(t, s, `{"action":"get","search":{"href":"/","pattern":"b\\.jpg","ignorecase":true}}`)
 	items := res["search"].([]any)
 	if len(items) != 1 || items[0].(map[string]any)["href"] != "/sub/b.jpg" {
 		t.Errorf("search = %v", items)
+	}
+	if part, ok := res["searchPart"]; ok {
+		t.Errorf("searchPart = %v for a search of all folders", part)
+	}
+	// 33 levels of folders are more than a search looks at
+	deep := filepath.Join(root, strings.Repeat("deep/", 34))
+	if err := os.MkdirAll(deep, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	res = post(t, s, `{"action":"get","search":{"href":"/","pattern":"b\\.jpg","ignorecase":true}}`)
+	if len(res["search"].([]any)) != 1 || res["searchPart"] != true {
+		t.Errorf("search = %v, searchPart = %v", res["search"], res["searchPart"])
 	}
 }
 

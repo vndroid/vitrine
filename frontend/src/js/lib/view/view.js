@@ -27,6 +27,7 @@ const checkedModes = intersection(settings.modes, modes);
 const storekey = 'view';
 const viewTpl =
         `<div id="view">
+            <div id="view-note"></div>
             <ul id="items" class="clearfix" role="list">
                 <li class="header">
                     <a class="icon"></a>
@@ -50,6 +51,7 @@ const itemTpl =
 const $view = dom(viewTpl);
 const $items = $view.find('#items');
 const $hint = $view.find('#view-hint');
+const $note = $view.find('#view-note');
 
 
 // The smallest and the largest size of each view. A larger grid does not fit
@@ -326,6 +328,16 @@ const changeItems = (add, remove) => keepFocus(() => {
     event.pub('view.changed', add, remove);
 });
 
+// A line of text above the items, for as long as these are shown. It is
+// translated with them (view.changed).
+const setNote = (l10nKey = '') => {
+    if (l10nKey) {
+        $note.rmCls().addCls('l10n-' + l10nKey).show();
+    } else {
+        $note.hide();
+    }
+};
+
 const setHint = l10nKey => {
     $hint.rmCls().addCls('l10n-' + l10nKey);
     checkHint();
@@ -351,6 +363,7 @@ const onLocationChanged = item => {
     });
 
     setHint('empty');
+    setNote();
     setItems(items);
     showsLocation = true;
     // the first folder comes with the page, its title is read
@@ -361,12 +374,14 @@ const onLocationChanged = item => {
     event.pub('view.location.shown', item);
 };
 
-// setItems for other items than the content of the location
-const showItems = items => {
+// setItems for other items than the content of the location. The note is the
+// name of a text about them, if there is something to say.
+const showItems = (items, note = '') => {
+    setNote(note);
     setItems(items);
     showsLocation = false;
     event.pub('view.location.hidden');
-    announce.announceItems(items);
+    announce.announceItems(items, '', note);
 };
 
 // The first row that is not above the visible part and stays in the view. The
@@ -441,6 +456,7 @@ const init = () => {
     $view.appTo(base.$content);
     $items.on('focusin', onFocus).on('focusout', onFocus);
     $hint.hide();
+    $note.hide();
 
     format.setDefaultMetric(settings.binaryPrefix);
 

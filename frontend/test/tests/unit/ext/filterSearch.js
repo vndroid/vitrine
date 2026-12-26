@@ -39,12 +39,13 @@ const withFolder = async fn => {
     location.getItem = () => ({content: {a: {label: 'a.jpg'}, b: {label: 'b.png'}}});
     server.request = data => new Promise(resolve => page.searches.push({
         pattern: data.search.pattern,
-        answer: async () => {
-            resolve({search: []});
+        answer: async (more = {}) => {
+            resolve({search: [], ...more});
             await wait();
         }
     }));
-    view.setItems = items => {
+    view.setItems = (items, note) => {
+        page.note = note;
         page.list = items.map(item => item.label).join() || 'results';
     };
     view.setLocation = () => {
@@ -95,6 +96,19 @@ test('ext.filter and ext.search are never open at the same time', () => withFold
     click('search');
     assert.equal(open(), '');
     assert.equal(page.list, 'folder');
+}));
+
+test('ext.search tells when the server did not search everything', () => withFolder(async page => {
+    click('search');
+    await type('search', 'x');
+    await page.searches[0].answer({searchPart: true});
+    assert.equal(page.note, 'searchPart');
+    await type('search', 'xy');
+    await page.searches[1].answer();
+    assert.equal(page.note, '', 'not for the next one, which was complete');
+    click('filter');
+    await type('filter', 'jpg');
+    assert.ok(!page.note);
 }));
 
 test('ext.search does not replace the list after a change to the filter', () => withFolder(async page => {

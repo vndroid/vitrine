@@ -82,6 +82,7 @@
 
     "imgSmall": "Selles failis on ainult väike kaamera salvestatud pilt.",
     "txtPart": "Näidatakse ainult selle faili algust. Kogu sisu lugemiseks laadige see alla.",
+    "searchPart": "Otsing peatus enne, kui kõik kaustad olid läbi otsitud. Avage alamkaust, et otsida ainult sealt.",
     "readmePart": "Näidatakse ainult algust. Edasi lugemiseks avage fail.",
 
     "arUnpacked": "Suurus lahtipakituna",

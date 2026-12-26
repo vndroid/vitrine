@@ -82,6 +82,7 @@
 
     "imgSmall": "Bu dosyada yalnızca kameranın kaydettiği küçük bir görüntü var.",
     "txtPart": "Bu dosyanın yalnızca başı gösteriliyor. Tamamını okumak için indirin.",
+    "searchPart": "Arama, tüm klasörlere bakılmadan durdu. Yalnızca bir alt klasörde aramak için onu açın.",
     "readmePart": "Yalnızca başı gösteriliyor. Devamını okumak için dosyayı açın.",
 
     "arUnpacked": "Açılmış boyut",

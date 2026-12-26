@@ -232,3 +232,18 @@ test('view.sidebar toggles what is on screen', () => {
     click('sidebar-toggle');
     assert.equal(isOpen(), false);
 });
+
+test('view.view shows a note for as long as the items it belongs to', () => {
+    start();
+    const note = doc.getElementById('view-note');
+    const isShown = () => note.style.display !== 'none' && !note.classList.contains('hidden');
+    assert.ok(!isShown(), 'not at the start');
+    view.setItems([], 'searchPart');
+    assert.ok(isShown());
+    assert.ok(note.classList.contains('l10n-searchPart'));
+    view.setItems([]);
+    assert.ok(!isShown(), 'gone with the next items');
+    view.setItems([], 'searchPart');
+    view.setLocation({content: {}, label: 'folder'});
+    assert.ok(!isShown(), 'gone with the folder');
+});
