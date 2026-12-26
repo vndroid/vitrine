@@ -658,8 +658,8 @@ func TestHostilePackagesAreCheap(t *testing.T) {
 			if err != tt.err {
 				t.Errorf("err = %v, want %v", err, tt.err)
 			}
-			if used := (after.TotalAlloc - before.TotalAlloc) >> 20; used > tt.limit {
-				t.Errorf("allocated %d MiB, want at most %d", used, tt.limit)
+			if used, limit := (after.TotalAlloc-before.TotalAlloc)>>20, tt.limit*allocFactor; used > limit {
+				t.Errorf("allocated %d MiB, want at most %d", used, limit)
 			}
 			if file.n > 2000 {
 				t.Errorf("%d reads", file.n)
