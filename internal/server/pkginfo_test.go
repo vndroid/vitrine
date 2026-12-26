@@ -42,17 +42,18 @@ func TestAPIPkg(t *testing.T) {
 	pkg := apk("pkgname = hello\npkgver = 1.0-r0\nsize = 4096\ndepend = musl\n")
 	deb := deb("Package: hello\nVersion: 1.0-r0\nOE: hello\n")
 	for name, content := range map[string]string{
-		"hello #1.apk":          pkg,
-		"yocto.ipk":             deb,
-		"yocto.OPK":             deb,
-		"debian.deb":            deb,
-		"app.apk":               "PK\x03\x04 a zip file",
-		"next.apk":              "ADBz compressed",
-		"broken.apk":            pkg[:20],
-		".hidden.apk":           pkg,
-		"site/hello.apk":        pkg, // the folder has an index
-		"../outside/hello.apk":  pkg,
-		"sub/.hidden/hello.apk": pkg,
+		"hello #1.apk":                pkg,
+		"yocto.ipk":                   deb,
+		"yocto.OPK":                   deb,
+		"debian.deb":                  deb,
+		"arch-1:1.0-1-any.pkg.tar.gz": apk("pkgname = hello\npkgbase = hello\npkgver = 1:1.0-1\n"),
+		"app.apk":                     "PK\x03\x04 a zip file",
+		"next.apk":                    "ADBz compressed",
+		"broken.apk":                  pkg[:20],
+		".hidden.apk":                 pkg,
+		"site/hello.apk":              pkg, // the folder has an index
+		"../outside/hello.apk":        pkg,
+		"sub/.hidden/hello.apk":       pkg,
 	} {
 		if err := os.WriteFile(filepath.Join(root, name), []byte(content), 0o644); err != nil {
 			t.Fatal(err)
@@ -73,7 +74,7 @@ func TestAPIPkg(t *testing.T) {
 	}
 
 	// the same content is an ipk of Yocto or a deb, the name tells which
-	for name, want := range map[string]string{"yocto.ipk": "ipk", "yocto.OPK": "ipk", "debian.deb": "deb"} {
+	for name, want := range map[string]string{"yocto.ipk": "ipk", "yocto.OPK": "ipk", "debian.deb": "deb", "arch-1:1.0-1-any.pkg.tar.gz": "pacman"} {
 		res.Pkg = pkginfo.Info{}
 		if err := json.Unmarshal([]byte(body(`"/files/`+name+`"`)), &res); err != nil || res.Pkg.Name != "hello" || res.Pkg.Format != want {
 			t.Errorf("%s = %+v, %v, want %s", name, res.Pkg, err, want)

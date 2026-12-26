@@ -22,7 +22,15 @@ func readAPK(r io.Reader) (*Info, error) {
 	if err != nil {
 		return nil, err
 	}
-	// "key = value" lines, a key can be there more than once
+	fields := parsePKGINFO(b)
+	if len(fields["pkgbase"]) > 0 { // pacman can use gzip too
+		return pacmanMeta("gzip", fields), nil
+	}
+	return apkMeta("apk", "gzip", fields), nil
+}
+
+// parsePKGINFO parses "key = value" lines, a key can be there more than once.
+func parsePKGINFO(b []byte) map[string][]string {
 	fields := map[string][]string{}
 	for l := range strings.Lines(string(b)) {
 		if k, v, ok := strings.Cut(l, "="); ok && l[0] != '#' {
@@ -30,11 +38,11 @@ func readAPK(r io.Reader) (*Info, error) {
 			fields[k] = append(fields[k], strings.TrimSpace(v))
 		}
 	}
-	return apkMeta("apk", "gzip", fields), nil
+	return fields
 }
 
 // apkMeta returns the metadata in the fields of ".PKGINFO". Packages of
-// apk-tools 3 have the same fields, see readAPK3.
+// apk-tools 3 have the same fields, see readAPK3, those of pacman nearly.
 func apkMeta(format, compression string, fields map[string][]string) *Info {
 	get := func(key string) string {
 		if v := fields[key]; len(v) > 0 {
@@ -74,6 +82,7 @@ func apkMeta(format, compression string, fields map[string][]string) *Info {
 	}
 	info.relate("Depends", depends)
 	info.relate("Recommends", fields["recommends"])
+	info.relate("Suggests", fields["optdepend"])
 	info.relate("Provides", fields["provides"])
 	info.relate("Conflicts", conflicts)
 	info.relate("Replaces", fields["replaces"])

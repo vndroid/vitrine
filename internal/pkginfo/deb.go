@@ -57,7 +57,7 @@ func readDeb(r io.ReaderAt, size int64) (*Info, error) {
 			return nil, ErrFormat
 		}
 		if ext, ok := strings.CutPrefix(name, "control.tar"); ok && control == nil {
-			b, err := unpackControl(io.NewSectionReader(r, off, min(n, maxPacked)), ext)
+			b, err := unpackFile(io.NewSectionReader(r, off, min(n, maxPacked)), ext, "control")
 			if err != nil {
 				return nil, err
 			}
@@ -96,9 +96,9 @@ func readDeb(r io.ReaderAt, size int64) (*Info, error) {
 	return info, nil
 }
 
-// unpackControl returns the file "control" of a tar with the compression of
+// unpackFile returns a file in the top folder of a tar with the compression of
 // the file extension.
-func unpackControl(file *io.SectionReader, ext string) ([]byte, error) {
+func unpackFile(file *io.SectionReader, ext, name string) ([]byte, error) {
 	// xz and zstd read a few bytes at a time
 	var r io.Reader = bufio.NewReader(file)
 	switch ext {
@@ -125,7 +125,7 @@ func unpackControl(file *io.SectionReader, ext string) ([]byte, error) {
 	default:
 		return nil, ErrFormat
 	}
-	return tarFile(r, "control")
+	return tarFile(r, name)
 }
 
 // newZstdReader unpacks zstd. The decoder reserves the window a file asks

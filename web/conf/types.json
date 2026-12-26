@@ -13,6 +13,7 @@
     "ar-deb":          ["*.deb"],
     "ar-gz":           ["*.gz", "*.tar.gz", "*.tgz"],
     "ar-ipk":          ["*.ipk", "*.opk"],
+    "ar-pkg":          ["*.pkg.tar.gz", "*.pkg.tar.xz", "*.pkg.tar.zst"],
     "ar-rar":          ["*.cbr", "*.rar"],
     "ar-rpm":          ["*.rpm"],
     "ar-tar":          ["*.tar"],

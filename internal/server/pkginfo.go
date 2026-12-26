@@ -38,7 +38,7 @@ func (s *Server) openDetails(href string) (*os.File, int64, bool) {
 	return f, fi.Size(), true
 }
 
-// pkgInfo returns the metadata of an rpm, deb, apk or ipk package. A file
+// pkgInfo returns the metadata of an rpm, deb, apk, ipk or pacman package. A file
 // that may not be served gets the same answer as one that is no package.
 func (s *Server) pkgInfo(r *http.Request, href string) (*pkginfo.Info, error) {
 	release, ok := s.acquireDetails(r)

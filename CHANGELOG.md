@@ -6,6 +6,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 ## Unreleased
 
+- Show the details of packages of pacman on click, which Arch Linux and MSYS2 use,
+  like those of the other formats. `*.pkg.tar.zst`, `*.pkg.tar.xz`, and
+  `*.pkg.tar.gz` files have a type (`ar-pkg`) and an icon of their own. Optional
+  dependencies are listed as "Suggests".
 - Say when a search is incomplete. The server stops after 10,000 entries, 32
   levels of folders, or 2 seconds, and the page showed the results, or "no match",
   as if it had looked everywhere.

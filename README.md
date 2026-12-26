@@ -14,11 +14,12 @@ self-contained server that serves files directly.
 - **Rich previews:** Preview images, audio, video, PDF, plain text, Markdown,
   and source code in the browser. The bundled PDF.js viewer supports page
   navigation, zoom, and search. Disable it with `preview-pdf.enabled`.
-- **Package details:** Click an RPM, DEB, APK, or IPK package to see its version,
-  license, description, and dependencies before downloading it. APK stands for
-  the v2 and v3 formats of Linux distributions like Alpine and OpenWrt, not for
-  Android apps. IPK is the format of OpenWrt up to 24.10 and of Yocto. Disable it
-  with `preview-pkg.enabled`.
+- **Package details:** Click an RPM, DEB, APK, IPK, or PKG package to see its
+  version, license, description, and dependencies before downloading it. APK
+  stands for the v2 and v3 formats of Linux distributions like Alpine and
+  OpenWrt, not for Android apps. IPK is the format of OpenWrt up to 24.10 and of
+  Yocto, PKG (`*.pkg.tar.zst`, `*.pkg.tar.xz`) that of pacman, which Arch Linux
+  and MSYS2 use. Disable it with `preview-pkg.enabled`.
 - **Archive contents:** Click a ZIP, 7z, or RAR archive to see the files and
   folders in it, with sizes and dates, before downloading it. For archives with
   more than 1000 entries (`preview-ar.maxFiles`), only the number is shown.
@@ -678,12 +679,12 @@ list is narrower than 480 px, and the size too when it is narrower than 320 px.
   other servers. For this and all other Markdown and HTML files,
   [`external.allowedHosts`](#content-from-other-servers) limits the hosts. A
   `Content-Security-Policy` enforces it, also for redirects.
-- **Package metadata:** Only the start of an `.rpm`, `.deb`, or `.apk` file is
-  parsed, with limits on everything that is read, unpacked, and returned. An
-  `.ipk` file of OpenWrt has its metadata at the end, so all of it is read, up to
-  16 MiB. The details of larger ones are not shown. Nothing in a package is
-  executed, and its values are shown as plain text. Package signatures are
-  **not** verified.
+- **Package metadata:** Only the start of an `.rpm`, `.deb`, `.apk`, or
+  `.pkg.tar.zst` file is parsed, with limits on everything that is read,
+  unpacked, and returned. An `.ipk` file of OpenWrt has its metadata at the end,
+  so all of it is read, up to 16 MiB. The details of larger ones are not shown.
+  Nothing in a package is executed, and its values are shown as plain text.
+  Package signatures are **not** verified.
 - **Archive contents:** Only the headers of ZIP, 7z, and RAR archives are read,
   no file in them is unpacked. The size of the headers, the memory they need
   when unpacked, and the time to read them are limited, and the names are shown

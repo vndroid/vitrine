@@ -17,7 +17,7 @@ const maxXZParts = 500
 // with one byte each would cost gigabytes of allocations, so these are
 // counted first, without unpacking anything.
 func newXZReader(r io.ReaderAt, size int64) (io.Reader, error) {
-	if !hasFewXZParts(bufio.NewReader(io.NewSectionReader(r, 0, size))) {
+	if !hasFewXZParts(bufio.NewReaderSize(io.NewSectionReader(r, 0, size), 64<<10)) {
 		return nil, ErrFormat
 	}
 	return xz.ReaderConfig{DictCap: maxDict, SingleStream: true}.NewReader(bufio.NewReader(io.NewSectionReader(r, 0, size)))

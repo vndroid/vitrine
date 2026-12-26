@@ -340,8 +340,9 @@
     },
 
     /*
-    Show the details of rpm, deb, apk (Alpine, OpenWrt) and ipk (OpenWrt up to
-    24.10, Yocto) packages on click, like the version and the dependencies.
+    Show the details of rpm, deb, apk (Alpine, OpenWrt), ipk (OpenWrt up to
+    24.10, Yocto) and pacman (Arch Linux, MSYS2: *.pkg.tar.zst) packages on
+    click, like the version and the dependencies.
     Signatures are not verified. The ones of an ipk of OpenWrt with more than
     16 MiB are not shown. Without it a click downloads the package.
     */

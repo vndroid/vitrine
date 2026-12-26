@@ -1,5 +1,6 @@
-// Package pkginfo reads the metadata of rpm, deb, apk (Alpine, OpenWrt) and ipk
-// (OpenWrt, Yocto) packages, such as the name, the version and the dependencies.
+// Package pkginfo reads the metadata of rpm, deb, apk (Alpine, OpenWrt), ipk
+// (OpenWrt, Yocto) and pacman (Arch Linux, MSYS2) packages, such as the name, the
+// version and the dependencies.
 // Only the start of a file is read, except for an ipk, nothing in it is executed
 // and signatures are not verified.
 // Packages are not trusted: whatever is read, unpacked or returned is
@@ -46,7 +47,7 @@ type Relation struct {
 // Info is the metadata of a package. Values a package does not have are
 // empty.
 type Info struct {
-	Format      string     `json:"format"` // rpm, deb, apk, apk3 or ipk
+	Format      string     `json:"format"` // rpm, deb, apk, apk3, ipk or pacman
 	Name        string     `json:"name"`
 	Version     string     `json:"version"`
 	Arch        string     `json:"arch"`
@@ -84,6 +85,10 @@ func Read(r io.ReaderAt, size int64) (*Info, error) {
 		info, err = readAPK(io.NewSectionReader(r, 0, min(size, maxPacked)))
 	case bytes.HasPrefix(magic, []byte("ADB")):
 		info, err = readAPK3(r)
+	case bytes.HasPrefix(magic, []byte{0x28, 0xb5, 0x2f, 0xfd}):
+		info, err = readPacman(r, size, ".zst")
+	case bytes.HasPrefix(magic, []byte("\xfd7zXZ\x00")):
+		info, err = readPacman(r, size, ".xz")
 	case bytes.HasPrefix(magic, []byte("PK\x03\x04")):
 		return nil, ErrAndroid
 	default:

@@ -56,7 +56,7 @@ func readIPK(r io.ReaderAt, size int64) (*Info, error) {
 			if _, err := io.ReadFull(t, b); err != nil {
 				return nil, err
 			}
-			if b, err = unpackControl(io.NewSectionReader(bytes.NewReader(b), 0, int64(len(b))), ext); err != nil {
+			if b, err = unpackFile(io.NewSectionReader(bytes.NewReader(b), 0, int64(len(b))), ext, "control"); err != nil {
 				return nil, err
 			}
 			control = parseControl(string(b))
