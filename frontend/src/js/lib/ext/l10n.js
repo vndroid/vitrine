@@ -47,7 +47,7 @@ const defaultTranslations = {
     selected: 'selected',
     ascending: 'ascending',
     descending: 'descending',
-    schemeAuto: 'like the system',
+    schemeAuto: 'auto',
     schemeLight: 'light',
     schemeDark: 'dark',
 
