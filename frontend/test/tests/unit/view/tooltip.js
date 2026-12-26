@@ -1,7 +1,9 @@
 import scar from 'scar';
+import util from '../../../../src/js/lib/util/index.js';
 import settings from '../../../../src/js/lib/core/settings.js';
 
 const {test, assert} = scar;
+const {dom, asButton} = util;
 const win = global.window;
 const doc = win.document;
 const {default: base} = await import('../../../../src/js/lib/view/base.js');
@@ -63,6 +65,11 @@ test('view.tooltip is not in the way', () => {
     over(doc.body);
     over(base.$topbar[0]);
     assert.equal(isShown(), false, 'only buttons');
+    const single = asButton(dom('<div class="block"><h1>Tree</h1><div class="button"></div></div>').appTo(sidebar.$el).find('.button'), 'tree');
+    single.attr('aria-label', 'Tree');
+    over(single[0]);
+    assert.equal(isShown(), false, 'the heading of a single button has its name');
+    single.parent().rm();
 });
 
 test('view.tooltip stays in the window', () => {
