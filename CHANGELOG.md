@@ -4,7 +4,7 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
-## Unreleased
+## 0.9.2 - 2026-12-26
 
 - Show Chinese, Japanese, and Korean in fonts made for the language. Chrome on
   Windows used SimSun and similar fonts for source code, and for Chinese names on
