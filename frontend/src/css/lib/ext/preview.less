@@ -12,6 +12,14 @@
     text-align: center;
 }
 
+// swipes to the side show the next file, see swipe.js; every element that
+// scrolls needs this itself
+#pv-overlay:not(.zoomed) {
+    &, #pv-content-pkg, #pv-content-txt {
+        touch-action: pan-y pinch-zoom;
+    }
+}
+
 #pv-overlay.fullscreen {
     background: @col-grey-900;
 }

@@ -13,7 +13,9 @@ self-contained server that serves files directly.
   complete with a directory tree, breadcrumbs, sorting, filtering, and search.
 - **Rich previews:** Preview images, audio, video, PDF, plain text, Markdown,
   and source code in the browser. The bundled PDF.js viewer supports page
-  navigation, zoom, and search. Disable it with `preview-pdf.enabled`.
+  navigation, zoom, and search. Disable it with `preview-pdf.enabled`. On a
+  touch screen, swipe to the left or right for the next or previous file (not in
+  PDF files, web pages, and players: use the buttons there).
 - **Package details:** Click an RPM, DEB, APK, IPK, or PKG package to see its
   version, license, description, and dependencies before downloading it. APK
   stands for the v2 and v3 formats of Linux distributions like Alpine and
@@ -637,7 +639,7 @@ The layout changes at the `md` and `lg` breakpoints of
 
 | Window width | Bootstrap | Layout |
 | --- | --- | --- |
-| Below 768 px | below `md` | File list only; the breadcrumb shows just the current folder, and previews have no arrows at the sides |
+| Below 768 px | below `md` | File list only; the breadcrumb shows just the current folder, and previews have no arrows at the sides (swipe, or use the buttons) |
 | 768 px to 991 px | `md` | Folder tree and file list |
 | 992 px and wider | `lg` and up | Folder tree, file list and info panel |
 

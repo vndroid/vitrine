@@ -10,6 +10,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   Windows used SimSun and similar fonts for source code, and for Chinese names on
   a page in English, and one name could be a mix of two fonts. The fonts are
   added to `view.fonts` and `view.fontsMono` in front of the generic font.
+- Swipe to the left or right in a preview for the next or previous file on touch
+  screens. Below a width of 768 px there were only the small buttons of the bar.
+  Swipes in PDF files, web pages, and players do not count, and neither do those
+  on wide blocks of code, on zoomed images, and from the edge of the screen.
 - Show the details of packages of pacman on click, which Arch Linux and MSYS2 use,
   like those of the other formats. `*.pkg.tar.zst`, `*.pkg.tar.xz`, and
   `*.pkg.tar.gz` files have a type (`ar-pkg`) and an icon of their own. Optional

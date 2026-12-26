@@ -4,6 +4,7 @@ import resource from '../../core/resource.js';
 import allsettings from '../../core/settings.js';
 import store from '../../core/store.js';
 import checksum from '../checksum.js';
+import swipe from './swipe.js';
 const unsupportedTpl =
         `<div id="pv-content-unsupported" role="alert">
             <p></p>
@@ -552,6 +553,10 @@ const init = () => {
         dom('#pv-bottombar .bar-tip').rm();
     }
     watchScrollbars(dom('#pv-overlay')[0]);
+    swipe.watch(dom('#pv-overlay')[0], dom('#pv-container')[0], {
+        canMove: () => !!session && session.items.length > 1,
+        move: delta => session && session.moveIdx(delta)
+    });
     dom('#pv-spinner').hide();
     dom('#pv-prev-area').on('click', prev);
     dom('#pv-next-area').on('click', next);

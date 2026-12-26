@@ -5,3 +5,4 @@ await import('./previewImg.js');
 await import('./previewTxt.js');
 await import('./previewTs.js');
 await import('./previewFile.js');
+await import('./swipe.js');
