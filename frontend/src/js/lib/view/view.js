@@ -21,7 +21,8 @@ const settings = Object.assign({
     setParentFolderLabels: false,
     sizes
 }, allsettings.view);
-const sortedSizes = settings.sizes.sort((a, b) => a - b);
+// a copy: the first one in the settings is the default
+const sortedSizes = [...settings.sizes].sort((a, b) => a - b);
 const checkedModes = intersection(settings.modes, modes);
 const storekey = 'view';
 const viewTpl =

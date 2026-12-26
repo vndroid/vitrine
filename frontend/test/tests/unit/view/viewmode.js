@@ -16,6 +16,8 @@ const {default: sidebar} = await import('../../../../src/js/lib/view/sidebar.js'
 const {default: view} = await import('../../../../src/js/lib/view/view.js');
 await import('../../../../src/js/lib/view/viewmode.js');
 
+const {default: settings} = await import('../../../../src/js/lib/core/settings.js');
+
 const click = id => doc.getElementById(id).click();
 const isOpen = () => {
     const open = !sidebar.$el.isHidden();
@@ -111,6 +113,28 @@ test('view.viewmode keeps the size when the view changes', () => {
     assert.deepEqual(state('details'), [300, '3', '80 px'], 'the last step');
     assert.deepEqual(state('grid'), [300, '5', '160 px']);
     assert.deepEqual(state('icons'), [300, '5', '300 px']);
+});
+
+test('view.view starts with the first size of the configuration', async () => {
+    const {view: options} = settings;
+    const stored = store.get('view');
+    settings.view = {...options, sizes: [60, 20, 40, 100, 80]};
+    store.put('view', undefined);
+    let other;
+    try {
+        ({default: other} = await import('../../../../src/js/lib/view/view.js?sizes'));
+        assert.equal(other.getSize(), 60);
+        assert.deepEqual(other.getSizes('grid'), [40, 60, 80, 100], 'the slider goes from small to large');
+        other.setSize(100);
+        other.setMode('grid');
+        assert.equal(other.getSize(), 100, 'the choice of the visitor');
+    } finally {
+        settings.view = options;
+        store.put('view', stored);
+        if (other) {
+            other.$el.rm();
+        }
+    }
 });
 
 test('view.sidebar toggles what is on screen', () => {
