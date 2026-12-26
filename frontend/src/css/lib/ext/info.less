@@ -31,15 +31,26 @@
         border-bottom: 1px solid @col-border;
         margin: 0 0 24px 0;
         padding: 24px 0;
-        // the name and three lines: some items have less, the QR code below
-        // stays where it is
-        min-height: 98px;
+        // three lines of the name and two more, or two and three: most items
+        // have less, the QR code below stays where it is
+        min-height: 122px;
     }
 
     .label {
         font-size: 16px;
         line-height: 22px;
         margin-bottom: 16px;
+        // about 85 characters, the end of longer names is cut off
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+        white-space: normal;
+        overflow-wrap: break-word;
+
+        &.short {
+            -webkit-line-clamp: 2;
+        }
     }
 
     .time, .size, .content {

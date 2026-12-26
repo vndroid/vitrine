@@ -92,8 +92,10 @@ const update = item => {
         $folders.text(stats.folders);
         $files.text(stats.files);
         $content.show();
+        $label.addCls('short'); // leaves room for this line
     } else {
         $content.hide();
+        $label.rmCls('short');
     }
 
     if (settings.qrcode) {

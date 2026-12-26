@@ -13,6 +13,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   not shown. `*.ipk` and `*.opk` files have a type (`ar-ipk`) and an icon of their
   own.
 - Show the license of a deb package that names one.
+- Show long names in the info panel in up to three lines. They were cut off at the
+  edge of the window. The QR code below stays in its place.
 - Add an example with Docker Compose and alerts for Prometheus to the README,
   tested with Prometheus 3.17.
 
