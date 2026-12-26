@@ -56,7 +56,8 @@ self-contained server that serves files directly.
 - **JSON listings:** Scripts can read every folder as JSON (see
   [JSON listing](#json-listing)).
 - **Metrics:** Prometheus can read requests, traffic, thumbnails, and refused
-  operations from an address of its own (see [Metrics](#metrics)).
+  operations from an address of its own (see [Metrics](#metrics), with an
+  example for Docker Compose and alerts).
 - **Localization:** Supports 35 languages.
 - **QR codes:** The info panel shows the address of a file or folder as a QR code.
 - **Admin interface:** Built-in admin page at `/-/admin` protected by bcrypt
@@ -197,14 +198,8 @@ millisecond per GB sent.
 The address of the share never shows them, so a reverse proxy cannot make them
 public by accident. The metrics have no password: use an address that only
 Prometheus can reach. With Docker, put both containers into the same network, set
-`VITRINE_METRICS_LISTEN=:8081`, and do not publish the port with `-p`:
-
-```yaml
-scrape_configs:
-  - job_name: vitrine
-    static_configs:
-      - targets: ["vitrine:8081"]
-```
+`VITRINE_METRICS_LISTEN=:8081`, and do not publish the port with `-p`, like in
+the [example](#example-with-docker-compose) below.
 
 | Metric | Labels | Meaning |
 | --- | --- | --- |
@@ -228,11 +223,11 @@ scrape_configs:
 The usual `go_*` and `process_*` metrics for goroutines, memory, CPU time, and
 open files are there, too.
 
-- `handler` is what answered the request: `page`, `listing` (JSON), `file`,
-  `asset` (scripts, styles, icons), `thumbnail`, `package` (tar and zip
-  downloads), `health`, `other`, and `api` with `api_thumbnails`, `api_details`
-  (contents of packages and archives), `api_checksum`, `api_search`, and
-  `api_login` for questions of the page.
+- `handler` is what answered the request: `page`, `listing` (JSON), `file` (also
+  for missing files, with the code `4xx`), `asset` (scripts, styles, icons),
+  `thumbnail`, `package` (tar and zip downloads), `health`, `other`, and `api`
+  with `api_thumbnails`, `api_details` (contents of packages and archives),
+  `api_checksum`, `api_search`, and `api_login` for questions of the page.
 - `code` is the class of the status, like `2xx`. The API answers some errors with
   the status 200.
 - An aborted response is usually no error: browsers stop a video or a PDF file
@@ -254,6 +249,125 @@ histogram_quantile(0.95, sum by (le) (rate(vitrine_http_time_to_first_byte_secon
 # share of the thumbnails that came from the cache
 sum(rate(vitrine_thumbnail_requests_total{result="cached"}[1h])) / sum(rate(vitrine_thumbnail_requests_total[1h]))
 ```
+
+#### Example with Docker Compose
+
+Put these three files into one folder. The first one starts vitrine and
+Prometheus:
+
+```yaml
+# compose.yaml
+services:
+  vitrine:
+    image: ghcr.io/vndroid/vitrine:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080" # not 8081: only Prometheus reads the metrics
+    environment:
+      VITRINE_CONFIG: /config
+      VITRINE_METRICS_LISTEN: ":8081"
+    volumes:
+      - /srv/share:/share:ro
+      - /srv/vitrine-config:/config:ro
+      - vitrine-cache:/cache
+
+  prometheus:
+    image: prom/prometheus:v3
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090" # no password either
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+
+volumes:
+  vitrine-cache:
+  prometheus-data:
+```
+
+The second one tells Prometheus where to find vitrine:
+
+```yaml
+# prometheus.yml
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  - job_name: vitrine
+    static_configs:
+      - targets: ["vitrine:8081"]
+```
+
+Without Docker, use the address of `-metrics-listen` as the target.
+
+The third one has the alerts. Two of them need the job name `vitrine`:
+
+```yaml
+# alerts.yml
+groups:
+  - name: vitrine
+    rules:
+      - alert: VitrineDown
+        expr: up{job="vitrine"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: vitrine on {{ $labels.instance }} does not answer
+
+      - alert: VitrineRestarting
+        expr: changes(process_start_time_seconds{job="vitrine"}[15m]) > 2
+        labels:
+          severity: warning
+        annotations:
+          summary: vitrine on {{ $labels.instance }} starts again and again
+
+      - alert: VitrineShareUnavailable
+        expr: vitrine_share_accessible == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: vitrine on {{ $labels.instance }} cannot read the shared directory
+
+      - alert: VitrineConfigRejected
+        expr: vitrine_config_last_reload_successful == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: vitrine on {{ $labels.instance }} still uses its previous config, the changed one has an error
+
+      - alert: VitrineErrors
+        expr: sum by (job, instance) (increase(vitrine_http_requests_total{code="5xx", handler!="health"}[15m])) > 5
+        labels:
+          severity: warning
+        annotations:
+          summary: vitrine on {{ $labels.instance }} answers requests with internal errors, see its log
+
+      - alert: VitrineLoginFailures
+        expr: sum by (job, instance) (increase(vitrine_admin_logins_total{result=~"failure|locked"}[15m])) > 20
+        labels:
+          severity: warning
+        annotations:
+          summary: somebody tries passwords on the admin page of {{ $labels.instance }}
+```
+
+Then start both and open http://localhost:9090/alerts:
+
+```sh
+docker compose up -d
+```
+
+After a change of the last two files run `docker compose restart prometheus`.
+Prometheus runs as another user, so both have to be readable for everyone
+(`chmod 644`). It only shows the alerts; to get a message, add an
+[Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/).
 
 ### JSON listing
 

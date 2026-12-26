@@ -4,6 +4,11 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Add an example with Docker Compose and alerts for Prometheus to the README,
+  tested with Prometheus 3.17.
+
 ## 0.9.0 - 2026-12-26
 
 - **Breaking:** Remove custom headers and footers (`_vitrine.header.html`,
