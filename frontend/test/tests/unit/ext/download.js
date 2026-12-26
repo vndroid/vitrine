@@ -13,8 +13,9 @@ await import('../../../../src/js/lib/ext/download.js');
 const button = doc.getElementById('download');
 const isShown = () => !button.classList.contains('hidden');
 
-test('ext.download shows the button beside the toolbar', () => {
-    assert.equal(button.parentNode.id, 'topbar', 'the tools and the breadcrumb keep their place');
+test('ext.download shows the button before the other tools', () => {
+    assert.equal(button.parentNode, base.$tools[0]);
+    assert.equal(button.previousSibling, null, 'the others and the breadcrumb keep their place');
     assert.equal(isShown(), false);
     event.pub('selection', [{absHref: '/a'}]);
     assert.equal(isShown(), true);

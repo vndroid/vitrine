@@ -3,6 +3,7 @@ import event from '../core/event.js';
 import location from '../core/location.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
+import base from '../view/base.js';
 import view from '../view/view.js';
 const {filter, debounce, parsePattern, dom, asButton, focus} = util;
 
@@ -17,8 +18,9 @@ const settings = Object.assign({
 const tpl =
         `<div id="filter" class="tool">
             <img src="${resource.image('filter')}" alt=""/>
-            <input class="l10n_ph-filter l10n_al-filter" type="text" name="filter" autocomplete="off" value=""/>
         </div>`;
+const inputTpl =
+        '<input class="l10n_ph-filter l10n_al-filter" type="text" name="filter" autocomplete="off" value=""/>';
 let inputIsVisible = false;
 let prevPattern = '';
 let $filter;
@@ -36,12 +38,12 @@ const filterItems = (pattern = '') => {
         return;
     }
 
-    $filter.addCls('pending');
+    $input.addCls('pending');
 
     const re = new RegExp(pattern, settings.ignorecase ? 'i' : '');
     const items = filter(location.getItem().content, item => re.test(item.label));
 
-    $filter.rmCls('pending');
+    $input.rmCls('pending');
     view.setHint('noMatch');
     view.setItems(items);
 };
@@ -50,10 +52,12 @@ const update = () => {
     $filter.find('img').attr('aria-expanded', inputIsVisible);
     if (inputIsVisible) {
         $filter.addCls('active');
+        $input.addCls('active');
         filterItems(parsePattern($input.val(), settings.advanced));
     } else {
         filterItems();
         $filter.rmCls('active');
+        $input.rmCls('active');
     }
 };
 
@@ -93,8 +97,8 @@ const init = () => {
         return;
     }
 
-    $filter = dom(tpl).appTo('#toolbar');
-    $input = $filter.find('input');
+    $filter = dom(tpl).appTo(base.$tools);
+    $input = dom(inputTpl).appTo(base.$fields);
 
     asButton($filter.find('img'), 'filter').attr('aria-expanded', false).on('click', toggle);
     $input.on('keydown', onKeydown).on('keyup', debounce(update, settings.debounceTime));

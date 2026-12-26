@@ -15,12 +15,17 @@ await import('../../../../src/js/lib/ext/filter.js');
 await import('../../../../src/js/lib/ext/search.js');
 
 const wait = (ms = 10) => new Promise(resolve => setTimeout(resolve, ms));
-const tool = id => base.$toolbar[0].querySelector('#' + id);
-const isOpen = id => tool(id).classList.contains('active');
+const tool = id => base.$tools[0].querySelector('#' + id);
+const field = id => base.$fields[0].querySelector(`input[name="${id}"]`);
+const isOpen = id => {
+    const isActive = tool(id).classList.contains('active');
+    assert.equal(field(id).classList.contains('active'), isActive, 'the field is shown with the button');
+    return isActive;
+};
 const open = () => ['filter', 'search'].filter(isOpen).join();
 const click = id => tool(id).querySelector('img').click();
 const type = async (id, text) => {
-    const input = tool(id).querySelector('input');
+    const input = field(id);
     input.value = text;
     input.dispatchEvent(new win.Event('keyup'));
     await wait();
@@ -50,7 +55,7 @@ const withFolder = async fn => {
         await fn(page);
     } finally {
         ['filter', 'search'].filter(isOpen).forEach(click);
-        base.$toolbar[0].querySelectorAll('input').forEach(input => {
+        base.$fields[0].querySelectorAll('input').forEach(input => {
             input.value = '';
         });
         location.getItem = saved.getItem;
@@ -80,7 +85,7 @@ test('ext.filter and ext.search are never open at the same time', () => withFold
     click('filter');
     assert.equal(open(), 'filter');
     assert.equal(doc.activeElement.name, 'filter');
-    assert.equal(tool('filter').querySelector('input').value, 'jpg', 'the text stays');
+    assert.equal(field('filter').value, 'jpg', 'the text stays');
     assert.equal(page.list, 'a.jpg', 'and works again');
 
     click('search');
@@ -95,9 +100,9 @@ test('ext.filter and ext.search are never open at the same time', () => withFold
 test('ext.search does not replace the list after a change to the filter', () => withFolder(async page => {
     click('search');
     await type('search', 'x');
-    assert.ok(tool('search').classList.contains('pending'));
+    assert.ok(field('search').classList.contains('pending'));
     click('filter');
-    assert.ok(!tool('search').classList.contains('pending'));
+    assert.ok(!field('search').classList.contains('pending'));
     await type('filter', 'png');
     await page.searches[0].answer();
     assert.equal(page.list, 'b.png');
@@ -105,7 +110,7 @@ test('ext.search does not replace the list after a change to the filter', () => 
 
 test('ext.search is not sent for a text typed right before a change to the filter', () => withFolder(async page => {
     click('search');
-    const input = tool('search').querySelector('input');
+    const input = field('search');
     input.value = 'x';
     input.dispatchEvent(new win.Event('keyup'));
     click('filter');

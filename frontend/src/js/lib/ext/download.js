@@ -4,6 +4,7 @@ import event from '../core/event.js';
 import location from '../core/location.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
+import base from '../view/base.js';
 const {each, dom, asButton} = util;
 
 
@@ -65,9 +66,9 @@ const init = () => {
 
     $download = asButton(dom(tpl), 'download')
         .hide()
-        // on the right: it comes and goes with the selection and would
-        // move the other tools and the breadcrumb
-        .appTo('#topbar')
+        // the first of the tools: it comes and goes with the selection and
+        // would move the others and the breadcrumb
+        .appTo(base.$tools)
         .on('click', onClick);
 
     if (settings.alwaysVisible) {

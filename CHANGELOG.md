@@ -57,6 +57,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   the list without knowing of each other: a filter looked at the folder, not at
   the results of the search, and a late answer of the search replaced the
   filtered list.
+- The filter and the search are at the right end of the top bar, and their input
+  opens to the left. The buttons and the path stay where they are, and on phones
+  the input no longer ends outside the window. The button for downloads is
+  beside them.
 - Better layout of Markdown files in the preview: tables have borders, and
   headings, lists, and quotes have more space.
 

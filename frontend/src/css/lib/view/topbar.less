@@ -26,12 +26,8 @@
     }
 }
 
-// only shrinks when nothing is left of the breadcrumb: then the end of the
-// search input is cut off instead of the download button
-#toolbar {
-    overflow: hidden;
-    flex: 0 1 auto;
-    order: 1;
+#toolbar, #tools {
+    flex: 0 0 auto;
     height: 48px;
     white-space: nowrap;
 }
@@ -39,15 +35,44 @@
 #flowbar {
     overflow: hidden;
     flex: 1 1 0;
-    order: 2;
     height: 48px;
 }
 
-#download {
-    overflow: hidden;
-    flex: 0 0 auto;
-    order: 3;
-    height: 48px;
+// The input of the filter and of the search, beside the tools. It takes the
+// room of the breadcrumb, and gets narrower when nothing is left of that.
+#fields {
+    display: contents;
+
+    input {
+        display: none;
+        box-sizing: border-box;
+        flex: 0 1 240px;
+        min-width: 0;
+        height: 48px;
+        border: none;
+        outline: 0;
+        padding: 0 12px;
+        font-size: 16px;
+        color: @col-text;
+        background: @col-back-hover;
+
+        &.active {
+            display: block;
+        }
+
+        &.pending, &::placeholder {
+            color: @col-text-disabled;
+            opacity: 1;
+        }
+    }
+}
+
+#tools .tool {
+    vertical-align: top;
+
+    &.active {
+        background: @col-back-hover;
+    }
 }
 
 #backlink {

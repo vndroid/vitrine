@@ -5,6 +5,7 @@ import location from '../core/location.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import Item from '../model/item.js';
+import base from '../view/base.js';
 import view from '../view/view.js';
 const {map, debounce, parsePattern, dom, asButton, focus} = util;
 
@@ -19,8 +20,9 @@ const settings = Object.assign({
 const tpl =
         `<div id="search" class="tool">
             <img src="${resource.image('search')}" alt=""/>
-            <input class="l10n_ph-search l10n_al-search" type="text" name="search" autocomplete="off" value=""/>
         </div>`;
+const inputTpl =
+        '<input class="l10n_ph-search l10n_al-search" type="text" name="search" autocomplete="off" value=""/>';
 let inputIsVisible = false;
 let prevPattern = '';
 let searchVersion = 0;
@@ -37,12 +39,12 @@ const search = (pattern = '') => {
     const version = searchVersion;
 
     if (!pattern) {
-        $search.rmCls('pending');
+        $input.rmCls('pending');
         view.setLocation();
         return;
     }
 
-    $search.addCls('pending');
+    $input.addCls('pending');
 
     const href = location.getAbsHref();
     server.request({
@@ -56,7 +58,7 @@ const search = (pattern = '') => {
         if (version !== searchVersion || href !== location.getAbsHref()) {
             return;
         }
-        $search.rmCls('pending');
+        $input.rmCls('pending');
         view.setHint('noMatch');
         view.setItems(map(response.search, item => Item.get(item)));
     });
@@ -66,10 +68,12 @@ const update = () => {
     $search.find('img').attr('aria-expanded', inputIsVisible);
     if (inputIsVisible) {
         $search.addCls('active');
+        $input.addCls('active');
         search(parsePattern($input.val(), settings.advanced));
     } else {
         search();
         $search.rmCls('active');
+        $input.rmCls('active');
     }
 };
 
@@ -109,8 +113,8 @@ const init = () => {
         return;
     }
 
-    $search = dom(tpl).appTo('#toolbar');
-    $input = $search.find('input');
+    $search = dom(tpl).appTo(base.$tools);
+    $input = dom(inputTpl).appTo(base.$fields);
 
     asButton($search.find('img'), 'search').attr('aria-expanded', false).on('click', toggle);
     $input.on('keydown', onKeydown).on('keyup', debounce(update, settings.debounceTime));
