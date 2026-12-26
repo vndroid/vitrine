@@ -9,9 +9,14 @@ const doc = win.document;
 const settings = Object.assign({
     tooltips: true
 }, allsettings.view);
-// The buttons that only have an icon; their names are there for screen readers.
-// In the menu only those in groups: a single one has its name as the heading.
-const buttons = '#topbar [role="button"][aria-label], #sidebar [role="group"] [role="button"][aria-label]';
+// The buttons that only have an icon, and the slider for the size; their names
+// are there for screen readers. In the menu only the buttons in groups: a single
+// one has its name as the heading.
+const buttons = [
+    '#topbar [role="button"][aria-label]',
+    '#sidebar [role="group"] [role="button"][aria-label]',
+    '#viewmode-size[aria-label]'
+].join();
 const gap = 4;
 const $tip = dom('<div id="tooltip" class="hidden" aria-hidden="true"></div>');
 let hovered = null;

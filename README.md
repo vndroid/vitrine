@@ -489,9 +489,9 @@ the names and states of the controls in the language of the page.
 | `←` `→` | Previous or next file in a preview |
 
 The buttons of the top bar and the previews, and those for the view and the color
-scheme in the sidebar, only have an icon. They show their name when the mouse is
-over them or the keyboard focuses them. Set `view.tooltips` to `false` to switch
-this off:
+scheme in the sidebar, only have an icon. They and the slider for the size show
+their name when the mouse is over them or the keyboard focuses them. Set
+`view.tooltips` to `false` to switch this off:
 
 ```json
 {"view": {"tooltips": false}}

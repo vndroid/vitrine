@@ -31,10 +31,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   then shows their images, too, and opened files no longer load content from
   everywhere. Without a list, nothing changes. Scripts never run, whatever the
   list says. See the README.
-- Show the names of the buttons in the top bar and of those for the view and the
-  color scheme in the menu when the mouse is over them or the keyboard focuses
-  them, like in the previews. Set `view.tooltips` to `false` to switch them off,
-  also in the previews.
+- Show the names of the buttons in the top bar and of those for the view, the size,
+  and the color scheme in the menu when the mouse is over them or the keyboard
+  focuses them, like in the previews. Set `view.tooltips` to `false` to switch
+  them off, also in the previews.
 - Move the language to the end of the menu.
 - The slider for the size only has the steps that change something in the current
   view. Two thirds of it had no effect in the details, and a third in the other

@@ -75,8 +75,8 @@
         The details show sizes from 20 to 80, the grid from 40 to 160, and the
         icons from 80 on; the slider only offers the sizes a view can show.
     - theme: string, name of one of the bundled icon themes ("default" or "comity")
-    - tooltips: boolean, show the names of buttons that only have an icon when the
-        mouse is over them or the keyboard focuses them
+    - tooltips: boolean, show the names of buttons that only have an icon and of the
+        slider for the size when the mouse is over them or the keyboard focuses them
     - unmanaged: array of strings, don't manage folders containing one of those files,
         the first one found is served as the folder's index instead
     - unmanagedInNewWindow: boolean, open unmanaged links in new window/tab

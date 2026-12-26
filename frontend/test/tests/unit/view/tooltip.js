@@ -35,6 +35,10 @@ test('view.tooltip shows the name of a button', () => {
     assert.equal(tip.getAttribute('aria-hidden'), 'true', 'screen readers know the name already');
     over(grid);
     assert.equal(tip.textContent, 'grid');
+    const slider = doc.getElementById('viewmode-size');
+    slider.setAttribute('aria-label', 'Size');
+    over(slider);
+    assert.equal(tip.textContent, 'Size');
     menu.setAttribute('aria-label', 'Menü');
     over(menu);
     assert.equal(tip.textContent, 'Menü', 'in the language of the page');
