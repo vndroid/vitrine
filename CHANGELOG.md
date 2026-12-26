@@ -61,6 +61,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   opens to the left. The buttons and the path stay where they are, and on phones
   the input no longer ends outside the window. The button for downloads is
   beside them.
+- A path that is too long for the top bar is cut off at its end. The names that
+  did not fit were left out, the current folder first.
 - Better layout of Markdown files in the preview: tables have borders, and
   headings, lists, and quotes have more space.
 

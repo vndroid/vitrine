@@ -1,6 +1,9 @@
 #crumbbar {
     overflow: hidden;
     height: 48px;
+    // a long path is cut off at its end: on a second line, which is not
+    // visible, the current folder would vanish
+    white-space: nowrap;
     font-size: 16px;
     padding: 0 8px;
     // border-left: 1px solid rgba(0,0,0,0.05);
