@@ -51,12 +51,22 @@ const $items = $view.find('#items');
 const $hint = $view.find('#view-hint');
 
 
-const cropSize = (size, min, max) => Math.min(max, Math.max(min, size));
+// the smallest and the largest size of each view
+const limits = {
+    details: [20, 80],
+    grid: [40, 160],
+    icons: [80, 1000]
+};
+
+const cropSize = (size, mode) => {
+    const [min, max] = limits[mode];
+    return Math.min(max, Math.max(min, size));
+};
 
 const createStyles = size => {
-    const dsize = cropSize(size, 20, 80);
-    const gsize = cropSize(size, 40, 160);
-    const isize = cropSize(size, 80, 1000);
+    const dsize = cropSize(size, 'details');
+    const gsize = cropSize(size, 'grid');
+    const isize = cropSize(size, 'icons');
     const ilsize = Math.round(isize * 4 / 3);
     const important = '!important;';
     const detailsPrefix = `#view.view-details.view-size-${size}`;
@@ -132,7 +142,19 @@ const getModes = () => checkedModes;
 const getMode = () => store.get(storekey).mode;
 const setMode = mode => set(mode, null);
 
-const getSizes = () => sortedSizes;
+// The sizes that look different in a view. All sizes beyond a limit look like
+// the limit, only the one next to it is left.
+const getSizes = mode => {
+    const shown = new Map();
+    each(sortedSizes, size => {
+        const cropped = cropSize(size, mode);
+        const other = shown.get(cropped);
+        if (other === undefined || Math.abs(size - cropped) < Math.abs(other - cropped)) {
+            shown.set(cropped, size);
+        }
+    });
+    return [...shown.values()];
+};
 const getSize = () => store.get(storekey).size;
 const setSize = size => set(null, size);
 
@@ -405,6 +427,7 @@ export default {
     getMode,
     setMode,
     getSizes,
+    cropSize,
     getSize,
     setSize
 };

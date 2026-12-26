@@ -69,10 +69,48 @@ test('view.viewmode keeps the sidebar while the size changes', () => {
     ['input', 'change'].forEach((type, idx) => {
         slider.value = idx + 1;
         slider.dispatchEvent(new win.Event(type, {bubbles: true}));
-        assert.equal(view.getSize(), view.getSizes()[idx + 1]);
+        assert.equal(view.getSize(), view.getSizes('details')[idx + 1]);
         assert.equal(isOpen(), true, type);
     });
     assert.equal(store.get('sidebarIsVisible'), true);
+});
+
+test('view.viewmode has a slider with the sizes that differ in the view', () => {
+    start();
+    const slider = doc.getElementById('viewmode-size');
+    const steps = {
+        details: [20, 40, 60, 80],
+        grid: [40, 60, 80, 100, 150, 200],
+        icons: [80, 100, 150, 200, 250, 300, 350, 400]
+    };
+    Object.entries(steps).forEach(([mode, sizes]) => {
+        assert.deepEqual(view.getSizes(mode), sizes, mode);
+        click('viewmode-' + mode);
+        assert.equal(slider.max, String(sizes.length - 1), mode);
+        const shown = sizes.map((size, idx) => {
+            slider.value = idx;
+            slider.dispatchEvent(new win.Event('input', {bubbles: true}));
+            assert.deepEqual([view.getSize(), slider.value], [size, String(idx)], mode);
+            return slider.getAttribute('aria-valuetext');
+        });
+        assert.equal(new Set(shown).size, sizes.length, 'every step changes something');
+        assert.ok(!slider.classList.contains('invisible'));
+    });
+});
+
+test('view.viewmode keeps the size when the view changes', () => {
+    start();
+    const slider = doc.getElementById('viewmode-size');
+    const state = mode => {
+        click('viewmode-' + mode);
+        return [view.getSize(), slider.value, slider.getAttribute('aria-valuetext')];
+    };
+    assert.deepEqual(state('icons'), [20, '0', '80 px']);
+    assert.deepEqual(state('details'), [20, '0', '20 px']);
+    view.setSize(300);
+    assert.deepEqual(state('details'), [300, '3', '80 px'], 'the last step');
+    assert.deepEqual(state('grid'), [300, '5', '160 px']);
+    assert.deepEqual(state('icons'), [300, '5', '300 px']);
 });
 
 test('view.sidebar toggles what is on screen', () => {

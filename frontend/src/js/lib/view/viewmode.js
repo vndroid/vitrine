@@ -31,7 +31,20 @@ let sizes;
 const onChanged = (mode, size) => {
     dom('#viewmode-settings .mode').rmCls('active').attr('aria-pressed', false);
     dom('#viewmode-' + mode).addCls('active').attr('aria-pressed', true);
-    dom('#viewmode-size').val(sizes.indexOf(size)).attr('aria-valuetext', size + ' px');
+
+    // Each view has its own steps. The size stays when the view changes, so it
+    // can be one that this view shows like another one.
+    const shown = view.cropSize(size, mode);
+    sizes = view.getSizes(mode);
+    const $slider = dom('#viewmode-size')
+        .attr('max', sizes.length - 1)
+        .val(sizes.findIndex(s => view.cropSize(s, mode) === shown))
+        .attr('aria-valuetext', shown + ' px');
+    if (sizes.length > 1) {
+        $slider.rmCls('invisible');
+    } else {
+        $slider.addCls('invisible');
+    }
 
     if (settings.modeToggle === 'next') {
         mode = modes[(modes.indexOf(mode) + 1) % modes.length];
@@ -40,7 +53,8 @@ const onChanged = (mode, size) => {
 };
 
 const addSettings = () => {
-    if (modes.length < 2 && sizes.length < 2) {
+    const hasSizes = modes.some(mode => view.getSizes(mode).length > 1);
+    if (modes.length < 2 && !hasSizes) {
         return;
     }
 
@@ -58,10 +72,8 @@ const addSettings = () => {
         });
     }
 
-    if (sizes.length > 1) {
-        const max = sizes.length - 1;
+    if (hasSizes) {
         dom(sizeTpl)
-            .attr('max', max)
             .on('input', ev => view.setSize(sizes[ev.target.valueAsNumber]))
             .on('change', ev => view.setSize(sizes[ev.target.valueAsNumber]))
             .appTo($viewBlock);
@@ -88,7 +100,6 @@ const addToggle = () => {
 
 const init = () => {
     modes = view.getModes();
-    sizes = view.getSizes();
 
     addSettings();
     addToggle();

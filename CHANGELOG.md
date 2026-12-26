@@ -36,6 +36,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   them, like in the previews. Set `view.tooltips` to `false` to switch them off,
   also in the previews.
 - Move the language to the end of the menu.
+- The slider for the size only has the steps that change something in the current
+  view. Two thirds of it had no effect in the details, and a third in the other
+  views.
 - Better layout of Markdown files in the preview: tables have borders, and
   headings, lists, and quotes have more space.
 

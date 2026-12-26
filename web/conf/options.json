@@ -72,6 +72,8 @@
         is given the view size is fixed and the selector buttons are hidden.
         The user selected view size is also stored local in modern browsers
         so that it will be persistent.
+        The details show sizes from 20 to 80, the grid from 40 to 160, and the
+        icons from 80 on; the slider only offers the sizes a view can show.
     - theme: string, name of one of the bundled icon themes ("default" or "comity")
     - tooltips: boolean, show the names of buttons that only have an icon when the
         mouse is over them or the keyboard focuses them
