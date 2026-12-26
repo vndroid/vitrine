@@ -4,7 +4,7 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
-## Unreleased
+## 0.9.1 - 2026-12-26
 
 - Show the details of ipk packages on click, which OpenWrt used up to 24.10 and
   Yocto still uses: version, license, description, dependencies, and so on, like
