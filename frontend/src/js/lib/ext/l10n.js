@@ -144,12 +144,35 @@ const translate = $root => {
     });
 };
 
+// The fonts for Chinese, Japanese, and Korean (fonts.less): the ones for the
+// language of the page, or else for the first such language of the browser.
+const cjkFonts = [[/^zh-(hant|tw|hk|mo)\b/, 'tc'], [/^zh\b/, 'sc'], [/^ja\b/, 'jp'], [/^ko\b/, 'kr']];
+const findCjkFonts = languages => {
+    for (const language of languages) {
+        const [, fonts] = cjkFonts.find(([re]) => re.test(language.toLowerCase())) || [];
+        if (fonts) {
+            return fonts;
+        }
+    }
+    return null;
+};
+
+const setFonts = () => {
+    const fonts = findCjkFonts([currentLang.isoCode, ...win.navigator.languages || []]);
+    if (fonts) {
+        win.document.documentElement.setAttribute('data-cjk', fonts);
+    } else {
+        win.document.documentElement.removeAttribute('data-cjk');
+    }
+};
+
 const update = lang => {
     if (lang) {
         currentLang = lang;
     }
 
     win.document.documentElement.lang = currentLang.isoCode;
+    setFonts();
 
     const sel = 'selected';
     dom('#langs option').rmAttr(sel).rmProp(sel);

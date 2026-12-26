@@ -1,5 +1,54 @@
-@font-family: "Ubuntu", system-ui, sans-serif;
+@font-family: "Ubuntu", var(--fonts-windows), system-ui, var(--fonts-cjk), sans-serif;
 @font-weight: normal;
 @font-size: 13px;
-@font-family-mono: "Ubuntu Mono", "Menlo", "Consolas", monospace;
+@font-family-mono: "Ubuntu Mono", "Menlo", "Consolas", var(--fonts-cjk-mono), monospace;
 @font-size-mono: 15px;
+
+// Fonts for Chinese, Japanese, and Korean, the server puts them into
+// "view.fonts" and "view.fontsMono", too (page.go). Without them, Chrome on
+// Windows shows source code, and Chinese names on an English page, in old fonts
+// like SimSun. The languages write many characters in their own way, l10n.js
+// finds out which one it is.
+//
+// --fonts-windows stands in front of "system-ui", which is a font with Chinese
+// characters on Windows in Chinese or Japanese (Microsoft JhengHei UI, ...) and
+// would be used for all languages. These fonts exist on Windows only, elsewhere
+// "system-ui" is the first one. --fonts-cjk stands in front of "sans-serif".
+@cjk-sc: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei";
+@cjk-tc: "PingFang TC", "Microsoft JhengHei";
+@cjk-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Meiryo", "Yu Gothic UI";
+@cjk-kr: "Apple SD Gothic Neo", "Malgun Gothic";
+
+// not known: macOS and iOS choose a font by the languages of the system
+:root {
+    --fonts-windows: "Segoe UI";
+    --fonts-cjk: "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC";
+    --fonts-cjk-mono: "Menlo", "Consolas", "Microsoft YaHei";
+}
+
+// The Latin letters of these fonts are not monospaced, so a font that is comes
+// first. Linux has neither of them, and a good "monospace": no Noto fonts there.
+[data-cjk="sc"] {
+    --fonts-windows: "Segoe UI", "Microsoft YaHei";
+    --fonts-cjk: @cjk-sc, "Noto Sans CJK SC", "Noto Sans SC";
+    --fonts-cjk-mono: "Menlo", "Consolas", @cjk-sc;
+}
+
+[data-cjk="tc"] {
+    --fonts-windows: "Segoe UI", "Microsoft JhengHei";
+    --fonts-cjk: @cjk-tc, "Noto Sans CJK TC", "Noto Sans TC", @cjk-sc;
+    --fonts-cjk-mono: "Menlo", "Consolas", @cjk-tc, @cjk-sc;
+}
+
+// Meiryo is not on every Windows, Yu Gothic UI is, but its strokes are thin
+[data-cjk="jp"] {
+    --fonts-windows: "Segoe UI", "Meiryo", "Yu Gothic UI";
+    --fonts-cjk: @cjk-jp, "Noto Sans CJK JP", "Noto Sans JP", @cjk-sc;
+    --fonts-cjk-mono: "Menlo", "Consolas", @cjk-jp, @cjk-sc;
+}
+
+[data-cjk="kr"] {
+    --fonts-windows: "Segoe UI", "Malgun Gothic";
+    --fonts-cjk: @cjk-kr, "Noto Sans CJK KR", "Noto Sans KR", @cjk-sc;
+    --fonts-cjk-mono: "Menlo", "Consolas", @cjk-kr, @cjk-sc;
+}

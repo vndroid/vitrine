@@ -583,6 +583,16 @@ stylesheet and the names of the fonts. Put fonts of the system at the end;
 }
 ```
 
+vitrine adds fonts for Chinese, Japanese, and Korean itself, in front of
+`sans-serif` and `monospace`: PingFang, Microsoft YaHei, Noto Sans CJK, and so
+on. The ones of Windows come in front of `system-ui`, because that is a font
+with Chinese characters on Windows in Chinese or Japanese. Their order depends
+on the language of the page, or else on the languages of the browser, because
+the same character looks different in each of them. A font for one of these
+languages in your own list is used by all visitors, and for characters that it
+does not have, like simplified ones in Noto Sans TC, another font is mixed in.
+It is better to leave these fonts out of the list.
+
 With `display=swap` in the address, text is visible while its font is on the
 way. Without it, Firefox shows no text for up to 3 seconds.
 

@@ -574,6 +574,29 @@ func TestFontList(t *testing.T) {
 	}
 }
 
+func TestFontsForCJK(t *testing.T) {
+	for _, tt := range []struct {
+		fonts []string
+		want  string
+	}{
+		{[]string{"Ubuntu", "system-ui", "sans-serif"}, `"Ubuntu",var(--fonts-windows,system-ui),system-ui,var(--fonts-cjk,sans-serif),sans-serif`},
+		{[]string{"Sans-Serif"}, `var(--fonts-cjk,sans-serif),Sans-Serif`},
+		{[]string{"Ubuntu"}, `"Ubuntu",var(--fonts-cjk,sans-serif)`},
+		{[]string{"Georgia", "system-ui", "serif"}, `"Georgia",system-ui,serif`},
+		{[]string{"sans-serif", "system-ui"}, `var(--fonts-cjk,sans-serif),sans-serif,system-ui`},
+	} {
+		if got := withCJKFonts(tt.fonts, "sans-serif", "--fonts-cjk"); got != tt.want {
+			t.Errorf("withCJKFonts(%q) = %s, want %s", tt.fonts, got, tt.want)
+		}
+	}
+	s, _ := newTestServer(t, fixtureOpts{})
+	want := `<style class="x-head">#root,input,select{font-family:"Ubuntu",var(--fonts-windows,system-ui),system-ui,var(--fonts-cjk,sans-serif),sans-serif!important}` +
+		`pre,code{font-family:"Ubuntu Mono","Menlo","Consolas",var(--fonts-cjk-mono,monospace),monospace!important}</style>`
+	if body := do(s, "GET", "/", "", nil).Body.String(); !strings.Contains(body, want) {
+		t.Errorf("page has other fonts: %s", body)
+	}
+}
+
 // The styles depend on the attribute of the page, the script replaces it with
 // the choice of the visitor if that one is allowed.
 func TestColorSchemes(t *testing.T) {

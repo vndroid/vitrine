@@ -145,10 +145,10 @@ func (s *Server) headTags(fallback bool) template.HTML {
 	}
 	b.WriteString(`<style class="x-head">`)
 	if fonts := s.cfg.Strings("view.fonts"); len(fonts) > 0 {
-		b.WriteString(`#root,input,select{font-family:` + fontList(fonts) + `!important}`)
+		b.WriteString(`#root,input,select{font-family:` + withCJKFonts(fonts, "sans-serif", "--fonts-cjk") + `!important}`)
 	}
 	if fonts := s.cfg.Strings("view.fontsMono"); len(fonts) > 0 {
-		b.WriteString(`pre,code{font-family:` + fontList(fonts) + `!important}`)
+		b.WriteString(`pre,code{font-family:` + withCJKFonts(fonts, "monospace", "--fonts-cjk-mono") + `!important}`)
 	}
 	b.WriteString(`</style>`)
 	return template.HTML(b.String())
@@ -170,6 +170,36 @@ func (s *Server) extHref(href string) string {
 // a font that does not exist, and the browser would take its standard font,
 // which has serifs.
 var fontKeywordRe = regexp.MustCompile(`(?i)^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-(serif|sans-serif|monospace|rounded))$`)
+
+var genericFontRe = regexp.MustCompile(`(?i)^(serif|sans-serif|monospace|cursive|fantasy)$`)
+
+// withCJKFonts returns the fonts for CSS, with the ones for Chinese, Japanese,
+// and Korean of the style sheet (fonts.less) in front of the generic font, which
+// is a bad one for them in some browsers. A list that ends with another generic
+// font, like serif, stays as it is. The ones of Windows come in front of
+// system-ui, which has Chinese characters of its own there.
+func withCJKFonts(fonts []string, generic, variable string) string {
+	idx := slices.IndexFunc(fonts, genericFontRe.MatchString)
+	if idx >= 0 && !strings.EqualFold(fonts[idx], generic) {
+		return fontList(fonts)
+	}
+	if idx < 0 {
+		idx = len(fonts)
+	}
+	var list []string
+	for i, font := range fonts {
+		if i == idx {
+			list = append(list, "var("+variable+","+generic+")")
+		} else if i < idx && strings.EqualFold(font, "system-ui") {
+			list = append(list, "var(--fonts-windows,system-ui)")
+		}
+		list = append(list, fontList([]string{font}))
+	}
+	if idx == len(fonts) {
+		list = append(list, "var("+variable+","+generic+")")
+	}
+	return strings.Join(list, ",")
+}
 
 // fontList quotes font names for CSS, dropping characters that could end
 // the string or the style element.

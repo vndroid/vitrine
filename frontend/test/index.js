@@ -21,6 +21,7 @@ const run = async () => {
     await import('./tests/unit/util/withVersion.js');
     await import('./tests/unit/util/sanitizeHtml.js');
     await import('./tests/unit/ext/previews.js');
+    await import('./tests/unit/ext/l10n.js');
     await import('./tests/unit/core/location.js');
     await import('./tests/unit/ext/download.js');
     await import('./tests/unit/ext/markdown.js');

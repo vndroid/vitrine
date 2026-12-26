@@ -53,7 +53,10 @@
     - fonts: array of strings, fonts to use in regular context
         the browser takes the first one it has. Keywords stand for a font of
         the system: "system-ui", "sans-serif", "serif", "monospace"
+        Fonts for Chinese, Japanese and Korean are added in front of
+        "sans-serif", chosen by the language.
     - fontsMono: array of strings, fonts to use in monospaced context
+        the same in front of "monospace"
     - hidden: array of strings, don't list items matching these regular expressions
     - hideFolders: boolean, hide all folders in the main view
     - hideIf403: boolean, hide files and folders that are not readable by the server

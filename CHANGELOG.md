@@ -6,6 +6,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 ## Unreleased
 
+- Show Chinese, Japanese, and Korean in fonts made for the language. Chrome on
+  Windows used SimSun and similar fonts for source code, and for Chinese names on
+  a page in English, and one name could be a mix of two fonts. The fonts are
+  added to `view.fonts` and `view.fontsMono` in front of the generic font.
 - Show the details of packages of pacman on click, which Arch Linux and MSYS2 use,
   like those of the other formats. `*.pkg.tar.zst`, `*.pkg.tar.xz`, and
   `*.pkg.tar.gz` files have a type (`ar-pkg`) and an icon of their own. Optional
