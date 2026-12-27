@@ -6,6 +6,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 ## Unreleased
 
+- Close a preview with the back button, or the back gesture of a phone. The
+  folder below it was left instead, and the preview stayed open above the other
+  one.
 - Open large folders in about half the time. For each file the page counted all
   the files of the folder again, so the time grew with the square of their number.
   10,000 files took 11 to 13 seconds until they were shown, now 6.5.

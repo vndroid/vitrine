@@ -4,6 +4,7 @@ import resource from '../../core/resource.js';
 import allsettings from '../../core/settings.js';
 import store from '../../core/store.js';
 import checksum from '../checksum.js';
+import history from './history.js';
 import swipe from './swipe.js';
 const unsupportedTpl =
         `<div id="pv-content-unsupported" role="alert">
@@ -370,6 +371,7 @@ const exit = () => {
     showSpinner(false);
     setLabels([]);
     dom('#pv-container').clr();
+    history.leave(); // without the frame, it would be the one that goes back
     dom('#pv-overlay').hide();
     dom(win).off('keydown', onKeydown);
     dom(win.document).off('focusin', onFocusin);
@@ -471,6 +473,7 @@ const open = (item, viewer) => {
 
     session = Session(matchedItems, matchedItems.indexOf(item), viewer);
     enter();
+    history.enter(exit);
 };
 
 // The link is clicked again when the type is known: without a viewer for it,

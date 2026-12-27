@@ -74,3 +74,6 @@ test('model.item does not count all the files of a folder for each of them', () 
     assert.equal(counted, 2);
     Item.remove('/many/');
 });
+
+// uses the location with the configuration from above
+await import('../ext/previewHistory.js');

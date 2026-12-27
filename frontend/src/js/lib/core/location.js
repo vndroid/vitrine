@@ -176,7 +176,8 @@ const setLink = ($el, item) => {
 };
 
 const onPopState = ev => {
-    if (ev.state && ev.state.absHref) {
+    // the same folder: only a preview was closed
+    if (ev.state && ev.state.absHref && ev.state.absHref !== absHref) {
         setLocation(ev.state.absHref, true);
     }
 };

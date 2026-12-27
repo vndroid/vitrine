@@ -15,7 +15,8 @@ self-contained server that serves files directly.
   and source code in the browser. The bundled PDF.js viewer supports page
   navigation, zoom, and search. Disable it with `preview-pdf.enabled`. On a
   touch screen, swipe to the left or right for the next or previous file (not in
-  PDF files, web pages, and players: use the buttons there).
+  PDF files, web pages, and players: use the buttons there). The back button
+  closes a preview.
 - **Package details:** Click an RPM, DEB, APK, IPK, or PKG package to see its
   version, license, description, and dependencies before downloading it. APK
   stands for the v2 and v3 formats of Linux distributions like Alpine and
