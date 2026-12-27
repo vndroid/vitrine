@@ -201,20 +201,31 @@ const loadLanguage = isoCode => {
     });
 };
 
+// Languages of browsers whose translation has another name. The script decides
+// about Chinese, and the region if there is none.
+const otherNames = [
+    [/^zh-(hant|tw|hk|mo)\b/, 'zh-tw'],
+    [/^zh\b/, 'zh-cn'],
+    [/^pt(-br)?$/, 'pt-br'],
+    [/^pt-/, 'pt-pt'],
+    [/^(no|nn)\b/, 'nb']
+];
+
+// The translation for the language of the browser: the same one, the one with
+// another name, or the one without the region.
+const findLanguage = (languages, language) => {
+    const lang = (language || '').toLowerCase();
+    const [, otherName] = otherNames.find(([re]) => re.test(lang)) || [];
+    return [lang, otherName, lang.split('-')[0]].find(isoCode => isoCode && languages[isoCode]);
+};
+
 const localize = (languages, isoCode, useBrowserLang) => {
     const storedIsoCode = store.get(storekey);
 
     if (languages[storedIsoCode]) {
         isoCode = storedIsoCode;
     } else if (useBrowserLang) {
-        const browserLang = win.navigator.language.toLowerCase() || win.navigator.browserLanguage.toLowerCase();
-        if (browserLang) {
-            if (languages[browserLang]) {
-                isoCode = browserLang;
-            } else if (browserLang.length > 2 && languages[browserLang.substr(0, 2)]) {
-                isoCode = browserLang.substr(0, 2);
-            }
-        }
+        isoCode = findLanguage(languages, win.navigator.language) || isoCode;
     }
 
     if (!languages[isoCode]) {

@@ -9,6 +9,11 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Open large folders in about half the time. For each file the page counted all
   the files of the folder again, so the time grew with the square of their number.
   10,000 files took 11 to 13 seconds until they were shown, now 6.5.
+- Show the page in Chinese for browsers set to `zh`, `zh-HK`, `zh-MO`, `zh-SG`, or a
+  code with the script, like `zh-Hans-CN`, in Brazilian Portuguese for `pt`, in
+  European Portuguese for its other regions, and in Norwegian for `no` and `nn`.
+  They all got the default language. Filipino (`fil`) got Finnish, because only
+  the first two letters were compared.
 
 ## 0.9.2 - 2026-12-26
 

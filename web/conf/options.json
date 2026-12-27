@@ -244,7 +244,7 @@
     it defaults to "en".
 
     - lang: string, default language
-    - useBroserLang: boolean, try to use browser language
+    - useBrowserLang: boolean, try to use browser language
     */
     "l10n": {
         "enabled": true,
