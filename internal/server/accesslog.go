@@ -8,7 +8,8 @@ import (
 )
 
 // AccessLog logs every request of next, except the health probes: the client (after trusted
-// proxies), method, path, status, bytes sent, duration and user agent.
+// proxies) and its country if a proxy tells it, method, path, status, bytes sent, duration
+// and user agent.
 func (s *Server) AccessLog(next http.Handler, log *slog.Logger) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// health probes come every few seconds: not logged
@@ -25,15 +26,19 @@ func (s *Server) AccessLog(next http.Handler, log *slog.Logger) http.Handler {
 			if status == 0 {
 				status = http.StatusOK
 			}
-			attrs := []any{
-				"client", s.clientOf(r).addr.String(),
+			c := s.clientOf(r)
+			attrs := []any{"client", c.addr.String()}
+			if c.country != "" {
+				attrs = append(attrs, "country", c.country)
+			}
+			attrs = append(attrs,
 				"method", r.Method,
 				"path", r.URL.EscapedPath(),
 				"status", status,
 				"bytes", rec.bytes,
 				"ms", time.Since(start).Milliseconds(),
 				"ua", r.UserAgent(),
-			}
+			)
 			if p != nil {
 				attrs = append(attrs, "aborted", true)
 			}

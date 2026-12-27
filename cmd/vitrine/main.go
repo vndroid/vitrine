@@ -77,7 +77,7 @@ func newServerFlags() (*flag.FlagSet, *serverFlags) {
 		cacheDir:  fset.String("cache", env("CACHE", defaultCacheDir()), "cache folder for thumbnails"),
 		basePath:  fset.String("base-path", env("BASE_PATH", ""), "URL path vitrine is served below, e.g. /files (default: the site root)"),
 		follow:    fset.Bool("follow-symlinks", envBool("FOLLOW_SYMLINKS"), "also serve symbolic links whose target is outside -root (hidden rules still apply)"),
-		accessLog: fset.Bool("access-log", envBool("ACCESS_LOG"), "log every request (client, method, path, status, bytes, duration)"),
+		accessLog: fset.Bool("access-log", envBool("ACCESS_LOG"), "log every request (client, country, method, path, status, bytes, duration)"),
 		logFormat: fset.String("log-format", env("LOG_FORMAT", "text"), `log format, "text" or "json"`),
 		proxies:   fset.String("trusted-proxy", env("TRUSTED_PROXY", ""), "comma separated IPs/CIDRs of reverse proxies whose X-Real-IP, X-Forwarded-For and X-Forwarded-Proto headers are trusted"),
 		metrics:   fset.String("metrics-listen", env("METRICS_LISTEN", ""), "address that serves metrics for Prometheus at /metrics, e.g. 127.0.0.1:8081; without a password, so keep it private (default: off)"),

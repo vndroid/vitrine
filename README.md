@@ -107,7 +107,7 @@ Then open http://localhost:8080/ in your browser.
 | `-base-path` | `VITRINE_BASE_PATH` | | URL subpath to serve under, e.g., `/files` |
 | `-trusted-proxy` | `VITRINE_TRUSTED_PROXY` | | Trusted reverse proxies (see [Behind a reverse proxy](#behind-a-reverse-proxy)) |
 | `-follow-symlinks` | `VITRINE_FOLLOW_SYMLINKS` | `false` | Serve symlinks whose targets lie outside the shared root |
-| `-access-log` | `VITRINE_ACCESS_LOG` | `false` | Log every request (client IP, method, path, status, bytes, duration) |
+| `-access-log` | `VITRINE_ACCESS_LOG` | `false` | Log every request (client IP, country, method, path, status, bytes, duration) |
 | `-log-format` | `VITRINE_LOG_FORMAT` | `text` | Log output format (`text` or `json`) |
 | | `VITRINE_GA_API_SECRET` | | Counts folders and downloads with [Google Analytics](#google-analytics), off by default |
 | `-metrics-listen` | `VITRINE_METRICS_LISTEN` | | Address and port for Prometheus (see [Metrics](#metrics)), off by default |
@@ -832,6 +832,15 @@ clients, and session cookies receive the `Secure` attribute behind TLS:
 
 ```sh
 vitrine -root /srv/share -listen 127.0.0.1:8080 -trusted-proxy 127.0.0.1
+```
+
+The country of a visitor is taken from the same proxies, if they send
+`CF-IPCountry`, as Cloudflare does, or `X-Forwarded-Country`. To see what
+arrives, start vitrine with `-access-log` and open a page: `client` has to be
+your own address, and `country` is only there if the proxy tells it.
+
+```
+msg=request client=203.0.113.7 country=DE method=GET path=/ status=200 ...
 ```
 
 #### nginx

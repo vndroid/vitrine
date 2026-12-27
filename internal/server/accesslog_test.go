@@ -88,6 +88,39 @@ func TestAccessLog(t *testing.T) {
 	}
 }
 
+// The country is only there if a trusted proxy tells it, so its absence shows
+// that the header does not arrive.
+func TestAccessLogCountry(t *testing.T) {
+	for _, c := range []struct {
+		trusted string
+		header  map[string]string
+		want    any
+	}{
+		{"192.0.2.1", map[string]string{"CF-IPCountry": "TW"}, "TW"},
+		{"192.0.2.1", map[string]string{"X-Forwarded-Country": "DE", "X-Real-IP": "203.0.113.7"}, "DE"},
+		{"192.0.2.1", nil, nil},
+		{"192.0.2.1", map[string]string{"CF-IPCountry": "XX"}, nil},
+		{"192.0.2.1", map[string]string{"CF-IPCountry": "TW status=500"}, nil},
+		{"", map[string]string{"CF-IPCountry": "TW"}, nil},
+		{"198.51.100.1", map[string]string{"CF-IPCountry": "TW"}, nil},
+	} {
+		s, _ := newTestServer(t, fixtureOpts{trusted: c.trusted})
+		logs := &logBuffer{}
+		req := httptest.NewRequest("GET", "/a.txt", nil) // from 192.0.2.1
+		for k, v := range c.header {
+			req.Header.Set(k, v)
+		}
+		s.AccessLog(s, slog.New(slog.NewJSONHandler(logs, nil))).ServeHTTP(httptest.NewRecorder(), req)
+		e := logs.entries(t)
+		if len(e) != 1 || e[0]["country"] != c.want || e[0]["status"] != float64(200) {
+			t.Errorf("trusted %q, %v: %v, want the country %v", c.trusted, c.header, e, c.want)
+		}
+		if _, ok := e[0]["country"]; ok != (c.want != nil) {
+			t.Errorf("%v: an unknown country is left out, got %v", c.header, e[0])
+		}
+	}
+}
+
 func TestAccessLogAbortedRequest(t *testing.T) {
 	s, _ := newTestServer(t, fixtureOpts{})
 	logs := &logBuffer{}
