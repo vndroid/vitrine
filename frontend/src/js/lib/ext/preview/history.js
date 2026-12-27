@@ -2,7 +2,11 @@
 // address of the folder. So the back button, or the gesture of a phone, closes
 // the preview and does not leave the folder below it.
 const win = global.window;
-const patience = 1000;
+// How long to wait for the browser to go back: 10 times 100 ms and not 1000 ms
+// at once. While a large preview is made, the page can't do anything else, and
+// afterwards a single timer could end before the event that is already there.
+const turns = 10;
+const turnTime = 100;
 
 let close = null; // closes the open preview
 let leavingTimeoutId = null; // while the browser goes back from the entry
@@ -47,12 +51,22 @@ const goBack = () => {
     }
 };
 
+const waitForEvent = turn => {
+    leavingTimeoutId = win.setTimeout(() => {
+        if (turn < turns) {
+            waitForEvent(turn + 1);
+        } else {
+            onLeft(win.history.state);
+        }
+    }, turnTime);
+};
+
 // Closed in another way: the entry has to go, too.
 const leave = () => {
     close = null;
     if (leavingTimeoutId === null && isEntry(win.history.state)) {
         // there is no event if "back" stays in the entry
-        leavingTimeoutId = win.setTimeout(() => onLeft(win.history.state), patience);
+        waitForEvent(1);
         goBack();
     }
 };

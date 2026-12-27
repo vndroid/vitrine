@@ -68,3 +68,18 @@ test('ext.preview leaves the history when it is closed', () => inFolder('/closed
     await back();
     assert.equal(closed, 3);
 }));
+
+test('ext.preview stays open when the page was busy', () => inFolder('/busy/', async () => {
+    previewHistory.enter(close);
+    close();
+    previewHistory.enter(close);
+    const start = Date.now();
+    while (Date.now() - start < 1200) {
+        // a large preview is made
+    }
+    await wait();
+    assert.equal(closed, 1, 'the late event belongs to the first one');
+    assert.ok(isPreview());
+    await back();
+    assert.equal(closed, 2);
+}));
