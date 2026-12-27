@@ -4,7 +4,7 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
-## Unreleased
+## 0.9.3 - 2026-12-27
 
 - Count opened folders and downloads with Google Analytics from the server, also
   for visitors whose browser blocks its script. It is off by default and needs an
