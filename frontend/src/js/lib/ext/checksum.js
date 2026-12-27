@@ -3,6 +3,7 @@ import event from '../core/event.js';
 import format from '../core/format.js';
 import allsettings from '../core/settings.js';
 import server from '../server.js';
+import checksumList from './checksum-list.js';
 const {dom, asButton} = util;
 
 
@@ -17,6 +18,7 @@ const tpl =
             <div class="sum-progress" aria-hidden="true"></div>
             <div class="sum-bar"><div></div></div>
             <code class="sum-value"></code>
+            <p class="sum-match" role="status"></p>
             <div class="sum-copy el-button"></div>
             <div class="sum-check">
                 <p class="l10n-sumCheck"></p>
@@ -30,6 +32,9 @@ const errors = {
 };
 // how often to ask a server that is busy
 const maxRetries = 10;
+
+// what a list in the same folder says about the sum
+const matchTpl = '<span class="sum-mark" aria-hidden="true"></span> <span></span> <a target="_blank"></a>';
 
 const hasControl = name => [...name].some(char => char < ' ' || char === '\x7f');
 
@@ -77,9 +82,12 @@ const create = (item, onChange = () => {}) => {
     const $progress = $el.find('.sum-progress').hide();
     const $value = $el.find('.sum-value').hide();
     const $copy = asButton($el.find('.sum-copy'));
+    const $match = $el.find('.sum-match').hide();
     const $check = $el.find('.sum-check').hide();
     const $note = $el.find('.sum-note').hide();
     let isWanted = true;
+    // the lists are small and there before the sum
+    const loading = checksumList.load(item).catch(() => () => null);
 
     const translate = () => {
         event.pub('l10n.refresh', $el);
@@ -95,6 +103,17 @@ const create = (item, onChange = () => {}) => {
         translate();
     };
 
+    const showMatch = ({list, isSame}) => {
+        $match[0].innerHTML = matchTpl;
+        const [mark, text, link] = $match[0].children;
+        mark.textContent = isSame ? '\u2713' : '\u2717';
+        text.className = isSame ? 'l10n-sumSame' : 'l10n-sumOther';
+        link.textContent = list.label;
+        link.href = list.absHref;
+        $match.addCls(isSame ? 'sum-same' : 'sum-other').show();
+        translate();
+    };
+
     const finish = sum => {
         $bar.hide();
         $progress.hide();
@@ -107,6 +126,12 @@ const create = (item, onChange = () => {}) => {
         }
         $note.show();
         translate();
+        loading.then(compare => {
+            const found = compare(sum);
+            if (found && isWanted) {
+                showMatch(found);
+            }
+        });
     };
 
     const ask = () => {

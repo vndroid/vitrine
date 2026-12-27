@@ -319,6 +319,8 @@
     /*
     Calculate the SHA-256 of a file on request: a button in the bar of the
     previews. It shows whether a download is complete, not who made the file.
+    The page compares it with a list in the same folder, like SHA256SUMS,
+    *-CHECKSUM, *_checksums.txt or <file>.sha256.
     The server reads the whole file for it, two files at the same time at most.
     */
     "checksum": {

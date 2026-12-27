@@ -75,6 +75,8 @@
     "sumCopy": "Copiar",
     "sumCopied": "Copiado",
     "sumCheck": "Execute isto na pasta do ficheiro descarregado e compare o resultado:",
+    "sumSame": "A soma de verificação é igual à deste ficheiro:",
+    "sumOther": "A soma de verificação é diferente da deste ficheiro:",
     "sumNote": "O mesmo valor significa que a transferência está completa. Não prova quem criou o ficheiro.",
     "sumBusy": "O servidor está ocupado, tente novamente mais tarde.",
     "sumChanged": "O ficheiro mudou entretanto, tente novamente.",

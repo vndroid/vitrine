@@ -75,6 +75,8 @@
     "sumCopy": "Salin",
     "sumCopied": "Disalin",
     "sumCheck": "Jalankan ini di folder berkas yang diunduh dan bandingkan hasilnya:",
+    "sumSame": "Checksum sama dengan yang ada di berkas ini:",
+    "sumOther": "Checksum berbeda dari yang ada di berkas ini:",
     "sumNote": "Nilai yang sama berarti unduhan lengkap. Itu tidak membuktikan siapa yang membuat berkas.",
     "sumBusy": "Server sedang sibuk, coba lagi nanti.",
     "sumChanged": "Berkas berubah sementara itu, coba lagi.",

@@ -75,6 +75,8 @@
     "sumCopy": "Kopioi",
     "sumCopied": "Kopioitu",
     "sumCheck": "Suorita tämä ladatun tiedoston kansiossa ja vertaa tulosta:",
+    "sumSame": "Tarkistussumma on sama kuin tässä tiedostossa:",
+    "sumOther": "Tarkistussumma on eri kuin tässä tiedostossa:",
     "sumNote": "Sama arvo tarkoittaa, että lataus on täydellinen. Se ei todista, kuka tiedoston on tehnyt.",
     "sumBusy": "Palvelin on varattu, yritä myöhemmin uudelleen.",
     "sumChanged": "Tiedosto muuttui sillä välin, yritä uudelleen.",

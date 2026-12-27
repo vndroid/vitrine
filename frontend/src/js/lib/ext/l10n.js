@@ -92,6 +92,8 @@ const defaultTranslations = {
     sumCopy: 'Copy',
     sumCopied: 'Copied',
     sumCheck: 'Run this in the folder of the downloaded file and compare the result:',
+    sumSame: 'The checksum matches the one in this file:',
+    sumOther: 'The checksum differs from the one in this file:',
     sumNote: 'The same value means that the download is complete. It does not prove who made the file.',
     sumBusy: 'The server is busy, try again later.',
     sumChanged: 'The file changed in the meantime, try again.',

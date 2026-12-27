@@ -75,6 +75,8 @@
     "sumCopy": "Copiar",
     "sumCopied": "Copiado",
     "sumCheck": "Execute isto na pasta do arquivo baixado e compare o resultado:",
+    "sumSame": "A soma de verificação é igual à deste arquivo:",
+    "sumOther": "A soma de verificação é diferente da deste arquivo:",
     "sumNote": "O mesmo valor significa que o download está completo. Ele não prova quem criou o arquivo.",
     "sumBusy": "O servidor está ocupado, tente novamente mais tarde.",
     "sumChanged": "O arquivo mudou nesse meio-tempo, tente novamente.",

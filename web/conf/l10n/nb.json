@@ -75,6 +75,8 @@
     "sumCopy": "Kopier",
     "sumCopied": "Kopiert",
     "sumCheck": "Kjør dette i mappen med den nedlastede filen og sammenlign resultatet:",
+    "sumSame": "Kontrollsummen er den samme som i denne filen:",
+    "sumOther": "Kontrollsummen er en annen enn i denne filen:",
     "sumNote": "Samme verdi betyr at nedlastingen er fullstendig. Den beviser ikke hvem som laget filen.",
     "sumBusy": "Serveren er opptatt, prøv igjen senere.",
     "sumChanged": "Filen ble endret i mellomtiden, prøv igjen.",

@@ -75,6 +75,8 @@
     "sumCopy": "Copiază",
     "sumCopied": "Copiat",
     "sumCheck": "Rulați aceasta în dosarul fișierului descărcat și comparați rezultatul:",
+    "sumSame": "Suma de control coincide cu cea din acest fișier:",
+    "sumOther": "Suma de control diferă de cea din acest fișier:",
     "sumNote": "Aceeași valoare înseamnă că descărcarea este completă. Nu dovedește cine a creat fișierul.",
     "sumBusy": "Serverul este ocupat, încercați din nou mai târziu.",
     "sumChanged": "Fișierul s-a schimbat între timp, încercați din nou.",

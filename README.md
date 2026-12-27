@@ -40,7 +40,9 @@ self-contained server that serves files directly.
 - **Checksums:** The fingerprint button in the bar of every preview shows the
   SHA-256 of the file and the command to compare it with your download. The same
   value means that the download is complete, not that you can trust the file. The
-  server reads the whole file for it. Disable it with `checksum.enabled`.
+  server reads the whole file for it. If there is a list of checksums in the same
+  folder, like `SHA256SUMS`, `*-CHECKSUM`, `*_checksums.txt`, or `<file>.sha256`,
+  the result is compared with it. Disable it with `checksum.enabled`.
 - **RAW photos:** Click a CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2, PEF, or SRW
   file to see it without a special program. vitrine shows the JPEG image that the
   camera stored in the file, it does not develop the raw data. Some old cameras

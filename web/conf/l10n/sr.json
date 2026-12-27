@@ -75,6 +75,8 @@
     "sumCopy": "Kopiraj",
     "sumCopied": "Kopirano",
     "sumCheck": "Pokrenite ovo u folderu preuzetog fajla i uporedite rezultat:",
+    "sumSame": "Kontrolni zbir se poklapa sa onim u ovom fajlu:",
+    "sumOther": "Kontrolni zbir se razlikuje od onog u ovom fajlu:",
     "sumNote": "Ista vrednost znači da je preuzimanje potpuno. Ne dokazuje ko je napravio fajl.",
     "sumBusy": "Server je zauzet, pokušajte kasnije.",
     "sumChanged": "Fajl se u međuvremenu promenio, pokušajte ponovo.",

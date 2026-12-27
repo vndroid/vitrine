@@ -75,6 +75,8 @@
     "sumCopy": "Kopiraj",
     "sumCopied": "Kopirano",
     "sumCheck": "Zaženite to v mapi prenesene datoteke in primerjajte rezultat:",
+    "sumSame": "Kontrolna vsota se ujema s tisto v tej datoteki:",
+    "sumOther": "Kontrolna vsota se razlikuje od tiste v tej datoteki:",
     "sumNote": "Enaka vrednost pomeni, da je prenos popoln. Ne dokazuje, kdo je ustvaril datoteko.",
     "sumBusy": "Strežnik je zaseden, poskusite znova pozneje.",
     "sumChanged": "Datoteka se je medtem spremenila, poskusite znova.",

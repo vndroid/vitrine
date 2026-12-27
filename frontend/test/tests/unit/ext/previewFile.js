@@ -3,6 +3,7 @@ import config from '../../../../src/js/lib/config.js';
 import event from '../../../../src/js/lib/core/event.js';
 import settings from '../../../../src/js/lib/core/settings.js';
 import server from '../../../../src/js/lib/server.js';
+import checksumList from '../../../../src/js/lib/ext/checksum-list.js';
 import preview from '../../../../src/js/lib/ext/preview/preview.js';
 import util from '../../../../src/js/lib/util/index.js';
 
@@ -129,4 +130,39 @@ test('ext.checksum stops asking when it is closed', async () => {
     const last = count;
     await wait(60);
     assert.equal(last > 1 && count <= last + 1, true);
+});
+
+test('ext.checksum shows what a list in the folder says', async () => {
+    const {request} = server;
+    const {load} = checksumList;
+    server.request = async () => ({checksum: {size: 1000, done: 1000, sum}});
+    const list = {label: 'SHA256SUMS', absHref: '/SHA256SUMS'};
+    const cases = [
+        [async () => () => ({list, isSame: true}), '\u2713 The checksum matches the one in this file: SHA256SUMS', 'sum-same'],
+        [async () => () => ({list, isSame: false}), '\u2717 The checksum differs from the one in this file: SHA256SUMS', 'sum-other'],
+        [async () => () => null, '', ''],
+        [async () => {
+            throw new Error('no answer');
+        }, '', '']
+    ];
+    const click = show({'disk.iso': 'x-disc'});
+    await click('disk.iso');
+    try {
+        for (const [answer, text, cls] of cases) {
+            checksumList.load = answer;
+            dom('#pv-bar-checksum')[0].click();
+            await wait(10);
+            const $match = dom('#pv-checksum .sum-match');
+            assert.equal(dom('#pv-checksum .sum-value').text(), sum);
+            assert.equal($match.text(), text);
+            assert.equal($match.isHidden(), !text);
+            assert.equal(!cls || $match.hasCls(cls), true);
+            assert.equal($match.find('a').attr('href'), text ? '/SHA256SUMS' : undefined);
+            dom('#pv-bar-checksum')[0].click();
+        }
+    } finally {
+        preview.exit();
+        checksumList.load = load;
+        server.request = request;
+    }
 });

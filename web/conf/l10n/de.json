@@ -75,6 +75,8 @@
     "sumCopy": "Kopieren",
     "sumCopied": "Kopiert",
     "sumCheck": "Im Ordner der heruntergeladenen Datei ausführen und das Ergebnis vergleichen:",
+    "sumSame": "Die Prüfsumme stimmt mit der in dieser Datei überein:",
+    "sumOther": "Die Prüfsumme weicht von der in dieser Datei ab:",
     "sumNote": "Derselbe Wert bedeutet, dass der Download vollständig ist. Er beweist nicht, von wem die Datei stammt.",
     "sumBusy": "Der Server ist ausgelastet, bitte später erneut versuchen.",
     "sumChanged": "Die Datei wurde inzwischen geändert, bitte erneut versuchen.",

@@ -75,6 +75,8 @@
     "sumCopy": "Kopyala",
     "sumCopied": "Kopyalandı",
     "sumCheck": "Bunu indirilen dosyanın klasöründe çalıştırın ve sonucu karşılaştırın:",
+    "sumSame": "Sağlama toplamı bu dosyadakiyle aynı:",
+    "sumOther": "Sağlama toplamı bu dosyadakinden farklı:",
     "sumNote": "Aynı değer, indirmenin eksiksiz olduğu anlamına gelir. Dosyayı kimin oluşturduğunu kanıtlamaz.",
     "sumBusy": "Sunucu meşgul, daha sonra yeniden deneyin.",
     "sumChanged": "Dosya bu sırada değişti, yeniden deneyin.",

@@ -75,6 +75,8 @@
     "sumCopy": "Copier",
     "sumCopied": "Copié",
     "sumCheck": "Exécutez ceci dans le dossier du fichier téléchargé et comparez le résultat :",
+    "sumSame": "La somme de contrôle correspond à celle de ce fichier :",
+    "sumOther": "La somme de contrôle diffère de celle de ce fichier :",
     "sumNote": "La même valeur signifie que le téléchargement est complet. Elle ne prouve pas qui a créé le fichier.",
     "sumBusy": "Le serveur est occupé, réessayez plus tard.",
     "sumChanged": "Le fichier a changé entre-temps, réessayez.",

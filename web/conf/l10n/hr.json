@@ -75,6 +75,8 @@
     "sumCopy": "Kopiraj",
     "sumCopied": "Kopirano",
     "sumCheck": "Pokrenite ovo u mapi preuzete datoteke i usporedite rezultat:",
+    "sumSame": "Kontrolni zbroj podudara se s onim u ovoj datoteci:",
+    "sumOther": "Kontrolni zbroj razlikuje se od onoga u ovoj datoteci:",
     "sumNote": "Ista vrijednost znači da je preuzimanje potpuno. Ne dokazuje tko je izradio datoteku.",
     "sumBusy": "Poslužitelj je zauzet, pokušajte kasnije.",
     "sumChanged": "Datoteka se u međuvremenu promijenila, pokušajte ponovno.",

@@ -75,6 +75,8 @@
     "sumCopy": "Kopiera",
     "sumCopied": "Kopierat",
     "sumCheck": "Kör detta i mappen med den hämtade filen och jämför resultatet:",
+    "sumSame": "Kontrollsumman är densamma som i den här filen:",
+    "sumOther": "Kontrollsumman skiljer sig från den i den här filen:",
     "sumNote": "Samma värde betyder att hämtningen är fullständig. Det bevisar inte vem som skapade filen.",
     "sumBusy": "Servern är upptagen, försök igen senare.",
     "sumChanged": "Filen ändrades under tiden, försök igen.",

@@ -75,6 +75,8 @@
     "sumCopy": "Másolás",
     "sumCopied": "Másolva",
     "sumCheck": "Futtassa ezt a letöltött fájl mappájában, és hasonlítsa össze az eredményt:",
+    "sumSame": "Az ellenőrző összeg megegyezik az ebben a fájlban lévővel:",
+    "sumOther": "Az ellenőrző összeg eltér az ebben a fájlban lévőtől:",
     "sumNote": "Az azonos érték azt jelenti, hogy a letöltés teljes. Azt nem bizonyítja, hogy ki készítette a fájlt.",
     "sumBusy": "A kiszolgáló foglalt, próbálja újra később.",
     "sumChanged": "A fájl időközben megváltozott, próbálja újra.",

@@ -75,6 +75,8 @@
     "sumCopy": "Kopēt",
     "sumCopied": "Nokopēts",
     "sumCheck": "Palaidiet šo lejupielādētā faila mapē un salīdziniet rezultātu:",
+    "sumSame": "Kontrolsumma sakrīt ar šajā failā norādīto:",
+    "sumOther": "Kontrolsumma atšķiras no šajā failā norādītās:",
     "sumNote": "Vienāda vērtība nozīmē, ka lejupielāde ir pilnīga. Tā nepierāda, kas failu izveidoja.",
     "sumBusy": "Serveris ir aizņemts, mēģiniet vēlāk.",
     "sumChanged": "Fails pa to laiku ir mainījies, mēģiniet vēlreiz.",

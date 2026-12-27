@@ -75,6 +75,8 @@
     "sumCopy": "Kopiëren",
     "sumCopied": "Gekopieerd",
     "sumCheck": "Voer dit uit in de map van het gedownloade bestand en vergelijk het resultaat:",
+    "sumSame": "De controlesom komt overeen met die in dit bestand:",
+    "sumOther": "De controlesom wijkt af van die in dit bestand:",
     "sumNote": "Dezelfde waarde betekent dat de download volledig is. Het bewijst niet wie het bestand heeft gemaakt.",
     "sumBusy": "De server is bezet, probeer het later opnieuw.",
     "sumChanged": "Het bestand is intussen gewijzigd, probeer het opnieuw.",

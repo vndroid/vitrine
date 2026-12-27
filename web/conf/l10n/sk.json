@@ -75,6 +75,8 @@
     "sumCopy": "Kopírovať",
     "sumCopied": "Skopírované",
     "sumCheck": "Spustite v priečinku so stiahnutým súborom a porovnajte výsledok:",
+    "sumSame": "Kontrolný súčet sa zhoduje s hodnotou v tomto súbore:",
+    "sumOther": "Kontrolný súčet sa líši od hodnoty v tomto súbore:",
     "sumNote": "Rovnaká hodnota znamená, že stiahnutý súbor je úplný. Nedokazuje, kto súbor vytvoril.",
     "sumBusy": "Server je zaneprázdnený, skúste to neskôr.",
     "sumChanged": "Súbor sa medzitým zmenil, skúste to znova.",

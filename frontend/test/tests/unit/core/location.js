@@ -77,3 +77,4 @@ test('model.item does not count all the files of a folder for each of them', () 
 
 // uses the location with the configuration from above
 await import('../ext/previewHistory.js');
+await import('../ext/checksumList.js');

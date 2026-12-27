@@ -75,6 +75,8 @@
     "sumCopy": "Kopieer",
     "sumCopied": "Gekopieer",
     "sumCheck": "Voer dit langs die afgelaaide lêer uit en vergelyk die resultaat:",
+    "sumSame": "Die kontrolesom stem ooreen met dié in hierdie lêer:",
+    "sumOther": "Die kontrolesom verskil van dié in hierdie lêer:",
     "sumNote": "Dieselfde waarde beteken dat die aflaai volledig is. Dit bewys nie wie die lêer gemaak het nie.",
     "sumBusy": "Die bediener is besig, probeer later weer.",
     "sumChanged": "Die lêer het intussen verander, probeer weer.",
