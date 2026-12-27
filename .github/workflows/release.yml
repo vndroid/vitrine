@@ -3,7 +3,8 @@ name: release
 # Builds the linux/amd64 and linux/arm64 images on native runners and
 # publishes them as one multi-arch image to ghcr.io/<owner>/vitrine.
 # Releases are tagged by hand: pushing a tag vX.Y.Z publishes X.Y.Z; a manual
-# run publishes the version in cmd/vitrine/version.go.
+# run publishes the version in cmd/vitrine/version.go. Releases can run at the
+# same time and end in any order.
 on:
   push:
     tags: ['v*']
@@ -185,11 +186,21 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
           ALPINE: ${{ needs.prepare.outputs.alpine }}
           LATEST: ${{ needs.prepare.outputs.latest }}
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
         working-directory: ${{ runner.temp }}/digests
         run: |
           TAGS=(--tag "${IMAGE}:${VERSION}" --tag "${IMAGE}:${VERSION}-alpine${ALPINE}")
+          # "latest" is the highest version: neither an older tag that is
+          # pushed or run again nor one that ends after a newer one moves it.
+          # Read here and not at the start, tags can come during the build.
           if [ "$LATEST" = "true" ]; then
-            TAGS+=(--tag "${IMAGE}:latest")
+            REFS=$(git ls-remote --tags --refs "$REPOSITORY" 'v*')
+            HIGHEST=$( (echo "$VERSION"; echo "$REFS" | sed -nE 's|^.*refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$|\1|p') | sort -V | tail -n 1)
+            if [ "$VERSION" = "$HIGHEST" ]; then
+              TAGS+=(--tag "${IMAGE}:latest")
+            else
+              echo "'latest' stays, ${HIGHEST} is newer than ${VERSION}"
+            fi
           fi
           if [ "$(ls | wc -l)" != "2" ]; then
             echo "Error: expected the digests of 2 architectures"
@@ -211,11 +222,17 @@ jobs:
       - merge
     permissions:
       packages: write
+    # the action must not run twice at the same time
+    concurrency:
+      group: cleanup-images
     steps:
+      # The images of another release that is running have no tags until its
+      # manifest is created, so new ones are left for the next release.
       - name: Cleanup Untagged Images
         uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
           delete-untagged: true
+          older-than: 1 day
           owner: ${{ github.repository_owner }}
           token: ${{ secrets.GITHUB_TOKEN }}
           package: ${{ env.IMAGE_NAME }}
