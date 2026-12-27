@@ -19,6 +19,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/vndroid/vitrine/internal/analytics"
 	"github.com/vndroid/vitrine/internal/auth"
 	"github.com/vndroid/vitrine/internal/config"
 	"github.com/vndroid/vitrine/internal/drain"
@@ -140,6 +141,7 @@ func run(args []string) error {
 	}
 	tr.SetFollowSymlinks(*follow)
 
+	reporter := newReporter(cfg, log)
 	srv := server.New(server.Options{
 		Tree:           tr,
 		Config:         cfg,
@@ -149,6 +151,7 @@ func run(args []string) error {
 		Version:        buildVersion(),
 		TrustedProxies: trusted,
 		Logger:         log,
+		Analytics:      reporter,
 	})
 	var handler http.Handler = srv
 	if *accessLog {
@@ -180,6 +183,8 @@ func run(args []string) error {
 	checkConfig()
 	go cfg.Watch(ctx, configWatchInterval, log, checkConfig)
 	go srv.RunThumbExpiry(ctx)
+	stopReporter := runReporter(reporter)
+	defer stopReporter()
 	hup := make(chan os.Signal, 1)
 	signal.Notify(hup, syscall.SIGHUP)
 	go func() {
@@ -215,6 +220,43 @@ func run(args []string) error {
 	}
 	ln.Wait(shutdownCtx) // slow clients are still receiving
 	return nil
+}
+
+// gaSecretEnv is the API secret of a data stream of Google Analytics. It is no
+// option, because the page gets all of those, and no flag, because other users
+// of the system can see these.
+const gaSecretEnv = "GA_API_SECRET"
+
+// newReporter returns what counts folders and downloads with Google Analytics,
+// or nil without a secret.
+func newReporter(cfg *config.Config, log *slog.Logger) *analytics.Reporter {
+	secret := strings.TrimSpace(env(gaSecretEnv, ""))
+	os.Unsetenv("VITRINE_" + gaSecretEnv) // not for ffmpeg and ImageMagick
+	if secret == "" {
+		return nil
+	}
+	id := func() string { return cfg.String("google-tag-id.id", "") }
+	if analytics.ValidID(id()) {
+		log.Info("google analytics: the server counts folders and downloads", "id", id())
+	} else {
+		log.Warn("google analytics: VITRINE_" + gaSecretEnv + " needs the measurement ID in the option \"google-tag-id.id\"")
+	}
+	return analytics.New(secret, id, log)
+}
+
+// runReporter sends events until stop is called, which sends the last ones.
+// Little time is left for them: docker stop kills the process after 10 seconds.
+func runReporter(r *analytics.Reporter) (stop func()) {
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() {
+		r.Run(ctx, 700*time.Millisecond)
+		close(done)
+	}()
+	return func() {
+		cancel()
+		<-done
+	}
 }
 
 // serveMetrics serves the metrics on their own address until stop is called.

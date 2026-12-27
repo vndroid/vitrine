@@ -58,6 +58,17 @@ test('core.location keeps a late answer in its folder', () => withServer(async a
     assert.equal(refreshed.join(), '/quick/,0,0', 'nothing is added again');
 }));
 
+test('core.location tells the server which requests are visits', () => withServer(async answer => {
+    location.setLocation('/visit/');
+    assert.equal((await answer('/visit/', ['a'])).visit, true, 'a folder for the first time');
+    location.setLocation('/other/');
+    await answer('/other/', []);
+    location.setLocation('/visit/');
+    assert.equal((await answer('/visit/', ['a'])).visit, true, 'and again, it is shown from the memory');
+    location.refresh();
+    assert.equal((await answer('/visit/', ['a'])).visit, false, 'automatic refresh');
+}));
+
 test('model.item does not count all the files of a folder for each of them', () => {
     const folder = Item.get('/many/');
     let counted = 0;

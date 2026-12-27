@@ -17,6 +17,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"github.com/vndroid/vitrine/internal/analytics"
 	"github.com/vndroid/vitrine/internal/archive"
 	"github.com/vndroid/vitrine/internal/auth"
 	"github.com/vndroid/vitrine/internal/checksum"
@@ -72,6 +73,8 @@ type Options struct {
 	Version        string
 	TrustedProxies []netip.Prefix
 	Logger         *slog.Logger
+	// Analytics counts folders and downloads, nil is off
+	Analytics *analytics.Reporter
 }
 
 // Server handles all requests.
@@ -108,6 +111,7 @@ type Server struct {
 	checksumCalls *archive.Slots
 	checksums     *checksum.Service
 	thumb         *thumb.Service
+	analytics     *analytics.Reporter
 	// imagesVersion is the "v" parameter of the icons, see serveAsset
 	imagesVersion string
 }
@@ -132,6 +136,7 @@ func New(o Options) *Server {
 		detailCalls:   archive.NewSlots(),
 		checksumCalls: archive.NewSlots(),
 		checksums:     checksum.New(thumb.SameSource),
+		analytics:     o.Analytics,
 	}
 	if s.log == nil {
 		s.log = slog.Default()
@@ -339,7 +344,7 @@ func (s *Server) serveShared(w http.ResponseWriter, r *http.Request, href string
 		return
 	}
 	if f, ok := s.tree.OpenManagedFile(p); ok {
-		s.serveFile(w, r, f)
+		s.serveCounted(w, r, f, p)
 		return
 	}
 	s.notFound(w)

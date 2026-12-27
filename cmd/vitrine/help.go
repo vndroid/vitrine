@@ -51,6 +51,12 @@ Flags:
 		}
 		fmt.Fprintf(w, "\n        environment: %s\n", envName(f.Name))
 	})
+	fmt.Fprint(w, `
+Only as an environment variable:
+  VITRINE_`+gaSecretEnv+`
+        API secret for Google Analytics: the server counts opened folders and
+        downloads, also of visitors who block its script
+`)
 	fmt.Fprintf(w, `
 Flags of "vitrine validate" ("vitrine validate -h" for details):
   -config dir

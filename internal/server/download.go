@@ -90,6 +90,7 @@ func (s *Server) onDownload(w http.ResponseWriter, r *http.Request, p params) {
 		return err
 	}
 
+	s.countPackage(r, baseHref, ext)
 	h := w.Header()
 	h.Set("Content-Type", "application/octet-stream")
 	h.Set("Content-Disposition", contentDisposition(packageName(as, ext)))

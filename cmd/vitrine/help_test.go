@@ -42,7 +42,7 @@ func TestHelpListsEverything(t *testing.T) {
 	}
 	for _, want := range []string{
 		"vitrine validate", "vitrine passwd", "-v, --version", "-h, --help",
-		"-strict", "VITRINE_ROOT", "VITRINE_TRUSTED_PROXY", `default ":8080"`,
+		"-strict", "VITRINE_ROOT", "VITRINE_TRUSTED_PROXY", "VITRINE_GA_API_SECRET", `default ":8080"`,
 	} {
 		if !strings.Contains(help, want) {
 			t.Errorf("help lacks %q", want)

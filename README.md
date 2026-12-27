@@ -109,6 +109,7 @@ Then open http://localhost:8080/ in your browser.
 | `-follow-symlinks` | `VITRINE_FOLLOW_SYMLINKS` | `false` | Serve symlinks whose targets lie outside the shared root |
 | `-access-log` | `VITRINE_ACCESS_LOG` | `false` | Log every request (client IP, method, path, status, bytes, duration) |
 | `-log-format` | `VITRINE_LOG_FORMAT` | `text` | Log output format (`text` or `json`) |
+| | `VITRINE_GA_API_SECRET` | | Counts folders and downloads with [Google Analytics](#google-analytics), off by default |
 | `-metrics-listen` | `VITRINE_METRICS_LISTEN` | | Address and port for Prometheus (see [Metrics](#metrics)), off by default |
 
 Useful commands and flags:
@@ -658,6 +659,60 @@ then the default of the configuration counts again. The settings are in the loca
 storage of the browser, under the name `_vitrine`, and are never sent to the
 server. The PDF viewer also remembers there where the last 20 documents were left.
 If the browser blocks the storage, a choice lasts until the page is left.
+
+### Google Analytics
+
+There are two ways to count, and they can be used together:
+
+| | Script in the page | Server |
+| --- | --- | --- |
+| Switched on with | `google-tag-id.enabled` | `VITRINE_GA_API_SECRET` |
+| Counts | visitors, sessions, page views | opened folders, downloads |
+| Events | `page_view` and those of Google | `vitrine_folder`, `vitrine_download` |
+| Blocked by browsers | by some, and by ad blockers | no |
+| Cookies | yes | no |
+
+Both need the measurement ID of the data stream in `google-tag-id.id`. For the
+server, create an API secret in Google Analytics (Admin, Data streams, your
+stream, Measurement Protocol API secrets):
+
+```sh
+docker run -d -p 8080:8080 \
+  -v /srv/share:/share:ro \
+  -v /srv/vitrine-config:/config:ro -e VITRINE_CONFIG=/config \
+  -v vitrine-cache:/cache \
+  -e VITRINE_GA_API_SECRET=<your secret> \
+  ghcr.io/vndroid/vitrine
+```
+
+Keep the secret out of `options.json`, because the page can read the options. It
+is never sent to visitors or written to the log. vitrine does not know whether it
+is right: Google answers wrong ones in the same way. Look at the realtime report
+after opening a folder.
+
+The events of the server are only counts. They have the address and the name of
+the folder or the file, but no IP address, no browser, and no cookie, and all of
+them come from one made-up user. So visitors, sessions, and countries in the
+reports are only right for the script. An event is sent when
+
+- a folder is opened in the page. Automatic refreshes, search results, programs,
+  and text browsers do not count.
+- a file is downloaded or opened in a tab, by a browser or a program like `curl`,
+  or a package of files is downloaded. Previews, crawlers, and the later parts of
+  a download do not count.
+
+The number of downloads is a lower limit: vitrine does not see those that a CDN
+answers, or that a browser takes from its cache, like a picture or a text that it
+has just shown as a preview.
+
+The parameters are `page_location`, `page_title`, `file_name`, and
+`file_extension`. Long names are cut off: Google Analytics takes 100 bytes, which
+is 33 Chinese characters.
+
+vitrine sends the events every 10 seconds to `www.google-analytics.com`. This is
+the only connection that it opens by itself, so the container needs access to the
+internet. Events that can't be sent are dropped, and the reason is in the log.
+Names of files and folders go to Google: mention that in your privacy policy.
 
 ### Window widths
 

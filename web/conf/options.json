@@ -212,10 +212,16 @@
     },
 
     /*
-    Adds Google Universial Analytics asynchronous tracking code.
-    see: https://developers.google.com/analytics/devguides/collection/analyticsjs/
+    Counts visits with Google Analytics.
 
-    - id: string, account ID
+    - enabled: boolean, load the script of Google in the page: it sees visitors
+        and their sessions, sets cookies, and is blocked by some browsers
+    - id: string, measurement ID of the data stream, like "G-XXXXXXXXXX"
+
+    The server can count opened folders and downloads as well, also with "enabled"
+    set to false. It needs an API secret in the environment variable
+    VITRINE_GA_API_SECRET, never in this file: the page can read the options.
+    See "Google Analytics" in the README.
     */
     "google-tag-id": {
         "enabled": false,

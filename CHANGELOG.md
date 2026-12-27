@@ -6,6 +6,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
 ## Unreleased
 
+- Count opened folders and downloads with Google Analytics from the server, also
+  for visitors whose browser blocks its script. It is off by default and needs an
+  API secret in `VITRINE_GA_API_SECRET`. The events `vitrine_folder` and
+  `vitrine_download` have no IP address, browser, or cookie.
 - Forget the settings of a visitor 30 days after their last change, like the view,
   the color scheme, and the language. Until now they were kept in the browser
   forever. Settings of older versions last for 30 days from the first visit on.

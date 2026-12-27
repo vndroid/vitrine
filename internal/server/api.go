@@ -331,6 +331,9 @@ func (s *Server) onGet(r *http.Request, p params) (map[string]any, error) {
 			return nil, err
 		}
 		res["items"] = s.tree.Items(href, what)
+		if p.boolean("visit") { // not for refreshes and the tree
+			s.countFolder(r, href)
+		}
 	}
 
 	if p.has("l10n") {

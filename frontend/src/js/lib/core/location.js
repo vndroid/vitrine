@@ -79,10 +79,12 @@ const getAbsHref = () => absHref;
 const getItem = () => Item.get(absHref);
 const isCurrent = item => item.absHref === absHref;
 
-const load = () => {
+// A visit is counted by the server if the analytics are switched on there; an
+// automatic refresh is none.
+const load = isVisit => {
     // another folder may be shown when the answer comes
     const href = absHref;
-    return server.request({action: 'get', items: {href, what: 1}}).then(json => {
+    return server.request({action: 'get', items: {href, what: 1}, visit: !!isVisit}).then(json => {
         const item = Item.get(href);
 
         if (json) {
@@ -104,13 +106,13 @@ const load = () => {
     });
 };
 
-const refresh = () => {
+const refresh = isVisit => {
     const item = getItem();
     const oldItems = values(item.content);
 
     event.pub('location.beforeRefresh');
 
-    load().then(() => {
+    load(isVisit === true).then(() => {
         // the folder was left while loading: its changes would land in
         // the view of another folder
         if (!isCurrent(item)) {
@@ -144,10 +146,10 @@ const setLocation = (newAbsHref, keepBrowserUrl) => {
     const item = getItem();
     if (item.isLoaded) {
         event.pub('location.changed', item);
-        refresh();
+        refresh(true);
     } else {
         notification.set('loading...');
-        load().then(() => {
+        load(true).then(() => {
             item.isLoaded = true;
             // a later location wins, even if this folder answered last
             if (!isCurrent(item)) {
