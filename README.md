@@ -248,7 +248,7 @@ open files are there, too.
   `thumbnail`, `package` (tar and zip downloads), `health`, `other`, and `api`
   with `api_thumbnails`, `api_details` (contents of packages and archives, photo
   details), `api_checksum`, `api_search`, and `api_login` for questions of the
-  page.
+  page, and `analytics` for requests that are passed on to Google.
 - `code` is the class of the status, like `2xx`. The API answers some errors with
   the status 200.
 - An aborted response is usually no error: browsers stop a video or a PDF file
@@ -711,10 +711,36 @@ The parameters are `page_location`, `page_title`, `file_name`, and
 `file_extension`. Long names are cut off: Google Analytics takes 100 bytes, which
 is 33 Chinese characters.
 
-vitrine sends the events every 10 seconds to `www.google-analytics.com`. This is
-the only connection that it opens by itself, so the container needs access to the
-internet. Events that can't be sent are dropped, and the reason is in the log.
-Names of files and folders go to Google: mention that in your privacy policy.
+vitrine sends the events every 10 seconds to `www.google-analytics.com`, so the
+container needs access to the internet. Events that can't be sent are dropped, and
+the reason is in the log. Names of files and folders go to Google: mention that in
+your privacy policy.
+
+#### Script through vitrine
+
+With `proxy`, browsers load the script from `/-/ga/` of your site and send the
+visits there, and vitrine passes them on to the
+[tag gateway](https://developers.google.com/tag-platform/tag-manager/gateway/setup-guide)
+of Google (`<ID>.fps.goog`):
+
+```json
+{"google-tag-id": {"enabled": true, "id": "G-XXXXXXXXXX", "proxy": true}}
+```
+
+- Browsers that only block the hosts of Google count again. Ad blockers with the
+  list EasyPrivacy, like uBlock Origin, know these requests on every site and
+  still block most of them.
+- Google gets the IP address of the visitor, as without `proxy`, and the country
+  and region from the headers `CF-IPCountry` and `CF-Region-Code` of Cloudflare, or
+  `X-Forwarded-Country` and `X-Forwarded-Region`. Set `-trusted-proxy`, or Google
+  sees all visitors at the address of your proxy. Cookies, like the session of the
+  admin, are not passed on.
+- A few requests still go from the browser to Google: a check whether the gateway
+  works, and data for advertising features. The visits are counted without them,
+  too. According to Google, browsers in the European Economic Area send the visits
+  to its regional servers directly.
+- The script has about 160 KB, which your server receives and sends for each
+  visitor every 15 minutes at most.
 
 ### Window widths
 

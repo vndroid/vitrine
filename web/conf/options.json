@@ -217,6 +217,8 @@
     - enabled: boolean, load the script of Google in the page: it sees visitors
         and their sessions, sets cookies, and is blocked by some browsers
     - id: string, measurement ID of the data stream, like "G-XXXXXXXXXX"
+    - proxy: boolean, load the script from this server, which passes it and most
+        of its requests on to Google, together with the address of the visitor
 
     The server can count opened folders and downloads as well, also with "enabled"
     set to false. It needs an API secret in the environment variable
@@ -225,7 +227,8 @@
     */
     "google-tag-id": {
         "enabled": false,
-        "id": "G-0000000000"
+        "id": "G-0000000000",
+        "proxy": false
     },
 
     /*

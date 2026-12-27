@@ -147,6 +147,18 @@ func TestAllowedHosts(t *testing.T) {
 	}
 }
 
+func TestMeasurementID(t *testing.T) {
+	for value, want := range map[string]string{
+		`"G-ABC123XYZ9"`: "", `"G-0000000000"`: "",
+		`"UA-12345-1"`: "warning: google-tag-id.id: \"UA-12345-1\" is no measurement ID", `7`: "error: google-tag-id.id: expected string",
+	} {
+		got := short(check(t, map[string]string{"options.json": `{"google-tag-id": {"id": ` + value + `}}`}))
+		if want == "" && got != "" || !strings.Contains(got, want) {
+			t.Errorf("%s: got %q", value, got)
+		}
+	}
+}
+
 func TestMaxIconSize(t *testing.T) {
 	for value, want := range map[string]string{
 		`null`:  "",

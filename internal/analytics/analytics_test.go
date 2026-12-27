@@ -127,7 +127,7 @@ func TestReporterErrors(t *testing.T) {
 	try("refused")
 	r.Endpoint = "http://[bad/mp/collect"
 	try("can't be made")
-	r.id = func() string { return placeholder }
+	r.id = func() string { return Placeholder }
 	try("not a measurement ID")
 }
 
@@ -159,7 +159,7 @@ func TestReporterNeverWaits(t *testing.T) {
 
 func TestValidID(t *testing.T) {
 	for id, want := range map[string]bool{
-		"G-ABC123XYZ9": true, placeholder: false, "": false, "UA-12345-1": false, "G-abc123": false, "G-ABC1&x=1": false, " G-ABC123": false,
+		"G-ABC123XYZ9": true, Placeholder: false, "": false, "UA-12345-1": false, "G-abc123": false, "G-ABC1&x=1": false, " G-ABC123": false,
 	} {
 		if ValidID(id) != want {
 			t.Errorf("ValidID(%q) = %v", id, !want)

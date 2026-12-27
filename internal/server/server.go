@@ -112,6 +112,11 @@ type Server struct {
 	checksums     *checksum.Service
 	thumb         *thumb.Service
 	analytics     *analytics.Reporter
+	// tagCalls limits requests that are passed on to Google, see serveTag
+	tagCalls   *archive.Slots
+	tagClient  *http.Client
+	tagHost    func(id string) string
+	tagFailing atomic.Bool
 	// imagesVersion is the "v" parameter of the icons, see serveAsset
 	imagesVersion string
 }
@@ -137,6 +142,9 @@ func New(o Options) *Server {
 		checksumCalls: archive.NewSlots(),
 		checksums:     checksum.New(thumb.SameSource),
 		analytics:     o.Analytics,
+		tagCalls:      archive.NewSlots(),
+		tagClient:     newTagClient(),
+		tagHost:       tagHost,
 	}
 	if s.log == nil {
 		s.log = slog.Default()
@@ -167,6 +175,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("X-Frame-Options", "SAMEORIGIN")
 	h.Set("Content-Security-Policy", frameAncestors)
 
+	if s.serveTag(w, r) {
+		return
+	}
 	if r.Method == http.MethodPost {
 		if _, ok := s.relToBase(r.URL.EscapedPath()); !ok {
 			s.notFound(w)

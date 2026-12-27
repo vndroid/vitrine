@@ -7,6 +7,7 @@ const {map} = util;
 const win = global.window;
 const settings = Object.assign({
     enabled: false,
+    proxy: false,
     id: 'G-0000000000' // GA4 measurement ID (format: G-XXXXXXXXXX)
 }, allsettings['google-tag-id']);
 
@@ -14,7 +15,10 @@ const snippet = () => {
     // new gtag.js snippet for GA4
     const script = win.document.createElement('script');
     script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${settings.id}`;
+    // passed on by the server, the script then sends its requests there, too
+    script.src = settings.proxy ?
+        allsettings.rootHref + '-/ga/' :
+        `https://www.googletagmanager.com/gtag/js?id=${settings.id}`;
     win.document.head.appendChild(script);
 
     win.dataLayer = win.dataLayer || [];

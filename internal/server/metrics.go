@@ -33,12 +33,14 @@ const (
 	handlerAPIChecksum
 	handlerAPISearch
 	handlerAPILogin
+	handlerAnalytics
 	handlerCount
 )
 
 var handlerNames = [handlerCount]string{
 	"other", "page", "listing", "file", "asset", "thumbnail", "package", "health",
 	"api", "api_thumbnails", "api_details", "api_checksum", "api_search", "api_login",
+	"analytics",
 }
 
 // classes of the status, by the first digit minus two
@@ -269,7 +271,7 @@ func (s *Server) writeLimits(out *metrics.Writer) {
 			Active() int
 			Refused() uint64
 		}
-	}{{"package", s.slots}, {"thumbnails", s.thumbCalls}, {"details", s.detailCalls}, {"checksum", s.checksumCalls}, {"login", s.loginSlots}}
+	}{{"package", s.slots}, {"thumbnails", s.thumbCalls}, {"details", s.detailCalls}, {"checksum", s.checksumCalls}, {"login", s.loginSlots}, {"analytics", s.tagCalls}}
 	out.Gauge("vitrine_operations_in_progress", "Expensive operations that are running.")
 	for _, l := range limits {
 		out.Value(float64(l.slots.Active()), metrics.Label{Name: "operation", Value: l.name})

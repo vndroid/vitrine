@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/vndroid/vitrine/internal/analytics"
 	"github.com/vndroid/vitrine/internal/config"
 	"github.com/vndroid/vitrine/internal/pattern"
 )
@@ -20,6 +21,7 @@ var rules = map[string]rule{
 	"download.minRate":                intRange(0, -1),
 	"download.minRateGrace":           intRange(0, -1),
 	"external.allowedHosts":           hostNames,
+	"google-tag-id.id":                measurementID,
 	"foldersize.type":                 oneOf("sum", "php", "shell-du"),
 	"autorefresh.interval":            intRangeLevel(1000, -1, Warning),
 	"filter.debounceTime":             intRange(0, -1),
@@ -258,4 +260,12 @@ func show(n *node) string {
 		return fmt.Sprint(n.value)
 	}
 	return n.kind.String()
+}
+
+// measurementID warns about other IDs: the script of Google may take them, but
+// the server can't use them.
+func measurementID(v *validator, n *node, path string) {
+	if s, ok := n.value.(string); ok && s != analytics.Placeholder && !analytics.ValidID(s) {
+		v.add(n, Warning, path, "%q is no measurement ID like \"G-XXXXXXXXXX\", so vitrine can't count visits or pass on the script with it", s)
+	}
 }

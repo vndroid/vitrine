@@ -11,6 +11,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   API secret in `VITRINE_GA_API_SECRET`. The events `vitrine_folder` and
   `vitrine_download` have no IP address, browser, or cookie, only the country if a
   trusted proxy like Cloudflare tells it.
+- Load the script of Google Analytics through vitrine with `google-tag-id.proxy`, so
+  browsers that only block the hosts of Google count again. The IP address and the
+  country of the visitor are passed on, cookies are not. It is off by default.
 - Forget the settings of a visitor 30 days after their last change, like the view,
   the color scheme, and the language. Until now they were kept in the browser
   forever. Settings of older versions last for 30 days from the first visit on.

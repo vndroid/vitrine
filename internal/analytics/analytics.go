@@ -35,13 +35,13 @@ const (
 	timeout   = 5 * time.Second
 )
 
-// placeholder is the ID in the default options.
-const placeholder = "G-0000000000"
+// Placeholder is the ID in the default options.
+const Placeholder = "G-0000000000"
 
 var reID = regexp.MustCompile(`^G-[A-Z0-9]{4,20}$`)
 
 // ValidID reports whether events can be sent to a measurement ID.
-func ValidID(id string) bool { return id != placeholder && reID.MatchString(id) }
+func ValidID(id string) bool { return id != Placeholder && reID.MatchString(id) }
 
 // Event is something that happened, with parameters that Google Analytics
 // knows, like "page_location".
