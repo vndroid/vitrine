@@ -1,8 +1,5 @@
-import util from '../util/index.js';
-import server from '../server.js';
-import Item from '../model/item.js';
+import getSiblings from './siblings.js';
 import loadText from './preview/load-text.js';
-const {values, map} = util;
 
 
 // Files with checksums next to a file: one for it alone, or lists of the whole
@@ -39,8 +36,7 @@ const compare = (text, {name, sum, isOwn}) => {
     return found.length ? found.some(entry => entry.sum === sum) : null;
 };
 
-const findLists = (item, siblings) => {
-    const files = siblings.filter(other => other !== item && !other.isFolder());
+const findLists = (item, files) => {
     const names = new Set(files.map(other => other.label.toLowerCase()).concat(item.label.toLowerCase()));
     const ownNames = ownSuffixes.map(suffix => item.label.toLowerCase() + suffix);
     // not those for another file alone
@@ -51,18 +47,6 @@ const findLists = (item, siblings) => {
         ...own.map(list => ({list, isOwn: true})),
         ...lists.map(list => ({list, isOwn: false}))
     ].slice(0, maxLists);
-};
-
-// The files next to an item. Only a part of them is known in search results.
-const getSiblings = async ({parent}) => {
-    if (!parent) {
-        return [];
-    }
-    if (parent.isCurrentFolder()) {
-        return values(parent.content);
-    }
-    const json = await server.request({action: 'get', items: {href: parent.absHref, what: 1}});
-    return map(json && json.items, data => Item.get(data)).filter(other => other && other.parent === parent);
 };
 
 // Loads what is written about an item. Resolves to a function that compares its

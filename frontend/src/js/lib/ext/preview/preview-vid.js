@@ -2,6 +2,7 @@ import util from '../../util/index.js';
 import allsettings from '../../core/settings.js';
 import store from '../../core/store.js';
 import preview from './preview.js';
+import subtitles from './subtitles.js';
 const {dom, isNum} = util;
 
 
@@ -10,6 +11,7 @@ const settings = Object.assign({
     enabled: false,
     autoplay: true,
     muted: true,
+    subtitles: true,
     types: []
 }, allsettings['preview-vid']);
 const tpl = '<video id="pv-content-vid"/>';
@@ -80,6 +82,9 @@ const load = item => {
         }
         setSound($el[0]);
         addUnloadFn($el[0]);
+        if (settings.subtitles) {
+            subtitles.add(item, $el[0], () => preview.item === item).catch(() => {/* the video plays without them */});
+        }
         $el.attr('src', item.absHref);
     });
 };

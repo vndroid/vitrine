@@ -9,6 +9,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Forget the settings of a visitor 30 days after their last change, like the view,
   the color scheme, and the language. Until now they were kept in the browser
   forever. Settings of older versions last for 30 days from the first visit on.
+- Load the subtitles of a video from its folder: SRT and WebVTT files with the same
+  name, also with a language like `film.en.srt`. Older encodings like GB 18030,
+  Big5, and Shift JIS are recognized. Set `preview-vid.subtitles` to `false` to
+  disable it.
 - Start videos without sound. Once a visitor switches it on, their choice and the
   volume are kept like the other settings. Set `preview-vid.muted` to `false` to
   start with sound again.

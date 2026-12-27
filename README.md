@@ -53,6 +53,12 @@ self-contained server that serves files directly.
   for the next photos. The place is never shown, but if the camera wrote it to the
   file, it is still in there for everybody who downloads it. Disable the button
   with `preview-img.photoInfo`.
+- **Subtitles:** SRT and WebVTT files next to a video are in the menu of its
+  player if their name starts with the one of the video: `film.srt`,
+  `film.en.srt`, or `film.zh-TW.vtt` for `film.mp4`. The file in the language of
+  the page is shown at first, or the one without a language. Files that are not in
+  UTF-8 are read in the usual encoding of their language. Disable it with
+  `preview-vid.subtitles`. Videos start without sound (`preview-vid.muted`).
 - **Thumbnail generation & caching:** Generate thumbnails for images (natively
   for JPEG, PNG, GIF, BMP, and WebP; via ImageMagick for AVIF, HEIC, TIFF, PSD,
   ICO, JPEG 2000, JPEG XL, and TGA; EXIF-orientation aware), RAW photos (the
