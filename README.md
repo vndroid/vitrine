@@ -549,8 +549,8 @@ Then verify your config with `vitrine validate -config <dir>`. Notes:
 
 Pages are light or dark, whichever the browser or operating system of the
 visitor is set to. Visitors can choose the other one in the sidebar, and their
-browser remembers it. The `view.colorSchemes` option sets what is available; its
-first value is the default:
+browser [remembers it](#settings-of-the-visitors). The `view.colorSchemes` option
+sets what is available; its first value is the default:
 
 | `view.colorSchemes` | Color scheme |
 | --- | --- |
@@ -641,6 +641,17 @@ lines get stronger colors, and with reduced motion, nothing fades.
 
 The texts of the page have the contrast that WCAG 2.2 AA asks for. The colors of
 source code in a preview are softer, unless the system asks for more contrast.
+
+### Settings of the visitors
+
+The browser of a visitor remembers what they choose: the view and its size, the
+order of the list, the language, the color scheme, whether the sidebar, the
+folder tree, and the info panel are open, and the full screen mode of the
+previews. Each choice is forgotten 30 days after its last change,
+then the default of the configuration counts again. The settings are in the local
+storage of the browser, under the name `_vitrine`, and are never sent to the
+server. The PDF viewer also remembers there where the last 20 documents were left.
+If the browser blocks the storage, a choice lasts until the page is left.
 
 ### Window widths
 

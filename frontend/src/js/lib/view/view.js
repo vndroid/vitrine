@@ -160,6 +160,8 @@ const sizeAtSameStep = (size, from, to) => {
     return others[Math.round(place * (others.length - 1))];
 };
 
+let current = {}; // on the screen
+
 const set = (mode, size) => {
     const stored = store.get(storekey);
 
@@ -167,7 +169,8 @@ const set = (mode, size) => {
     size = size || stored && stored.size;
     mode = includes(settings.modes, mode) ? mode : settings.modes[0];
     size = nearestSize(size > 0 ? size : settings.sizes[0], mode);
-    store.put(storekey, {mode, size});
+    current = {mode, size};
+    store.put(storekey, current);
 
     each(checkedModes, m => {
         if (m === mode) {
@@ -189,14 +192,16 @@ const set = (mode, size) => {
 };
 
 const getModes = () => checkedModes;
-const getMode = () => store.get(storekey).mode;
+// Nothing is stored any more if the visitor has just deleted it.
+const getStored = () => store.get(storekey) || current;
+
+const getMode = () => getStored().mode;
 const setMode = mode => {
-    // nothing is stored any more if the visitor has just deleted it
     const {mode: from, size} = store.get(storekey) || {};
     set(mode, includes(modes, from) ? sizeAtSameStep(size, from, mode) : null);
 };
 
-const getSize = () => store.get(storekey).size;
+const getSize = () => getStored().size;
 const setSize = size => set(null, size);
 
 const onMouseenter = ev => {

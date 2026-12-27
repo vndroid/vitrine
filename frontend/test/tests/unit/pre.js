@@ -76,6 +76,13 @@ test('pre.js applies the color scheme the visitor has chosen', () => {
     });
 });
 
+test('pre.js forgets the color scheme when it is too old', () => {
+    const stored = until => JSON.stringify({colorScheme: 'dark', until});
+    assert.equal(colorScheme('auto dark', stored({colorScheme: Date.now() + 60000})), 'dark');
+    assert.equal(colorScheme('auto dark', stored({view: 1})), 'dark');
+    assert.equal(colorScheme('auto dark', stored({colorScheme: Date.now() - 1})), 'auto');
+});
+
 test('pre.js keeps the default color scheme without a usable choice', () => {
     [null, '', '{', 'null', '[]', '7', '{}', '{"colorScheme":null}', '{"colorScheme":7}', '{"colorScheme":"blue"}',
         '{"colorScheme":""}', '{"colorScheme":"light dark"}', new Error('blocked')].forEach(stored => {

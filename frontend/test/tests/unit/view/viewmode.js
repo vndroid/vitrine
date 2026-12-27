@@ -116,6 +116,7 @@ test('view.viewmode keeps the place of the slider when the view changes', () => 
         assert.deepEqual(state(to), [size, step, size + ' px'], `${from} to ${to}`);
     }));
     store.put('view', undefined);
+    assert.deepEqual([view.getMode(), view.getSize()], ['icons', 240], 'what is on the screen');
     assert.deepEqual(state('icons'), [80, 0, '80 px'], 'the visitor has deleted the data of the page');
 });
 

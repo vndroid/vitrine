@@ -52,9 +52,10 @@
     // the allowed ones at this script.
     try {
         var schemes = win.document.currentScript.getAttribute('data-color-schemes').split(' ');
-        var scheme = JSON.parse(win.localStorage.getItem('_vitrine')).colorScheme;
-        if (schemes.indexOf(scheme) >= 0) {
-            doc_el.setAttribute('data-color-scheme', scheme);
+        var stored = JSON.parse(win.localStorage.getItem('_vitrine'));
+        var isExpired = stored.until && stored.until.colorScheme <= Date.now(); // see store.js
+        if (schemes.indexOf(stored.colorScheme) >= 0 && !isExpired) {
+            doc_el.setAttribute('data-color-scheme', stored.colorScheme);
         }
     } catch {/* nothing is stored, or the storage is blocked */}
 }(this));
