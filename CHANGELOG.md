@@ -4,7 +4,7 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
-## Unreleased
+## 0.9.4 - 2026-12-27
 
 - Show the country of the visitor in the access log, if a trusted proxy like
   Cloudflare tells it. So the log shows whether the address and the country reach
