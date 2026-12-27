@@ -13,6 +13,16 @@ let requests = [];
 // the module reads its settings and the request class when it is loaded
 settings['preview-txt'] = {enabled: true, maxSize: 100000, styles: {'txt-ts': 3, 'txt-yaml': 3}};
 const {XMLHttpRequest} = win;
+// what the server and the worker still have to answer
+let pending = 0;
+const later = fn => {
+    pending += 1;
+    setTimeout(() => {
+        pending -= 1;
+        fn();
+    }, 1);
+};
+
 const FakeRequest = class {
     static DONE = 4;
     open() {
@@ -30,7 +40,7 @@ const FakeRequest = class {
         this.isAborted = true;
     }
     send() {
-        setTimeout(() => {
+        later(() => {
             Object.assign(this, {status: 200}, respond(this.headers.Range));
             if (this.onprogress) {
                 this.onprogress({loaded: this.responseText.length});
@@ -56,7 +66,7 @@ win.Worker = class {
         this.href = href;
     }
     postMessage(data) {
-        setTimeout(() => {
+        later(() => {
             if (isBroken) {
                 this.onerror();
                 return;
@@ -85,7 +95,10 @@ const open = async (content, size = content.length, answer = () => ({responseTex
     $view[0]._item = item;
     event.pub('view.changed', [item], []);
     $view.find('a')[0].click();
-    await new Promise(resolve => setTimeout(resolve, 30));
+    // at least 30 ms, and on a slow machine until everything is answered
+    for (let quiet = 0; quiet < 3; quiet = pending ? 0 : quiet + 1) {
+        await new Promise(resolve => setTimeout(resolve, 10));
+    }
     win.XMLHttpRequest = XMLHttpRequest;
     const shown = dom('#pv-content-txt')[0];
     const part = shown.querySelector('.txt-part');
