@@ -200,7 +200,7 @@ func apiHandler(action string, p params) handler {
 		switch {
 		case p.has("thumbs"):
 			return handlerAPIThumbnails
-		case p.has("pkg"), p.has("ar"):
+		case p.has("pkg"), p.has("ar"), p.has("photo"):
 			return handlerAPIDetails
 		case p.has("checksum"):
 			return handlerAPIChecksum

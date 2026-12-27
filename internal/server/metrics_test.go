@@ -73,6 +73,7 @@ func TestMetricsTellWhatAnswered(t *testing.T) {
 		{"POST", "/", `{"action":"get","items":{"href":"/","what":1}}`, asJSON, "api", "2xx"},
 		{"POST", "/", `{"action":"get","thumbs":[{}]}`, asJSON, "api_thumbnails", "2xx"},
 		{"POST", "/", `{"action":"get","pkg":"/a.txt"}`, asJSON, "api_details", "2xx"},
+		{"POST", "/", `{"action":"get","photo":"/a.txt"}`, asJSON, "api_details", "2xx"},
 		{"POST", "/", `{"action":"get","ar":"/a.txt"}`, asJSON, "api_details", "2xx"},
 		{"POST", "/", `{"action":"get","checksum":"/a.txt"}`, asJSON, "api_checksum", "2xx"},
 		{"POST", "/", `{"action":"get","search":{"href":"/","pattern":"a"}}`, asJSON, "api_search", "2xx"},

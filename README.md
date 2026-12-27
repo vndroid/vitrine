@@ -47,6 +47,12 @@ self-contained server that serves files directly.
   file to see it without a special program. vitrine shows the JPEG image that the
   camera stored in the file, it does not develop the raw data. Some old cameras
   only stored a small image, and a few files have none.
+- **Photo details:** The camera button in the bar of the image preview shows the
+  camera, lens, time, aperture, shutter speed, and ISO of a photo, from the EXIF
+  data of JPEG, HEIC, AVIF, TIFF, PNG, WebP, and RAW files. The panel stays open
+  for the next photos. The place is never shown, but if the camera wrote it to the
+  file, it is still in there for everybody who downloads it. Disable the button
+  with `preview-img.photoInfo`.
 - **Thumbnail generation & caching:** Generate thumbnails for images (natively
   for JPEG, PNG, GIF, BMP, and WebP; via ImageMagick for AVIF, HEIC, TIFF, PSD,
   ICO, JPEG 2000, JPEG XL, and TGA; EXIF-orientation aware), RAW photos (the
@@ -233,8 +239,9 @@ open files are there, too.
 - `handler` is what answered the request: `page`, `listing` (JSON), `file` (also
   for missing files, with the code `4xx`), `asset` (scripts, styles, icons),
   `thumbnail`, `package` (tar and zip downloads), `health`, `other`, and `api`
-  with `api_thumbnails`, `api_details` (contents of packages and archives),
-  `api_checksum`, `api_search`, and `api_login` for questions of the page.
+  with `api_thumbnails`, `api_details` (contents of packages and archives, photo
+  details), `api_checksum`, `api_search`, and `api_login` for questions of the
+  page.
 - `code` is the class of the status, like `2xx`. The API answers some errors with
   the status 200.
 - An aborted response is usually no error: browsers stop a video or a PDF file

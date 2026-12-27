@@ -102,12 +102,12 @@ test('ext.preview shows what the buttons of the bar do', async () => {
 
     await open(['hello.deb'], () => ({pkg: info}));
     assert.deepEqual(link(), ['/hello.deb', null, 'hello.deb'], 'the browser can\'t show a package');
-    assert.deepEqual(tips(), ['close', 'download', 'calculate the SHA-256', 'full screen', 'next', 'previous']);
+    assert.deepEqual(tips(), ['close', 'download', 'calculate the SHA-256', 'photo details', 'full screen', 'next', 'previous']);
     preview.exit();
 
     await open(['photo.png'], () => ({}), 'img-png');
     assert.deepEqual(link(), ['/photo.png', '_blank', null]);
-    assert.deepEqual(tips(), ['close', 'open in a new tab', 'calculate the SHA-256', 'full screen', 'next', 'previous']);
+    assert.deepEqual(tips(), ['close', 'open in a new tab', 'calculate the SHA-256', 'photo details', 'full screen', 'next', 'previous']);
     preview.exit();
 
     await open(['hello.deb'], () => ({pkg: info}));

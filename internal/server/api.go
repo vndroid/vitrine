@@ -401,6 +401,21 @@ func (s *Server) onGet(r *http.Request, p params) (map[string]any, error) {
 		res["ar"] = list
 	}
 
+	if p.has("photo") {
+		if !s.cfg.Bool("preview-img.enabled", false) || !s.cfg.Bool("preview-img.photoInfo", false) {
+			return nil, fail(errDisabled, "photo details disabled")
+		}
+		href, err := p.str("photo")
+		if err != nil {
+			return nil, err
+		}
+		photo, err := s.photoInfo(r, href)
+		if err != nil {
+			return nil, err
+		}
+		res["photo"] = photo
+	}
+
 	if p.has("checksum") {
 		if !s.cfg.Bool("checksum.enabled", false) {
 			return nil, fail(errDisabled, "checksums disabled")

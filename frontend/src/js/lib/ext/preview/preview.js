@@ -5,6 +5,7 @@ import allsettings from '../../core/settings.js';
 import store from '../../core/store.js';
 import checksum from '../checksum.js';
 import history from './history.js';
+import photo from './photo.js';
 import swipe from './swipe.js';
 const unsupportedTpl =
         `<div id="pv-content-unsupported" role="alert">
@@ -30,6 +31,7 @@ const overlayTpl =
                     <li id="pv-bar-close" class="bar-right bar-button"><img alt="" src="${resource.image('preview-close')}"/><span class="bar-tip l10n-close"></span></li>
                     <li id="pv-bar-raw" class="bar-right" role="none"><a class="bar-button" target="_blank"><img alt="" src="${resource.image('preview-raw')}"/></a><span class="bar-tip"></span></li>
                     <li id="pv-bar-checksum" class="bar-right bar-button"><img alt="" src="${resource.image('preview-checksum')}"/><span class="bar-tip l10n-sumStart"></span></li>
+                    <li id="pv-bar-photo" class="bar-right bar-button"><img alt="" src="${resource.image('preview-photo')}"/><span class="bar-tip l10n-photoInfo"></span></li>
                     <li id="pv-bar-fullscreen" class="bar-right bar-button"><img alt="" src="${resource.image('preview-fullscreen')}"/><span class="bar-tip l10n-fullscreen"></span></li>
                     <li id="pv-bar-next" class="bar-right bar-button"><img alt="" src="${resource.image('preview-next')}"/><span class="bar-tip l10n-next"></span></li>
                     <li id="pv-bar-idx" class="bar-right bar-label" role="none"></li>
@@ -40,7 +42,7 @@ const overlayTpl =
 const storekey = 'ext/preview';
 // previews with text to select, copy and scroll
 const textPreviews = '#pv-content-txt, #pv-content-pkg';
-const selectable = textPreviews + ', #pv-checksum';
+const selectable = textPreviews + ', .pv-popup';
 // previews that keep the bar in the fullscreen mode: the pointer events in the
 // iframe of a PDF or a web page can't show it again, and a package is downloaded with it
 const barPreviews = '#pv-content-pdf, #pv-content-html, #pv-content-pkg';
@@ -53,7 +55,9 @@ let session = null;
 let opener = null; // had the focus before
 let scrolled = null; // its scroll bar is shown
 let scrolledTimeoutId = null;
-let sum = null; // the open panel with the checksum
+let popup = null; // the open panel above the bar, see popups
+let photoInfo = null; // what the camera wrote about the current item
+let isPhotoWanted = false; // its panel stays open for the next photos
 
 const viewers = [];
 let check = null; // see registerCheck
@@ -184,7 +188,7 @@ const userAlive = () => {
     if (isFullscreen) {
         userAliveTimeoutId = win.setTimeout(() => {
             // not while the keyboard is on one of its buttons
-            if (!sum && !dom(barPreviews)[0] && !hasFocus(dom('#pv-bottombar')[0])) {
+            if (!popup && !dom(barPreviews)[0] && !hasFocus(dom('#pv-bottombar')[0])) {
                 $hof.hide();
             }
         }, 2000);
@@ -194,28 +198,59 @@ const userAlive = () => {
 const next = () => session && session.moveIdx(1);
 const prev = () => session && session.moveIdx(-1);
 
-const closeChecksum = () => {
-    if (sum) {
-        const hadFocus = hasFocus(sum.$el[0]);
-        sum.stop();
-        sum = null;
-        dom('#pv-checksum').rm();
-        dom('#pv-bar-checksum').attr('aria-expanded', false);
+// The panels above the bar, one at a time, by the name of their button.
+const popups = {
+    checksum: () => checksum.create(session.item),
+    photo: () => ({$el: photo.create(photoInfo), stop: () => {}})
+};
+
+const closePopup = () => {
+    if (popup) {
+        const {name, $el, stop} = popup;
+        const hadFocus = hasFocus($el[0]);
+        stop();
+        popup = null;
+        dom('#pv-' + name).rm();
+        const $button = dom('#pv-bar-' + name).attr('aria-expanded', false);
         if (hadFocus) {
-            focus(dom('#pv-bar-checksum')[0]);
+            focus($button[0]);
         }
     }
 };
 
-const toggleChecksum = () => {
-    if (sum) {
-        closeChecksum();
-    } else if (session) {
-        sum = checksum.create(session.item);
-        dom('<div id="pv-checksum"></div>').app(sum.$el).appTo('#pv-overlay');
-        dom('#pv-bar-checksum').attr('aria-expanded', true);
+const openPopup = name => {
+    closePopup();
+    popup = {name, ...popups[name]()};
+    dom(`<div id="pv-${name}" class="pv-popup"></div>`).app(popup.$el).appTo('#pv-overlay');
+    dom('#pv-bar-' + name).attr('aria-expanded', true);
+};
+
+const togglePopup = name => {
+    const isOpen = !!popup && popup.name === name;
+    isPhotoWanted = name === 'photo' && !isOpen && !!photoInfo;
+    if (isOpen) {
+        closePopup();
+    } else if (session && (name !== 'photo' || photoInfo)) {
+        openPopup(name);
     }
     userAlive();
+};
+
+const setPhoto = info => {
+    photoInfo = info;
+    dom('#pv-bar-photo').attr('aria-disabled', !info);
+    if (info && isPhotoWanted) {
+        openPopup('photo');
+    }
+};
+
+const loadPhoto = item => {
+    const isWanted = () => !!session && session.item === item;
+    photo.load(item, isWanted).then(info => {
+        if (isWanted()) {
+            setPhoto(info);
+        }
+    });
 };
 
 const toggleFullscreen = () => {
@@ -257,7 +292,7 @@ const dropKeyEvent = ev => {
 const shortcuts = {
     8: prev, // backspace
     13: next, // enter
-    27: () => sum ? closeChecksum() : exit(), // eslint-disable-line no-use-before-define -- esc
+    27: () => popup ? togglePopup(popup.name) : exit(), // eslint-disable-line no-use-before-define -- esc
     32: next, // space
     37: prev, // left
     39: next, // right
@@ -366,7 +401,8 @@ const showSpinner = (show, src, delay) => {
 };
 
 const exit = () => {
-    closeChecksum();
+    closePopup();
+    isPhotoWanted = false;
     session = null;
     showSpinner(false);
     setLabels([]);
@@ -406,7 +442,8 @@ Session.prototype = {
     setIdx(idx) {
         this.idx = (idx + this.items.length) % this.items.length;
         this.item = this.items[this.idx];
-        closeChecksum();
+        closePopup();
+        setPhoto(null);
 
         setIndex(this.idx + 1, this.items.length);
         setRawLink(this.item, isFn(this.isDownload) ? this.isDownload(this.item) : this.isDownload);
@@ -439,6 +476,9 @@ Session.prototype = {
                         userAlive(); // the bar was hidden if it took long
                     }
                     focusContent();
+                    if (this.hasPhoto) {
+                        loadPhoto(item);
+                    }
                 }
             });
     },
@@ -471,6 +511,12 @@ const open = (item, viewer) => {
         return includes(types, type) ? matchedItem : null;
     }));
 
+    // the same buttons for all of its files, so none of them moves
+    if (viewer.hasPhoto) {
+        dom('#pv-overlay').addCls('with-photo');
+    } else {
+        dom('#pv-overlay').rmCls('with-photo');
+    }
     session = Session(matchedItems, matchedItems.indexOf(item), viewer);
     enter();
     history.enter(exit);
@@ -511,9 +557,10 @@ const onClick = (ev, item) => {
 };
 
 // isDownload: the browser can't show these files itself, true or a function of
-// the item; passModifiers: clicks with ctrl, cmd or shift belong to the browser
-const register = (types, load, adjust, {isDownload = false, passModifiers = false} = {}) => {
-    viewers.push({types, load, adjust, isDownload, passModifiers});
+// the item; passModifiers: clicks with ctrl, cmd or shift belong to the browser;
+// hasPhoto: the files can be photos, with details from the camera
+const register = (types, load, adjust, {isDownload = false, passModifiers = false, hasPhoto = false} = {}) => {
+    viewers.push({types, load, adjust, isDownload, passModifiers, hasPhoto});
 };
 
 const getTypes = () => viewers.flatMap(viewer => viewer.types);
@@ -567,8 +614,9 @@ const init = () => {
     asButton(dom('#pv-bar-next'), 'next').on('click', next);
     asButton(dom('#pv-bar-close'), 'close').on('click', exit);
     asButton(dom('#pv-bar-fullscreen'), 'fullscreen').on('click', toggleFullscreen);
+    asButton(dom('#pv-bar-photo'), 'photoInfo').attr('aria-expanded', false).on('click', () => togglePopup('photo'));
     if (checksum.isEnabled) {
-        asButton(dom('#pv-bar-checksum'), 'sumStart').attr('aria-expanded', false).on('click', toggleChecksum);
+        asButton(dom('#pv-bar-checksum'), 'sumStart').attr('aria-expanded', false).on('click', () => togglePopup('checksum'));
     } else {
         dom('#pv-bar-checksum').rm();
     }

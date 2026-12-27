@@ -49,6 +49,14 @@ type rawInfo struct {
 // readRaw returns the previews of a RAW file, none if it is not one.
 func readRaw(r io.ReaderAt, size int64) rawInfo {
 	d := &rawReader{r: r, size: size, seen: map[int64]bool{}}
+	readRawWith(d)
+	if d.info.orientation == 0 {
+		d.info.orientation = 1
+	}
+	return d.info
+}
+
+func readRawWith(d *rawReader) {
 	h := d.read(0, 92)
 	switch {
 	case h == nil:
@@ -57,14 +65,10 @@ func readRaw(r io.ReaderAt, size int64) rawInfo {
 		d.addPreview(off, int64(binary.BigEndian.Uint32(h[88:])))
 		d.jpegExif(off)
 	case string(h[4:8]) == "ftyp":
-		d.boxes(0, size, 0)
+		d.boxes(0, d.size, 0)
 	default:
 		d.tiff(0, rawMain)
 	}
-	if d.info.orientation == 0 {
-		d.info.orientation = 1
-	}
-	return d.info
 }
 
 // choose returns the previews in the order in which to try them: first the
@@ -125,6 +129,7 @@ type rawReader struct {
 	r     io.ReaderAt
 	size  int64
 	info  rawInfo
+	photo *Photo         // if set, only this is read
 	make  string         // of the camera, in lower case
 	seen  map[int64]bool // folders
 	boxed int            // boxes
@@ -153,7 +158,7 @@ func (d *rawReader) read(off, n int64) []byte {
 // addPreview notes a JPEG that Go can decode. Raw data is often stored as a
 // lossless JPEG, which it can't.
 func (d *rawReader) addPreview(off, size int64) {
-	if off <= 0 || size <= 0 || size > maxSourceBytes || off > d.size || size > d.size-off ||
+	if d.photo != nil || off <= 0 || size <= 0 || size > maxSourceBytes || off > d.size || size > d.size-off ||
 		len(d.info.previews) >= maxRawPreviews ||
 		slices.ContainsFunc(d.info.previews, func(p rawPreview) bool { return p.off == off }) {
 		return
@@ -286,7 +291,10 @@ func (d *rawReader) mainFolder(f rawEntries) {
 		d.info.orientation = int(o)
 	}
 	if d.make == "" {
-		d.make = strings.ToLower(f.text(0x010f))
+		d.make = strings.ToLower(f.text(0x010f, 32))
+	}
+	if d.photo != nil {
+		d.photoFolder(f)
 	}
 	f.preview(0x0201, 0x0202)
 	switch f.number(0x0106) {
@@ -310,7 +318,7 @@ func (d *rawReader) mainFolder(f rawEntries) {
 	}
 	d.folder(f.bo, f.base, f.number(0x8769), rawMain)
 	d.folder(f.bo, f.base, f.number(0xa005), rawInterop)
-	if e := f.entries[0x927c]; e != nil {
+	if e := f.entries[0x927c]; e != nil && d.photo == nil {
 		d.notes(f.bo, f.base, int64(f.bo.Uint32(e[8:])))
 	}
 }
@@ -408,7 +416,7 @@ func (f rawEntries) number(tag uint16) int64 {
 }
 
 // text returns the start of a text.
-func (f rawEntries) text(tag uint16) string {
+func (f rawEntries) text(tag uint16, limit int64) string {
 	e := f.entries[tag]
 	if e == nil || f.bo.Uint16(e[2:]) != 2 {
 		return ""
@@ -416,7 +424,7 @@ func (f rawEntries) text(tag uint16) string {
 	n := int64(f.bo.Uint32(e[4:]))
 	b := e[8:12]
 	if n > 4 {
-		b = f.d.read(f.base+int64(f.bo.Uint32(b)), min(n, 32))
+		b = f.d.read(f.base+int64(f.bo.Uint32(b)), min(n, limit))
 	}
 	return string(b)
 }

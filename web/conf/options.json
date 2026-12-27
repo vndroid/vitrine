@@ -288,9 +288,13 @@
         in the file, this needs no ImageMagick but the type in "thumbnails.img"
     - size: number, sample size, or false for original size. With a size the
         server always sends a JPEG image of this width
+    - photoInfo: show camera, lens, time and exposure of a photo with a button
+        in the bar. The place is never shown, but it is still in the file if
+        the camera wrote it there, and with it in every download
     */
     "preview-img": {
         "enabled": true,
+        "photoInfo": true,
         "size": false,
         "types": ["img", "img-avif", "img-bmp", "img-gif", "img-ico", "img-jpg", "img-png", "img-raw", "img-svg", "img-webp"]
     },

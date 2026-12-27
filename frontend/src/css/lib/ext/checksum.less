@@ -85,31 +85,3 @@
         margin-bottom: 0;
     }
 }
-
-// above the bar, below its button
-#pv-checksum {
-    .popup;
-    position: fixed;
-    z-index: 6;
-    right: 20px;
-    bottom: 60px;
-    box-sizing: border-box;
-    width: 340px;
-    max-width: calc(~"100vw - 24px");
-    max-height: calc(~"100vh - 80px");
-    overflow: auto;
-    padding: 16px 20px;
-    border-radius: 4px;
-    color: @col-text;
-    background: @col-back-popup;
-}
-
-// no room for one more button
-@media only screen and (max-width: 359px) {
-    #pv-bar-checksum ~ #pv-bar-idx {
-        display: none !important;
-    }
-    #pv-checksum {
-        right: 12px;
-    }
-}

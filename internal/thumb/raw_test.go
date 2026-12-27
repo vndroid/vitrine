@@ -50,6 +50,9 @@ func (f *rawFile) folder(base uint32, tags ...rawTag) uint32 {
 		switch {
 		case t.data != nil:
 			n, value = uint32(len(t.data)), t.data
+			if t.typ == 5 { // fractions
+				n /= 8
+			}
 		case t.typ == 7: // somewhere else
 			n, value = t.value[1], f.bo.AppendUint32(nil, t.value[0])
 		case t.typ == 3:

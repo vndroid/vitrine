@@ -9,6 +9,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Compare the SHA-256 of a file with the lists in its folder: `SHA256SUMS`,
   `*-CHECKSUM`, `*_checksums.txt`, and `<file>.sha256`, in the formats of
   `sha256sum`, BSD, and OpenSSL. The panel shows whether it is the same.
+- Show the camera, lens, time, aperture, shutter speed, and ISO of a photo with a
+  button in the bar of the preview, for JPEG, HEIC, AVIF, TIFF, PNG, WebP, and RAW
+  files. The place is not shown. Set `preview-img.photoInfo` to `false` to disable
+  it.
 - Close a preview with the back button, or the back gesture of a phone. The
   folder below it was left instead, and the preview stayed open above the other
   one.

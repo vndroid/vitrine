@@ -9,6 +9,7 @@ const win = global.window;
 
 const settings = Object.assign({
     enabled: false,
+    photoInfo: true,
     size: null,
     types: []
 }, allsettings['preview-img']);
@@ -126,7 +127,7 @@ const load = item => {
 
 const init = () => {
     if (settings.enabled) {
-        preview.register(settings.types, load, updateGui);
+        preview.register(settings.types, load, updateGui, {hasPhoto: settings.photoInfo});
     }
 };
 

@@ -191,6 +191,79 @@
     }
 }
 
+// above the bar, below its button
+.pv-popup {
+    .popup;
+    position: fixed;
+    z-index: 6;
+    right: 20px;
+    bottom: 60px;
+    box-sizing: border-box;
+    width: 340px;
+    max-width: calc(~"100vw - 24px");
+    max-height: calc(~"100vh - 80px");
+    overflow: auto;
+    padding: 16px 20px;
+    border-radius: 4px;
+    color: @col-text;
+    background: @col-back-popup;
+}
+
+// what the camera wrote about a photo
+.photo-fields {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 20px;
+    margin: 0;
+    line-height: 20px;
+    text-align: left;
+    white-space: normal;
+
+    dt {
+        color: @col-text-secondary;
+        max-width: 140px;
+    }
+
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+        user-select: text;
+        cursor: text;
+    }
+}
+
+#pv-overlay:not(.with-photo) #pv-bar-photo {
+    display: none;
+}
+
+#pv-bar-photo[aria-disabled="true"] {
+    opacity: 0.25;
+    cursor: default;
+
+    &:hover {
+        background: none;
+    }
+}
+
+// no room for all of the bar
+@media only screen and (max-width: 419px) {
+    .with-photo #pv-bar-idx {
+        display: none !important;
+    }
+}
+
+@media only screen and (max-width: 359px) {
+    #pv-bar-checksum ~ #pv-bar-idx {
+        display: none !important;
+    }
+    .with-photo #pv-buttons img {
+        padding: 12px 10px;
+    }
+    .pv-popup {
+        right: 12px;
+    }
+}
+
 @media only screen and (max-width: @below-md) {
     #pv-prev-area, #pv-next-area {
         display: none !important;

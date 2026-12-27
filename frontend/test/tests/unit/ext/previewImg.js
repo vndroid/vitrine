@@ -27,7 +27,7 @@ const open = async (label, {drawn = [], blank = [], thumb = null}) => {
     const {getContext} = canvas;
     const {request} = server;
     const requests = [];
-    server.request = async ({thumbs}) => {
+    server.request = async ({thumbs = []}) => {
         requests.push(...thumbs);
         return {thumbs: [thumb]};
     };
