@@ -646,8 +646,8 @@ source code in a preview are softer, unless the system asks for more contrast.
 
 The browser of a visitor remembers what they choose: the view and its size, the
 order of the list, the language, the color scheme, whether the sidebar, the
-folder tree, and the info panel are open, and the full screen mode of the
-previews. Each choice is forgotten 30 days after its last change,
+folder tree, and the info panel are open, the full screen mode of the previews,
+and the sound of videos. Each choice is forgotten 30 days after its last change,
 then the default of the configuration counts again. The settings are in the local
 storage of the browser, under the name `_vitrine`, and are never sent to the
 server. The PDF viewer also remembers there where the last 20 documents were left.

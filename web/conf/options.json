@@ -443,11 +443,14 @@
     Play a video preview on click.
 
     - autoplay: start playing as soon as ready
+    - muted: start without sound, until the visitor switches it on. The browser
+        remembers that and the volume for 30 days
     - types: array of strings
     */
     "preview-vid": {
         "enabled": true,
         "autoplay": true,
+        "muted": true,
         "types": ["vid-avi", "vid-flv", "vid-mkv", "vid-mov", "vid-mp4", "vid-mpg", "vid-webm"]
     },
 

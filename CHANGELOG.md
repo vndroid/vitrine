@@ -9,6 +9,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Forget the settings of a visitor 30 days after their last change, like the view,
   the color scheme, and the language. Until now they were kept in the browser
   forever. Settings of older versions last for 30 days from the first visit on.
+- Start videos without sound. Once a visitor switches it on, their choice and the
+  volume are kept like the other settings. Set `preview-vid.muted` to `false` to
+  start with sound again.
 - Compare the SHA-256 of a file with the lists in its folder: `SHA256SUMS`,
   `*-CHECKSUM`, `*_checksums.txt`, and `<file>.sha256`, in the formats of
   `sha256sum`, BSD, and OpenSSL. The panel shows whether it is the same.
