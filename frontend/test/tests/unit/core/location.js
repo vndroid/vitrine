@@ -57,3 +57,20 @@ test('core.location keeps a late answer in its folder', () => withServer(async a
     await answer('/quick/', ['c', 'd']);
     assert.equal(refreshed.join(), '/quick/,0,0', 'nothing is added again');
 }));
+
+test('model.item does not count all the files of a folder for each of them', () => {
+    const folder = Item.get('/many/');
+    let counted = 0;
+    folder.content = new Proxy(folder.content, {ownKeys(content) {
+        counted += 1;
+        return Reflect.ownKeys(content);
+    }});
+    Item.get('/many/0');
+    assert.equal(folder.isContentFetched, undefined, 'one file can come from a search');
+    for (let i = 1; i < 20; i += 1) {
+        Item.get('/many/' + i);
+    }
+    assert.equal(folder.isContentFetched, true);
+    assert.equal(counted, 2);
+    Item.remove('/many/');
+});

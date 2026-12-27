@@ -24,12 +24,12 @@ const isInstanceOf = (x, constructor) => x ? x instanceof constructor : false;
 const toArray = x => Array.from(x);
 
 const difference = (obj1, obj2) => {
-    obj2 = values(obj2);
-    return filter(obj1, x => obj2.indexOf(x) < 0);
+    const found = new Set(values(obj2));
+    return filter(obj1, x => !found.has(x));
 };
 const intersection = (obj1, obj2) => {
-    obj2 = values(obj2);
-    return filter(obj1, x => obj2.indexOf(x) >= 0);
+    const found = new Set(values(obj2));
+    return filter(obj1, x => found.has(x));
 };
 const cmp = (x, y) => x < y ? -1 : x > y ? 1 : 0;
 const sortBy = (obj, sel) => {

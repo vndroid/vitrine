@@ -142,7 +142,8 @@ const Item = absHref => {
     if (split.parent) {
         inst.parent = getItem(split.parent);
         inst.parent.content[inst.absHref] = inst;
-        if (keys(inst.parent.content).length > 1) {
+        // counted until it is known: once per item takes seconds in large folders
+        if (!inst.parent.isContentFetched && keys(inst.parent.content).length > 1) {
             inst.parent.isContentFetched = true;
         }
     }

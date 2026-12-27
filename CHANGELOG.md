@@ -4,6 +4,12 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Open large folders in about half the time. For each file the page counted all
+  the files of the folder again, so the time grew with the square of their number.
+  10,000 files took 11 to 13 seconds until they were shown, now 6.5.
+
 ## 0.9.2 - 2026-12-26
 
 - Show Chinese, Japanese, and Korean in fonts made for the language. Chrome on
