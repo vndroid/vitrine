@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"regexp"
 	"strings"
 )
 
@@ -47,6 +48,29 @@ func hasProxyHeaders(r *http.Request) bool {
 type client struct {
 	addr  netip.Addr
 	https bool
+	// country has two letters, region up to three characters; empty if no
+	// trusted proxy tells them
+	country, region string
+}
+
+var (
+	reCountry = regexp.MustCompile(`^[A-Z]{2}$`)
+	reRegion  = regexp.MustCompile(`^[A-Z0-9]{1,3}$`)
+)
+
+// placeOf reads where a proxy says that a visitor is: the headers of
+// Cloudflare, and those that Google names for other proxies.
+func placeOf(h http.Header) (country, region string) {
+	for _, names := range [][2]string{{"CF-IPCountry", "CF-Region-Code"}, {"X-Forwarded-Country", "X-Forwarded-Region"}} {
+		// "XX" is unknown at Cloudflare, "T1" the Tor network
+		if c := h.Get(names[0]); reCountry.MatchString(c) && c != "XX" {
+			if reg := h.Get(names[1]); reRegion.MatchString(reg) {
+				region = reg
+			}
+			return c, region
+		}
+	}
+	return "", ""
 }
 
 func (s *Server) isTrusted(a netip.Addr) bool {
@@ -82,6 +106,7 @@ func (s *Server) clientOf(r *http.Request) client {
 		return c
 	}
 
+	c.country, c.region = placeOf(r.Header)
 	if proto := r.Header.Get("X-Forwarded-Proto"); proto != "" {
 		c.https = strings.EqualFold(strings.TrimSpace(proto), "https")
 	}

@@ -692,8 +692,10 @@ after opening a folder.
 
 The events of the server are only counts. They have the address and the name of
 the folder or the file, but no IP address, no browser, and no cookie, and all of
-them come from one made-up user. So visitors, sessions, and countries in the
-reports are only right for the script. An event is sent when
+them come from one made-up user. So visitors and sessions in the reports are only
+right for the script. The country of the visitor is sent if a
+[trusted proxy](#behind-a-reverse-proxy) tells it in the header `CF-IPCountry`, as
+Cloudflare does, or `X-Forwarded-Country`. An event is sent when
 
 - a folder is opened in the page. Automatic refreshes, search results, programs,
   and text browsers do not count.

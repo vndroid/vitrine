@@ -19,11 +19,19 @@ func counted(t *testing.T, s *Server, requests func()) []analytics.Event {
 	t.Helper()
 	var events []analytics.Event
 	srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-		var p struct{ Events []analytics.Event }
+		var p struct {
+			Events   []analytics.Event
+			Location struct {
+				Country string `json:"country_id"`
+			} `json:"user_location"`
+		}
 		if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
 			t.Error(err)
 		}
-		events = append(events, p.Events...)
+		for _, ev := range p.Events {
+			ev.Country = p.Location.Country
+			events = append(events, ev)
+		}
 	}))
 	defer srv.Close()
 	s.analytics = analytics.New("secret", func() string { return "G-TEST123456" }, slog.New(slog.NewTextHandler(io.Discard, nil)))
@@ -118,6 +126,19 @@ func TestAnalyticsFolders(t *testing.T) {
 			t.Errorf("%s %s: %d events, want %d", c.href, c.more, len(events), c.want)
 		} else if c.want == 1 && (events[0].Name != "vitrine_folder" || events[0].Params["page_location"] != "http://example.com/sub/" || events[0].Params["page_title"] != "/sub/") {
 			t.Errorf("%+v", events[0])
+		}
+	}
+
+	// the country is only taken from a trusted proxy
+	trusted, _ := newTestServer(t, fixtureOpts{trusted: "192.0.2.1"})
+	jsonBody["CF-IPCountry"] = "TW"
+	for srv, want := range map[*Server]string{trusted: "TW", s: ""} {
+		events := counted(t, srv, func() {
+			do(srv, "POST", "/", `{"action":"get","items":{"href":"/sub/","what":1},"visit":true}`, jsonBody)
+			do(srv, "GET", "/a.txt", "", map[string]string{"CF-IPCountry": "TW"})
+		})
+		if len(events) != 2 || events[0].Country != want || events[1].Country != want {
+			t.Errorf("country %q: %+v", want, events)
 		}
 	}
 

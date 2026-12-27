@@ -74,6 +74,34 @@ func TestReporterSends(t *testing.T) {
 	}
 }
 
+// Google takes one place for all events of a request.
+func TestReporterCountries(t *testing.T) {
+	got := map[string]int{}
+	requests := 0
+	r, _ := newTestReporter(t, func(_ http.ResponseWriter, req *http.Request) {
+		body, _ := io.ReadAll(req.Body)
+		var p payload
+		json.Unmarshal(body, &p)
+		country := ""
+		if p.Location != nil {
+			country = p.Location.Country
+		} else if bytes.Contains(body, []byte("user_location")) {
+			t.Errorf("an empty place: %s", body)
+		}
+		got[country] += len(p.Events)
+		requests++
+	})
+	for i := range 90 {
+		ev := event("x")
+		ev.Country = []string{"TW", "", "US"}[i%3]
+		r.Add(ev)
+	}
+	finish(r)
+	if got["TW"] != 30 || got["US"] != 30 || got[""] != 30 || requests != 6 {
+		t.Errorf("%v in %d requests", got, requests)
+	}
+}
+
 func TestReporterErrors(t *testing.T) {
 	status := http.StatusInternalServerError
 	r, log := newTestReporter(t, func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) })
@@ -151,7 +179,7 @@ func TestGoogle(t *testing.T) {
 		body, _ := json.Marshal(struct {
 			payload
 			Behavior string `json:"validation_behavior,omitempty"`
-		}{payload{clientID, consent{"DENIED", "DENIED"}, []Event{ev}}, behavior})
+		}{payload{clientID, consent{"DENIED", "DENIED"}, &location{"TW"}, []Event{ev}}, behavior})
 		res, err := http.Post("https://www.google-analytics.com/debug/mp/collect?measurement_id="+testID+"&api_secret=test", "application/json", bytes.NewReader(body))
 		if err != nil {
 			t.Fatal(err)

@@ -86,7 +86,7 @@ func (s *Server) countFolder(r *http.Request, href string) {
 		return
 	}
 	if params := s.eventParams(r, path, true); params != nil {
-		s.analytics.Add(analytics.Event{Name: eventFolder, Params: params})
+		s.analytics.Add(analytics.Event{Name: eventFolder, Params: params, Country: s.clientOf(r).country})
 	}
 }
 
@@ -113,7 +113,7 @@ func (s *Server) countDownload(r *http.Request, path, name string, isFolder bool
 		if ext := strings.TrimPrefix(filepath.Ext(name), "."); ext != "" {
 			params["file_extension"] = cutBytes(strings.ToLower(ext), maxValue)
 		}
-		s.analytics.Add(analytics.Event{Name: eventDownload, Params: params})
+		s.analytics.Add(analytics.Event{Name: eventDownload, Params: params, Country: s.clientOf(r).country})
 	}
 }
 

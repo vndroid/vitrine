@@ -48,6 +48,9 @@ func ValidID(id string) bool { return id != placeholder && reID.MatchString(id) 
 type Event struct {
 	Name   string            `json:"name"`
 	Params map[string]string `json:"params"`
+	// Country has two letters, or is empty. It is the only thing that the
+	// events tell about a visitor.
+	Country string `json:"-"`
 }
 
 // Reporter collects events and sends them every few seconds. A nil Reporter
@@ -61,6 +64,8 @@ type Reporter struct {
 	log      *slog.Logger
 	queue    chan Event
 	lost     atomic.Int64
+	// waiting are the events from the queue that are not sent yet
+	waiting []Event
 	// failing is the reason why the last events could not be sent
 	failing string
 }
@@ -118,13 +123,18 @@ func (r *Reporter) flush(ctx context.Context) {
 	if lost := r.lost.Swap(0); lost > 0 {
 		r.log.Warn("google analytics: too many events at once, some are not counted", "events", lost)
 	}
-	// once ctx is done, the rest is for the last request
-	for len(r.queue) > 0 && ctx.Err() == nil {
-		events := make([]Event, 0, maxEvents)
-		for len(events) < maxEvents && len(r.queue) > 0 {
-			events = append(events, <-r.queue)
+	for range len(r.queue) {
+		r.waiting = append(r.waiting, <-r.queue)
+	}
+	// once ctx is done, the rest is for the last requests
+	for len(r.waiting) > 0 && ctx.Err() == nil {
+		err := r.send(ctx, r.next())
+		if err != nil && ctx.Err() == nil {
+			r.waiting = nil // Google can't be reached, or refuses them all
 		}
-		err := r.send(ctx, events)
+		if errors.Is(err, context.Canceled) {
+			return // the program ends
+		}
 		reason := ""
 		if err != nil {
 			reason = err.Error()
@@ -141,10 +151,30 @@ func (r *Reporter) flush(ctx context.Context) {
 	}
 }
 
+// next takes the events for one request: they have to be from one country.
+func (r *Reporter) next() []Event {
+	country := r.waiting[0].Country
+	var events, others []Event
+	for _, ev := range r.waiting {
+		if len(events) < maxEvents && ev.Country == country {
+			events = append(events, ev)
+		} else {
+			others = append(others, ev)
+		}
+	}
+	r.waiting = others
+	return events
+}
+
 type payload struct {
-	ClientID string  `json:"client_id"`
-	Consent  consent `json:"consent"`
-	Events   []Event `json:"events"`
+	ClientID string    `json:"client_id"`
+	Consent  consent   `json:"consent"`
+	Location *location `json:"user_location,omitempty"`
+	Events   []Event   `json:"events"`
+}
+
+type location struct {
+	Country string `json:"country_id"`
 }
 
 type consent struct {
@@ -157,7 +187,11 @@ func (r *Reporter) send(ctx context.Context, events []Event) error {
 	if !ValidID(id) {
 		return errors.New(`"google-tag-id.id" is not a measurement ID`)
 	}
-	body, err := json.Marshal(payload{ClientID: clientID, Consent: consent{"DENIED", "DENIED"}, Events: events})
+	p := payload{ClientID: clientID, Consent: consent{"DENIED", "DENIED"}, Events: events}
+	if country := events[0].Country; country != "" {
+		p.Location = &location{country}
+	}
+	body, err := json.Marshal(p)
 	if err != nil {
 		return err
 	}
@@ -170,12 +204,7 @@ func (r *Reporter) send(ctx context.Context, events []Event) error {
 	req.Header.Set("User-Agent", "vitrine")
 	res, err := r.client.Do(req)
 	if err != nil {
-		// the address has the secret, it must not get into the log
-		var ue *url.Error
-		if errors.As(err, &ue) {
-			err = ue.Err
-		}
-		return err
+		return Reason(err)
 	}
 	defer res.Body.Close()
 	io.Copy(io.Discard, io.LimitReader(res.Body, 64<<10))
@@ -183,4 +212,14 @@ func (r *Reporter) send(ctx context.Context, events []Event) error {
 		return fmt.Errorf("google answers with status %d", res.StatusCode)
 	}
 	return nil
+}
+
+// Reason returns why a request failed, without its address: that has the API
+// secret, or what the script of Google knows about a visitor.
+func Reason(err error) error {
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		return ue.Err
+	}
+	return err
 }
