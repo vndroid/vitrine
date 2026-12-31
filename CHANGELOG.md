@@ -33,6 +33,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   too many downloads at the same time, or a selection that is too large. The page
   was replaced by a line of JSON. The API answers `ERR_BUSY` with status 429 and
   `ERR_TOO_LARGE` instead of `ERR_FAILED`.
+- Select the files that are under the rectangle of the mouse. After the window was
+  resized, the list sorted, or a file added by `autorefresh`, other files than these
+  were selected, and downloaded.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

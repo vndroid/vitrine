@@ -11,6 +11,7 @@ const {default: server} = await import('../../../../src/js/lib/server.js');
 settings.download = {enabled: true};
 doc.body.append(base.$topbar[0]);
 await import('../../../../src/js/lib/ext/download.js');
+await import('./select.js');
 
 const button = doc.getElementById('download');
 const isShown = () => !button.classList.contains('hidden');

@@ -25,6 +25,7 @@ const mabs = Math.abs;
 
 let dragStartX = 0;
 let dragStartY = 0;
+let hasOldRects = true;
 
 
 let checked = [];
@@ -60,12 +61,16 @@ const rectsAreEqual = (r1, r2) => {
         r1.b === r2.b;
 };
 
+// Measures where the rows are: once for each drag, and again when the list
+// changes or is scrolled meanwhile. To do it with every move of the mouse is slow
+// in large folders.
 const updateRects = $items => {
-    const el0 = $items[0];
-    if (!rectsAreEqual(elRect(el0), el0 && el0._rect)) {
+    const isInPlace = el => !el || rectsAreEqual(elRect(el), el._rect);
+    if (hasOldRects || !isInPlace($items[0]) || !isInPlace($items[$items.length - 1])) {
         $items.each(el => {
             el._rect = elRect(el);
         });
+        hasOldRects = false;
     }
 };
 
@@ -152,6 +157,7 @@ const selectionStart = ev => {
     const {x, y} = getPointer(ev);
     dragStartX = x;
     dragStartY = y;
+    hasOldRects = true; // resized, sorted, or shown in another view since the last one
 
     $document
         .on('mousemove', selectionUpdate)
@@ -203,6 +209,8 @@ const addCheckbox = item => {
 };
 
 const onViewChanged = (added, removed) => {
+    hasOldRects = true;
+
     if (settings.checkboxes) {
         each(added, addCheckbox);
     }
