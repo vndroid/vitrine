@@ -6,11 +6,13 @@ import (
 	"archive/tar"
 	"archive/zip"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -154,6 +156,36 @@ func entryName(name string) string {
 	return strings.ReplaceAll(name, `\`, "_")
 }
 
+// entryNames returns the names that the entries of a folder have in the
+// package. "a\b.txt" and "a_b.txt" must not get the same one, the second file
+// would replace the first when they are unpacked: a name without a backslash
+// stays as it is, and one that is changed gets a number if it is taken.
+func entryNames(names []string) []string {
+	if !slices.ContainsFunc(names, func(name string) bool { return entryName(name) != name }) {
+		return names
+	}
+	taken := make(map[string]bool, len(names))
+	for _, name := range names {
+		taken[name] = true
+	}
+	archived := make([]string, len(names))
+	last := map[string]int{} // the last number that was tried for a name
+	for i, name := range names {
+		safe := entryName(name)
+		archived[i] = safe
+		if safe == name {
+			continue
+		}
+		ext := path.Ext(safe)
+		for taken[archived[i]] {
+			last[safe] = max(last[safe], 1) + 1
+			archived[i] = fmt.Sprintf("%s (%d)%s", strings.TrimSuffix(safe, ext), last[safe], ext)
+		}
+		taken[archived[i]] = true
+	}
+	return archived
+}
+
 func (c *collector) quotaExceeded() bool {
 	if c.aborted || time.Now().After(c.deadline) {
 		c.aborted = true
@@ -218,11 +250,13 @@ func (c *collector) addDir(real, archived string, depth int) {
 	}
 	// continue below the path, not the link target, so the rules for
 	// followed links apply to the entries as well
-	for _, name := range c.tr.ReadDir(real) {
+	names := c.tr.ReadDir(real)
+	safe := entryNames(names)
+	for i, name := range names {
 		if c.quotaExceeded() {
 			return
 		}
-		c.walk(filepath.Join(real, name), path.Join(archived, entryName(name)), depth+1)
+		c.walk(filepath.Join(real, name), path.Join(archived, safe[i]), depth+1)
 	}
 }
 

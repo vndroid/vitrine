@@ -298,6 +298,76 @@ func TestEntryNamesHaveNoBackslash(t *testing.T) {
 	}
 }
 
+// Names that differ only in a backslash stay different files and folders, and
+// the ones without a backslash keep their name.
+func TestEntryNamesStayDifferent(t *testing.T) {
+	tr := fixture(t)
+	pack := filepath.Join(tr.Root(), "pack")
+	want := map[string]string{}
+	for name, archived := range map[string]string{
+		`a\b.txt`:       "a_b (3).txt",
+		`a_b.txt`:       "a_b.txt",
+		`a_b (2).txt`:   "a_b (2).txt",
+		`d\x/same.txt`:  "d_x (2)/same.txt",
+		`d_x/same.txt`:  "d_x/same.txt",
+		`one\two`:       "one_two",
+		`x\y\z`:         "x_y_z",
+		`x\y_z`:         "x_y_z (2)",
+		`x_y\z`:         "x_y_z (3)",
+		`sub/a\b.txt`:   "sub/a_b.txt",
+		`sub/plain.txt`: "sub/plain.txt",
+	} {
+		p := filepath.Join(pack, name)
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		if err := os.WriteFile(p, []byte(name), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		want[archived] = name
+	}
+	plan, err := Collect(tr, "/pack/", nil, DefaultLimits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(kind string, got map[string]string, entries int) {
+		t.Helper()
+		if entries != len(want)+3 { // the folders
+			t.Errorf("%s: %d entries, want %d", kind, entries, len(want)+3)
+		}
+		for archived, name := range want {
+			if got[archived] != name {
+				t.Errorf("%s: %q holds %q, want %q", kind, archived, got[archived], name)
+			}
+		}
+	}
+	var tarred, zipped bytes.Buffer
+	if err := plan.WriteTar(&tarred); err != nil {
+		t.Fatal(err)
+	}
+	got, entries := map[string]string{}, 0
+	r := tar.NewReader(&tarred)
+	for h, err := r.Next(); err == nil; h, err = r.Next() {
+		b, _ := io.ReadAll(r)
+		got[h.Name] = string(b)
+		entries++
+	}
+	check("tar", got, entries)
+	if err := plan.WriteZip(&zipped); err != nil {
+		t.Fatal(err)
+	}
+	zr, err := zip.NewReader(bytes.NewReader(zipped.Bytes()), int64(zipped.Len()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got = map[string]string{}
+	for _, f := range zr.File {
+		rc, _ := f.Open()
+		b, _ := io.ReadAll(rc)
+		rc.Close()
+		got[f.Name] = string(b)
+	}
+	check("zip", got, len(zr.File))
+}
+
 // A package is written long after the plan was made (a download may take
 // hours): a file or a folder replaced by a symbolic link in between must not
 // put the file it points to into the package.
