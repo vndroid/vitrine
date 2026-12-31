@@ -23,6 +23,7 @@ const inputTpl =
         '<input class="l10n_ph-filter l10n_al-filter" type="text" name="filter" autocomplete="off" value=""/>';
 let inputIsVisible = false;
 let prevPattern = '';
+let regexp = null; // of the pattern, null for one that is not valid
 let $filter;
 let $input;
 
@@ -36,6 +37,8 @@ const createRegExp = pattern => {
     }
 };
 
+const matching = folder => filter(folder.content, item => regexp.test(item.label));
+
 const filterItems = (pattern = '') => {
     if (pattern === prevPattern) {
         return;
@@ -47,16 +50,21 @@ const filterItems = (pattern = '') => {
         return;
     }
 
-    const re = createRegExp(pattern);
-    if (!re) {
+    regexp = createRegExp(pattern);
+    if (!regexp) {
         view.setHint('');
         view.setItems([], 'patternInvalid');
         return;
     }
-    const items = filter(location.getItem().content, item => re.test(item.label));
-
     view.setHint('noMatch');
-    view.setItems(items);
+    view.setItems(matching(location.getItem()));
+};
+
+// files came, went or changed
+const onLocationRefreshed = folder => {
+    if (prevPattern && regexp) {
+        view.updateItems(folder, matching(folder), 'noMatch');
+    }
 };
 
 const update = () => {
@@ -117,6 +125,7 @@ const init = () => {
     const onInput = debounce(update, settings.debounceTime);
     $input.on('keydown', onKeydown).on('input', onInput).on('keyup', onInput);
     event.sub('location.changed', reset);
+    event.sub('location.refreshed', onLocationRefreshed);
     event.sub('toolbar.opened', onOpened);
 };
 

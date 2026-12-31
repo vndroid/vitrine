@@ -1,5 +1,6 @@
 import scar from 'scar';
 import settings from '../../../../src/js/lib/core/settings.js';
+import event from '../../../../src/js/lib/core/event.js';
 import location from '../../../../src/js/lib/core/location.js';
 import server from '../../../../src/js/lib/server.js';
 import view from '../../../../src/js/lib/view/view.js';
@@ -34,7 +35,8 @@ const type = async (id, text, events = ['input', 'keyup']) => {
 // Runs a test with a folder of two files. The list is what the view got last;
 // a search is answered by the test.
 const withFolder = async fn => {
-    const saved = {getItem: location.getItem, request: server.request, setItems: view.setItems, setHint: view.setHint, setLocation: view.setLocation};
+    view.setItems([]); // now the view leaves a refresh to the filter
+    const saved = {getItem: location.getItem, request: server.request, setItems: view.setItems, setHint: view.setHint, setLocation: view.setLocation, updateItems: view.updateItems};
     const page = {list: 'folder', searches: []};
     location.getItem = () => ({content: {a: {label: 'a.jpg'}, b: {label: 'b.png'}}});
     server.request = data => new Promise(resolve => page.searches.push({
@@ -47,6 +49,9 @@ const withFolder = async fn => {
     view.setItems = (items, note) => {
         page.note = note;
         page.list = items.map(item => item.label).join() || 'results';
+    };
+    view.updateItems = (folder, items, whenEmpty) => {
+        page.updated = [items.map(item => item.label).join(), whenEmpty];
     };
     view.setHint = hint => {
         page.hint = hint;
@@ -67,6 +72,7 @@ const withFolder = async fn => {
         view.setItems = saved.setItems;
         view.setHint = saved.setHint;
         view.setLocation = saved.setLocation;
+        view.updateItems = saved.updateItems;
     }
 };
 
@@ -157,6 +163,25 @@ test('ext.filter does not stop at an expression that is not complete', () => wit
         await type('filter', text);
         assert.deepEqual([page.list, page.note, page.hint], [list, note, hint], text);
     }
+}));
+
+test('ext.filter follows the refresh of the folder', () => withFolder(async page => {
+    const labels = (...names) => ({content: Object.fromEntries(names.map(label => [label, {label}]))});
+    const refresh = folder => {
+        page.updated = null;
+        event.pub('location.refreshed', folder);
+        return page.updated;
+    };
+    assert.equal(refresh(labels('a.jpg')), null, 'no filter');
+    click('filter');
+    assert.equal(refresh(labels('a.jpg')), null, 'without a text');
+    await type('filter', 're:\\.jpg$');
+    assert.deepEqual(refresh(labels('a.jpg', 'b.png', 'c.jpg')), ['a.jpg,c.jpg', 'noMatch']);
+    assert.deepEqual(refresh(labels('b.png')), ['', 'noMatch']);
+    await type('filter', 're:(');
+    assert.equal(refresh(labels('a.jpg')), null, 'the note about the pattern stays');
+    click('search');
+    assert.equal(refresh(labels('a.jpg')), null);
 }));
 
 test('ext.search does not replace the list after a change to the filter', () => withFolder(async page => {

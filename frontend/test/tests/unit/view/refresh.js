@@ -69,6 +69,27 @@ test('view does not show an item twice that it has already', () => withFolder('/
     assert.equal(labels(), 'b,c');
 }));
 
+test('view updates the rows of a filter', () => withFolder('/part/', ['a.jpg', 'b.png'], folder => {
+    const filtered = () => Object.values(folder.content).filter(item => item.label.endsWith('.jpg'));
+    const refresh = () => view.updateItems(folder, filtered(), 'noMatch');
+    view.setHint('noMatch');
+    view.setItems(filtered());
+    const link = row('a.jpg');
+    event.pub('location.refreshed', folder);
+    assert.equal(labels(), 'a.jpg', 'not the whole folder');
+    get('/part/c.jpg');
+    get('/part/d.png');
+    get('/part/a.jpg', {size: 7});
+    refresh();
+    assert.deepEqual([labels(), textOf('a.jpg', 'size'), row('a.jpg')], ['a.jpg,c.jpg', '7 B', link]);
+    Item.remove('/part/a.jpg');
+    Item.remove('/part/c.jpg');
+    refresh();
+    assert.deepEqual([labels(), shown('view-hint')], ['', 'l10n-noMatch']);
+    event.pub('location.refreshed', folder);
+    assert.equal(labels(), '', 'it is still a filter');
+}));
+
 test('view tells when the list could not be loaded', () => withFolder('/state/', ['a'], (folder, refresh) => {
     const state = () => [labels(), shown('view-note'), shown('view-hint')];
     assert.deepEqual(state(), ['a', '', '']);

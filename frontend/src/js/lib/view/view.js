@@ -372,7 +372,7 @@ const noteOf = folder => {
     }
     return folder.isMissing ? 'folderGone' : '';
 };
-const hintOf = folder => noteOf(folder) ? '' : 'empty';
+const hintOf = (folder, whenEmpty = 'empty') => noteOf(folder) ? '' : whenEmpty;
 
 const itemsOf = folder => {
     const items = [];
@@ -454,17 +454,12 @@ const keepPosition = (removed, change) => {
     }
 };
 
-// Makes the rows fit the folder again. They are compared with what it holds now,
-// not with what it held before the refresh: a search and the tree find new
-// items as well, and what has a row must not get another one.
-const onLocationRefreshed = folder => {
-    // the location's content is up to date and shown when the results close
-    if (!showsLocation) {
-        return;
-    }
+// Makes the rows fit the folder again, after a refresh of it. They are compared
+// with what it holds now, not with what it held before the refresh: a search and
+// the tree find new items as well, and what has a row must not get another one.
+const updateItems = (folder, items, whenEmpty) => {
     const rows = $items.find('.item');
     const shown = map(rows, el => el._item);
-    const items = itemsOf(folder);
     const added = difference(items, shown);
     const removed = difference(shown, items);
     const changed = filter(rows, hasOldDetails);
@@ -472,7 +467,7 @@ const onLocationRefreshed = folder => {
     const isNewNote = note !== shownNote;
 
     const change = () => {
-        setHint(hintOf(folder));
+        setHint(hintOf(folder, whenEmpty));
         setNote(note);
         each(changed, el => setDetails(el, el._item));
         changeItems(added, removed); // sorts them, too
@@ -488,6 +483,13 @@ const onLocationRefreshed = folder => {
     }
     if (note && isNewNote) {
         announce.announceItems(items, '', note);
+    }
+};
+
+const onLocationRefreshed = folder => {
+    // a filter updates its part of the folder; the results of a search stay
+    if (showsLocation) {
+        updateItems(folder, itemsOf(folder));
     }
 };
 
@@ -529,6 +531,7 @@ export default {
     $el: $view,
     setItems: showItems,
     changeItems,
+    updateItems,
     setLocation: onLocationChanged,
     setHint,
     getModes,

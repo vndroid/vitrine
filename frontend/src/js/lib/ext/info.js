@@ -132,6 +132,17 @@ const onLocationChanged = item => {
     update(currentFolder);
 };
 
+// The mouse does not leave a row that is taken away.
+const isGone = item => !!item.parent && item.parent.content[item.absHref] !== item;
+
+const onLocationRefreshed = () => {
+    if (shown !== currentFolder && isGone(shown)) {
+        update(currentFolder);
+    } else {
+        updateDetails(shown);
+    }
+};
+
 const init = () => {
     if (!settings.enabled) {
         return;
@@ -166,7 +177,7 @@ const init = () => {
     updateSettings();
 
     event.sub('location.changed', onLocationChanged);
-    event.sub('location.refreshed', () => updateDetails(shown));
+    event.sub('location.refreshed', onLocationRefreshed);
     event.sub('item.mouseenter', onMouseenter);
     event.sub('item.mouseleave', onMouseleave);
 };
