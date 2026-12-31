@@ -52,6 +52,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   changed when another folder was opened.
 - Filter and search for a text that is pasted with the mouse, dictated or suggested by
   a phone. Nothing happened until a key was pressed.
+- Keep the order that a visitor chose if the default is descending
+  (`sort.reverse`). An ascending order was turned around by every refresh and in
+  every folder. A changed default now also reaches visitors who never chose an order.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

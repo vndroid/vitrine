@@ -3,7 +3,7 @@ import event from '../core/event.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import store from '../core/store.js';
-const {each, toArray, dom, cmp, naturalCmp, asButton, hasFocus, focus} = util;
+const {each, toArray, isStr, dom, cmp, naturalCmp, asButton, hasFocus, focus} = util;
 
 
 const settings = Object.assign({
@@ -85,8 +85,6 @@ const sortItems = (column, reverse, added = []) => {
     const $header = dom('#items li.header a.' + columnClasses[column]);
     const fn = cmpFn(columnProps[column], reverse, settings.ignorecase, settings.natural);
 
-    store.put(storekey, {column, reverse});
-
     const order = reverse ? 'descending' : 'ascending';
     $headers.rmCls('ascending').rmCls('descending');
     $header.addCls(order);
@@ -97,11 +95,15 @@ const sortItems = (column, reverse, added = []) => {
     moveRows(toArray(dom('#items .item:not(.folder-parent)')), fn, added);
 };
 
-const onContentChanged = added => {
+// The choice of the visitor, or the default. Older versions stored the default,
+// too, but with a number for the column.
+const getOrder = () => {
     const order = store.get(storekey);
-    const column = order && order.column || settings.column;
-    const reverse = order && order.reverse || settings.reverse;
+    return order && isStr(order.column) && columnProps[order.column] ? order : settings;
+};
 
+const onContentChanged = added => {
+    const {column, reverse} = getOrder();
     sortItems(column, reverse, added);
 };
 
@@ -112,7 +114,9 @@ const addToggles = () => {
         const pos = idx === '0' ? 'app' : 'pre';
         asButton($header.find('a.' + cls)[pos](tpl))
             .on('click', ev => {
-                sortItems(idx, dom(ev.currentTarget).hasCls('ascending'));
+                const reverse = dom(ev.currentTarget).hasCls('ascending');
+                store.put(storekey, {column: idx, reverse});
+                sortItems(idx, reverse);
                 ev.preventDefault();
             });
     });
