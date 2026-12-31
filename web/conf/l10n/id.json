@@ -98,6 +98,7 @@
     "dlBusy": "Terlalu banyak unduhan sekaligus. Coba lagi setelah salah satunya selesai.",
     "dlTooLarge": "Pilihan terlalu besar untuk satu unduhan. Pilih lebih sedikit berkas atau folder.",
     "dlFailed": "Unduhan tidak dapat dimulai.",
+    "fileFailed": "Berkas ini tidak dapat dimuat.",
     "readmePart": "Hanya bagian awal yang ditampilkan. Buka berkas untuk membaca selengkapnya.",
 
     "arUnpacked": "Ukuran setelah diekstrak",

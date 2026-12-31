@@ -105,7 +105,7 @@ const render = (item, info) => {
 const load = item => {
     const query = {action: 'get', pkg: item.absHref};
     return server.requestPatiently(query, () => preview.item === item, maxRetries).then(json => {
-        return json.pkg ? render(item, json.pkg) : preview.unsupported(item, errors[json.err] || 'pkgErrFormat');
+        return json?.pkg ? render(item, json.pkg) : preview.unsupported(item, panel.messageOf(json, errors, 'pkgErrFormat'));
     });
 };
 

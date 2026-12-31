@@ -57,6 +57,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   every folder. A changed default now also reaches visitors who never chose an order.
 - Answer `/-/ready` with 200 when several probes come at the same moment. All but the
   first one got a 503, as if the shared directory were gone.
+- Tell in the preview when a file could not be loaded. Without a connection the text
+  preview was empty, and a package or an archive "can't be read"; for a text file that
+  was deleted it showed the error of the server as its content.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

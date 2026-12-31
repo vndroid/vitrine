@@ -98,6 +98,7 @@
     "dlBusy": "Te veel downloads tegelijk. Probeer het opnieuw als een ervan klaar is.",
     "dlTooLarge": "De selectie is te groot voor één download. Selecteer minder bestanden of mappen.",
     "dlFailed": "De download kon niet worden gestart.",
+    "fileFailed": "Dit bestand kon niet worden geladen.",
     "readmePart": "Alleen het begin wordt getoond. Open het bestand om meer te lezen.",
 
     "arUnpacked": "Uitgepakte grootte",

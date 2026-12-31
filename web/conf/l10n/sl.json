@@ -98,6 +98,7 @@
     "dlBusy": "Preveč prenosov hkrati. Poskusite znova, ko se eden od njih konča.",
     "dlTooLarge": "Izbor je prevelik za en prenos. Izberite manj datotek ali map.",
     "dlFailed": "Prenosa ni bilo mogoče začeti.",
+    "fileFailed": "Te datoteke ni bilo mogoče naložiti.",
     "readmePart": "Prikazan je samo začetek. Za nadaljevanje odprite datoteko.",
 
     "arUnpacked": "Velikost po razširitvi",

@@ -98,6 +98,7 @@
     "dlBusy": "Liian monta latausta samaan aikaan. Yritä uudelleen, kun jokin niistä on valmis.",
     "dlTooLarge": "Valinta on liian suuri yhdeksi lataukseksi. Valitse vähemmän tiedostoja tai kansioita.",
     "dlFailed": "Latausta ei voitu aloittaa.",
+    "fileFailed": "Tätä tiedostoa ei voitu ladata.",
     "readmePart": "Vain alku näytetään. Avaa tiedosto lukeaksesi lisää.",
 
     "arUnpacked": "Koko purettuna",

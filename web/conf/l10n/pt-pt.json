@@ -98,6 +98,7 @@
     "dlBusy": "Demasiadas transferências ao mesmo tempo. Tente novamente quando uma delas terminar.",
     "dlTooLarge": "A seleção é demasiado grande para uma única transferência. Selecione menos ficheiros ou pastas.",
     "dlFailed": "Não foi possível iniciar a transferência.",
+    "fileFailed": "Não foi possível carregar este ficheiro.",
     "readmePart": "Só é apresentado o início. Abra o ficheiro para ler mais.",
 
     "arUnpacked": "Tamanho descomprimido",

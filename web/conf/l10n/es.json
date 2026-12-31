@@ -98,6 +98,7 @@
     "dlBusy": "Demasiadas descargas al mismo tiempo. Inténtalo de nuevo cuando termine una de ellas.",
     "dlTooLarge": "La selección es demasiado grande para una sola descarga. Selecciona menos archivos o carpetas.",
     "dlFailed": "No se pudo iniciar la descarga.",
+    "fileFailed": "No se pudo cargar este archivo.",
     "readmePart": "Solo se muestra el principio. Abra el archivo para leer más.",
 
     "arUnpacked": "Tamaño descomprimido",

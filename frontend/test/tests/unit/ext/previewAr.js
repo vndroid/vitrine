@@ -111,6 +111,11 @@ test('ext.preview-ar tells what is missing', async () => {
         assert.equal(dom('#pv-content-unsupported a').attr('href'), '/x.zip');
         preview.exit();
     }
+    for (const answer of [null, {err: new SyntaxError('no JSON'), txt: '<h1>Bad Gateway</h1>'}]) {
+        await open(answer);
+        assert.equal(text('#pv-content-unsupported p'), 'This file could not be loaded.', 'nobody knows whether it can be read');
+        preview.exit();
+    }
 });
 
 test('ext.preview-ar shows untrusted names as text only', async () => {

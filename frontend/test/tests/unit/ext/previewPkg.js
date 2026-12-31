@@ -172,6 +172,11 @@ test('ext.preview-pkg offers the download of other files', async () => {
         assert.equal(text('#pv-content-unsupported a'), 'download');
         preview.exit();
     }
+    for (const answer of [null, {err: new SyntaxError('no JSON'), txt: '<h1>Bad Gateway</h1>'}]) {
+        await open(['a.apk'], () => answer, 'ar-apk');
+        assert.equal(text('#pv-content-unsupported p'), 'This file could not be loaded.', 'nobody knows whether it can be read');
+        preview.exit();
+    }
 });
 
 test('ext.preview-pkg asks a busy server again', async () => {

@@ -98,6 +98,7 @@
     "dlBusy": "För många nedladdningar samtidigt. Försök igen när en av dem är klar.",
     "dlTooLarge": "Urvalet är för stort för en nedladdning. Välj färre filer eller mappar.",
     "dlFailed": "Nedladdningen kunde inte startas.",
+    "fileFailed": "Den här filen kunde inte läsas in.",
     "readmePart": "Endast början visas. Öppna filen för att läsa mer.",
 
     "arUnpacked": "Uppackad storlek",

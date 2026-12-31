@@ -98,6 +98,7 @@
     "dlBusy": "Túl sok egyidejű letöltés. Próbálja újra, ha az egyik befejeződött.",
     "dlTooLarge": "A kijelölés túl nagy egyetlen letöltéshez. Jelöljön ki kevesebb fájlt vagy mappát.",
     "dlFailed": "A letöltést nem sikerült elindítani.",
+    "fileFailed": "Ezt a fájlt nem sikerült betölteni.",
     "readmePart": "Csak az eleje látható. A folytatáshoz nyissa meg a fájlt.",
 
     "arUnpacked": "Kicsomagolt méret",

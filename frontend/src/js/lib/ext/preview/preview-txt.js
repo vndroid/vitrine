@@ -64,8 +64,12 @@ const render = (content, item) => {
 
 const load = item => {
     return loadText(item, settings.maxSize)
-        .catch(err => ({content: '[request failed] ' + err}))
-        .then(({content, isPart}) => {
+        .catch(() => ({isFailed: true}))
+        .then(({content, isPart, isFailed}) => {
+            if (isFailed) {
+                // not the error page of the server as the text of the file
+                return preview.unsupported(item, 'fileFailed');
+            }
             const $el = render(content, item);
             if (isPart) {
                 $el.pre(partTpl);

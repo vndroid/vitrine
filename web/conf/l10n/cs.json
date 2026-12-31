@@ -98,6 +98,7 @@
     "dlBusy": "Příliš mnoho stahování najednou. Zkuste to znovu, až některé z nich skončí.",
     "dlTooLarge": "Výběr je na jedno stažení příliš velký. Vyberte méně souborů nebo složek.",
     "dlFailed": "Stahování se nepodařilo spustit.",
+    "fileFailed": "Tento soubor se nepodařilo načíst.",
     "readmePart": "Zobrazen je jen začátek. Více si přečtete po otevření souboru.",
 
     "arUnpacked": "Velikost po rozbalení",

@@ -101,6 +101,11 @@ const open = async (content, size = content.length, answer = () => ({responseTex
     }
     win.XMLHttpRequest = XMLHttpRequest;
     const shown = dom('#pv-content-txt')[0];
+    if (!shown) {
+        const message = dom('#pv-content-unsupported p').attr('class');
+        preview.exit();
+        return message;
+    }
     const part = shown.querySelector('.txt-part');
     if (part) {
         part.remove();
@@ -195,4 +200,12 @@ test('ext.preview-txt shows the beginning of large files', async () => {
     const short = () => ({status: 206, range: 'bytes 0-7/8', responseText: 'short: 1'});
     assert.deepEqual(await open('', 200000, short), {text: 'short: 1', colored: true, isPart: false});
     assert.equal((await open('', 200000, () => ({status: 416, responseText: 'invalid range'}))).text, '');
+});
+
+test('ext.preview-txt tells when a file could not be loaded', async () => {
+    const failed = 'l10n-fileFailed';
+    assert.equal(await open('', 1, () => ({status: 404, responseText: '404 page not found\n'})), failed, 'deleted');
+    assert.equal(await open('', 1, () => ({status: 0, responseText: ''})), failed, 'no connection');
+    assert.equal(await open('', 200000, () => ({status: 502, responseText: '<h1>Bad Gateway</h1>'})), failed);
+    assert.deepEqual(await open('', 0), {text: '', colored: false, isPart: false}, 'an empty file');
 });

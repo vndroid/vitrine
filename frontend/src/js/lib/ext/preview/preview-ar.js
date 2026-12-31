@@ -243,7 +243,7 @@ const render = (item, list) => {
 const load = item => {
     const query = {action: 'get', ar: item.absHref};
     return server.requestPatiently(query, () => preview.item === item, maxRetries).then(json => {
-        return json.ar ? render(item, json.ar) : preview.unsupported(item, errors[json.err] || 'arErrFormat');
+        return json?.ar ? render(item, json.ar) : preview.unsupported(item, panel.messageOf(json, errors, 'arErrFormat'));
     });
 };
 

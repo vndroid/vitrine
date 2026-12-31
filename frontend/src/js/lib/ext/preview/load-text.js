@@ -21,8 +21,9 @@ const loadText = (item, maxSize) => {
             try {
                 const [, total] = (/\/(\d+)$/).exec(xhr.status === 206 && xhr.getResponseHeader('Content-Range')) || [];
                 const isPart = total > maxSize;
-                const content = xhr.status === 416 ? '' : xhr.responseText || ''; // 416: the file is empty now
-                resolve({content: isPart ? cut(content) : content, isPart, isFailed: xhr.status !== 200 && xhr.status !== 206});
+                const isEmpty = xhr.status === 416; // the file has no such range any more
+                const content = isEmpty ? '' : xhr.responseText || '';
+                resolve({content: isPart ? cut(content) : content, isPart, isFailed: !isEmpty && xhr.status !== 200 && xhr.status !== 206});
             } catch (err) {
                 reject(String(err));
             }

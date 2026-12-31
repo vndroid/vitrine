@@ -98,6 +98,7 @@
     "dlBusy": "Aynı anda çok fazla indirme var. Biri bittiğinde yeniden deneyin.",
     "dlTooLarge": "Seçim tek bir indirme için çok büyük. Daha az dosya veya klasör seçin.",
     "dlFailed": "İndirme başlatılamadı.",
+    "fileFailed": "Bu dosya yüklenemedi.",
     "readmePart": "Yalnızca başı gösteriliyor. Devamını okumak için dosyayı açın.",
 
     "arUnpacked": "Açılmış boyut",
