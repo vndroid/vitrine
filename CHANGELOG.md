@@ -7,85 +7,92 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 ## Unreleased
 
 - Keep files and folders apart in packages if their names differ only in a
-  backslash. It is written as `_` in TAR and ZIP files, so `a\b.txt` and `a_b.txt`
-  got the same name, and one replaced the other when they were unpacked. Now the
-  name that has to be changed gets a number, like `a_b (2).txt`.
-- Do not play a file whose preview was closed, or left for the next file, before it
-  was loaded. The sound started afterwards, and there was no player on the page to
-  stop it.
-- Show all subfolders in the tree after a search. They were missing in folders that
-  were not opened yet and in which the search had found two files.
-- Open the right folder if the address has a query or a fragment with a slash, like
-  `/docs/?ref=photos/2026`, or is written in another way, like `/%64ocs/`. The page
-  showed an empty folder, or even another one.
+  backslash. It is written as `_` in TAR and ZIP files, so `a\b.txt` and
+  `a_b.txt` got the same name, and one replaced the other when they were
+  unpacked. Now the name that has to be changed gets a number, like
+  `a_b (2).txt`.
+- Do not play a file whose preview was closed, or left for the next file, before
+  it was loaded. The sound started afterwards, and there was no player on the
+  page to stop it.
+- Show all subfolders in the tree after a search. They were missing in folders
+  that were not opened yet and in which the search had found two files.
+- Open the right folder if the address has a query or a fragment with a slash,
+  like `/docs/?ref=photos/2026`, or is written in another way, like `/%64ocs/`.
+  The page showed an empty folder, or even another one.
 - Keep the list, and say so, if a folder can't be loaded again. It was shown as
   empty when there was no connection, or an error page of a proxy.
 - Show the new size, time, and thumbnail of a changed file when its folder is
-  opened again, and with `autorefresh`. Until now this took a reload of the page.
-- Ignore an answer that comes after a later one for the same folder. It brought back
-  an older list, and new files could be listed twice. "Loading..." and "no match" do
-  not stay on the page of another folder any more either.
-- Find names of any length with the advanced search. With more than 64 characters it
-  searched for nothing and said "no match". Regular expressions that are not valid
-  and searches without an answer of the server get a message of their own now (in
-  the API `ERR_PATTERN`), also in the filter.
-- Stay on the page and tell the reason if files can't be downloaded as a package:
-  too many downloads at the same time, or a selection that is too large. The page
-  was replaced by a line of JSON. The API answers `ERR_BUSY` with status 429 and
-  `ERR_TOO_LARGE` instead of `ERR_FAILED`.
-- Select the files that are under the rectangle of the mouse. After the window was
-  resized, the list sorted, or a file added by `autorefresh`, other files than these
-  were selected, and downloaded.
-- Show the plain list, and try again, if the page can't get its settings when it is
-  opened, for example while the server restarts. It stayed blank.
+  opened again, and with `autorefresh`. Until now this took a reload of the
+  page.
+- Ignore an answer that comes after a later one for the same folder. It brought
+  back an older list, and new files could be listed twice. "Loading..." and "no
+  match" do not stay on the page of another folder any more either.
+- Find names of any length with the advanced search. With more than 64
+  characters it searched for nothing and said "no match". Regular expressions
+  that are not valid and searches without an answer of the server get a message
+  of their own now (in the API `ERR_PATTERN`), also in the filter.
+- Stay on the page and tell the reason if files can't be downloaded as a
+  package: too many downloads at the same time, or a selection that is too
+  large. The page was replaced by a line of JSON. The API answers `ERR_BUSY`
+  with status 429 and `ERR_TOO_LARGE` instead of `ERR_FAILED`.
+- Select the files that are under the rectangle of the mouse. After the window
+  was resized, the list sorted, or a file added by `autorefresh`, other files
+  than these were selected, and downloaded.
+- Show the plain list, and try again, if the page can't get its settings when it
+  is opened, for example while the server restarts. It stayed blank.
 - Refuse a configuration file with only `null` in it, like other files with a
-  mistake. A translation like this in `l10n/` ended the program, also while it was
-  running.
-- Show a folder after 10 seconds at the latest if the sizes of its subfolders take
-  long (`foldersize`). There was only a limit for each of them, so many slow ones
-  held up the page for minutes. The missing sizes come with the next refresh. The page
-  itself no longer waits for them, and visitors who come at the same time share
-  one calculation.
-- Ask again for thumbnails if the connection is lost for a moment. They were missing
-  until the page was loaded again.
+  mistake. A translation like this in `l10n/` ended the program, also while it
+  was running.
+- Show a folder after 10 seconds at the latest if the sizes of its subfolders
+  take long (`foldersize`). There was only a limit for each of them, so many
+  slow ones held up the page for minutes. The missing sizes come with the next
+  refresh. The page itself no longer waits for them, and visitors who come at
+  the same time share one calculation.
+- Ask again for thumbnails if the connection is lost for a moment. They were
+  missing until the page was loaded again.
 - Show new folders in the tree after a refresh, and remove deleted ones. It only
   changed when another folder was opened.
-- Filter and search for a text that is pasted with the mouse, dictated or suggested by
-  a phone. Nothing happened until a key was pressed.
+- Filter and search for a text that is pasted with the mouse, dictated or
+  suggested by a phone. Nothing happened until a key was pressed.
 - Keep the order that a visitor chose if the default is descending
   (`sort.reverse`). An ascending order was turned around by every refresh and in
-  every folder. A changed default now also reaches visitors who never chose an order.
-- Answer `/-/ready` with 200 when several probes come at the same moment. All but the
-  first one got a 503, as if the shared directory were gone.
-- Tell in the preview when a file could not be loaded. Without a connection the text
-  preview was empty, and a package or an archive "can't be read"; for a text file that
-  was deleted it showed the error of the server as its content.
-- Show the length of an audio file with its hours (`1:05:00` was `5:00`), and no longer
-  30 minutes too much in time zones like the one of India.
-- Open a folder in a new tab with a click while Ctrl or Cmd is held, in the tree, the
-  path and the list, and in a new window with Shift. It was opened in the same tab.
-- Tell that a folder is no longer available if it was deleted while the page was open.
-  It was shown as "empty".
-- Ask again for the language of the page if the request for it failed. The page stayed
-  English until it was loaded again.
-- Show the text of a Markdown file that can't be rendered, for example with thousands of
-  nested quotes, instead of a spinner without an end.
-- Update a filtered list with every refresh, too: new files that match were missing, and
-  deleted ones stayed. The info panel no longer keeps showing a file that is gone.
+  every folder. A changed default now also reaches visitors who never chose an
+  order.
+- Answer `/-/ready` with 200 when several probes come at the same moment. All
+  but the first one got a 503, as if the shared directory were gone.
+- Tell in the preview when a file could not be loaded. Without a connection the
+  text preview was empty, and a package or an archive "can't be read"; for a
+  text file that was deleted it showed the error of the server as its content.
+- Show the length of an audio file with its hours (`1:05:00` was `5:00`), and no
+  longer 30 minutes too much in time zones like the one of India.
+- Open a folder in a new tab with a click while Ctrl or Cmd is held, in the
+  tree, the path and the list, and in a new window with Shift. It was opened in
+  the same tab.
+- Tell that a folder is no longer available if it was deleted while the page was
+  open. It was shown as "empty".
+- Ask again for the language of the page if the request for it failed. The page
+  stayed English until it was loaded again.
+- Show the text of a Markdown file that can't be rendered, for example with
+  thousands of nested quotes, instead of a spinner without an end.
+- Update a filtered list with every refresh, too: new files that match were
+  missing, and deleted ones stayed. The info panel no longer keeps showing a
+  file that is gone.
 - Show the size of a folder with `foldersize.type` `shell-du` even if one of its
   subfolders can't be read. It was missing.
-- Keep `.tar` and `.zip` at the end of long names. A package of a folder with about 200
-  characters in its name was saved without them.
-- Stay logged in to the admin page of one instance when you log in to another one on the
-  same host, with another port or base path. They used the same cookie.
-- Read configuration files with a comment behind a text that ends with a backslash
-  (`"x\\" // ...`). They were refused although they are valid.
+- Keep `.tar` and `.zip` at the end of long names. A package of a folder with
+  about 200 characters in its name was saved without them.
+- Stay logged in to the admin page of one instance when you log in to another
+  one on the same host, with another port or base path. They used the same
+  cookie.
+- Read configuration files with a comment behind a text that ends with a
+  backslash (`"x\\" // ...`). They were refused although they are valid.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
-  addresses that are written without markup in Markdown. Names with an underscore in
-  the last two parts, like `www.my_site.com`, are no longer turned into links.
-- Update the packages that only build the frontend, among them `glob` 15.0.20 and
-  `minimatch` 11.0.31. It fixes patterns that take very long (GHSA-p9q2-3w37-w9wr),
-  which vitrine was not affected by.
+  addresses that are written without markup in Markdown. Names with an
+  underscore in the last two parts, like `www.my_site.com`, are no longer turned
+  into links.
+- Update the packages that only build the frontend, among them `glob` 15.0.20
+  and `minimatch` 11.0.31. It fixes patterns that take very long
+  (GHSA-p9q2-3w37-w9wr), which vitrine was not affected by.
 
 ## 0.9.4 - 2026-12-27
 
