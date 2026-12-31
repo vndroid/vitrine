@@ -10,6 +10,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   backslash. It is written as `_` in TAR and ZIP files, so `a\b.txt` and `a_b.txt`
   got the same name, and one replaced the other when they were unpacked. Now the
   name that has to be changed gets a number, like `a_b (2).txt`.
+- Do not play a file whose preview was closed, or left for the next file, before it
+  was loaded. The sound started afterwards, and there was no player on the page to
+  stop it.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

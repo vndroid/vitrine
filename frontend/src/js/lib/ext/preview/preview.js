@@ -58,6 +58,7 @@ let scrolledTimeoutId = null;
 let popup = null; // the open panel above the bar, see popups
 let photoInfo = null; // what the camera wrote about the current item
 let isPhotoWanted = false; // its panel stays open for the next photos
+let leaveFns = []; // stop what a viewer does for the current item
 
 const viewers = [];
 let check = null; // see registerCheck
@@ -400,9 +401,16 @@ const showSpinner = (show, src, delay) => {
     $spinner.show();
 };
 
+const leaveItem = () => {
+    const fns = leaveFns;
+    leaveFns = [];
+    each(fns, fn => fn());
+};
+
 const exit = () => {
     closePopup();
     isPhotoWanted = false;
+    leaveItem();
     session = null;
     showSpinner(false);
     setLabels([]);
@@ -444,6 +452,7 @@ Session.prototype = {
         this.item = this.items[this.idx];
         closePopup();
         setPhoto(null);
+        leaveItem();
 
         setIndex(this.idx + 1, this.items.length);
         setRawLink(this.item, isFn(this.isDownload) ? this.isDownload(this.item) : this.isDownload);
@@ -456,11 +465,6 @@ Session.prototype = {
                 if (session !== this || item !== this.item) {
                     return null;
                 }
-                each(dom('#pv-container *'), el => {
-                    if (typeof el.unload === 'function') {
-                        el.unload();
-                    }
-                });
                 dom('#pv-container').hide().clr();
                 showSpinner(true, item.thumbSquare || item.icon, 200);
                 return checkType(item).then(() => this.loadChecked(item));
@@ -488,7 +492,7 @@ Session.prototype = {
             return null;
         }
         if (includes(this.types, item.type)) {
-            return this.load(item);
+            return this.load(item, fn => leaveFns.push(fn));
         }
         // something else after all: go on to the next one in this direction
         this.items.splice(this.idx, 1);
@@ -556,6 +560,9 @@ const onClick = (ev, item) => {
     }
 };
 
+// load(item, onLeave) resolves to the content. It is not told that it is not
+// wanted any more, but the function given to onLeave is called when the item is
+// left, also before that.
 // isDownload: the browser can't show these files itself, true or a function of
 // the item; passModifiers: clicks with ctrl, cmd or shift belong to the browser;
 // hasPhoto: the files can be photos, with details from the camera

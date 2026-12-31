@@ -1,6 +1,7 @@
 import util from '../../util/index.js';
 import allsettings from '../../core/settings.js';
 import store from '../../core/store.js';
+import loadPlayer from './player.js';
 import preview from './preview.js';
 import subtitles from './subtitles.js';
 const {dom, isNum} = util;
@@ -49,45 +50,16 @@ const setSound = el => {
     });
 };
 
-const addUnloadFn = el => {
-    el.unload = () => {
-        el.pause();
-        el.src = '';
-        el.load();
-    };
-};
-
-const load = item => {
-    return new Promise(resolve => {
-        let failed = false;
-        const $el = dom(tpl)
-            .on('loadedmetadata', () => resolve($el))
-            // unsupported format or broken file: offer the download instead
-            // of a spinner that never ends
-            .on('error', () => {
-                if (!failed) {
-                    failed = true;
-                    resolve(preview.unsupported(item));
-                }
-            })
-            .attr('controls', 'controls');
-        if (settings.autoplay) {
-            $el.attr('autoplay', 'autoplay');
-            $el.on('loadeddata', () => {
-                const isPlaying = $el[0].currentTime > 0 && !$el[0].paused && !$el[0].ended;
-                if (!isPlaying) {
-                    $el[0].play();
-                }
-            });
-        }
-        setSound($el[0]);
-        addUnloadFn($el[0]);
+const load = (item, onLeave) => loadPlayer(tpl, item, {
+    autoplay: settings.autoplay,
+    onLeave,
+    prepare: el => {
+        setSound(el);
         if (settings.subtitles) {
-            subtitles.add(item, $el[0], () => preview.item === item).catch(() => {/* the video plays without them */});
+            subtitles.add(item, el, () => preview.item === item).catch(() => {/* the video plays without them */});
         }
-        $el.attr('src', item.absHref);
-    });
-};
+    }
+});
 
 const init = () => {
     if (settings.enabled) {

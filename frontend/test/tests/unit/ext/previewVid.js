@@ -87,6 +87,60 @@ test('ext.preview-vid is muted until the visitor changes it', async () => {
     });
 });
 
+// The events of a video that is left before they come. Calls are those of the
+// element since then.
+const withLateVideo = async (labels, leave, fn) => {
+    const media = win.HTMLMediaElement.prototype;
+    const {play} = media;
+    const {setAttribute} = win.HTMLVideoElement.prototype;
+    const calls = [];
+    const created = [];
+    win.HTMLVideoElement.prototype.setAttribute = function set(name, value) {
+        Reflect.apply(setAttribute, this, [name, value]);
+        if (name === 'src') {
+            created.push(this);
+        }
+    };
+    settings['preview-vid'].autoplay = true;
+    try {
+        await withVideo(async () => {
+            ['play', 'pause', 'load'].forEach(name => {
+                media[name] = function call() {
+                    calls.push(name + created.indexOf(this));
+                };
+            });
+            const send = (el, names) => names.forEach(name => el.dispatchEvent(new win.Event(name)));
+            leave();
+            await wait();
+            await fn({calls, created, send});
+        }, labels);
+    } finally {
+        media.play = play;
+        win.HTMLVideoElement.prototype.setAttribute = setAttribute;
+    }
+};
+
+test('ext.preview-vid does not play a video that was left before it was loaded', async () => {
+    await withLateVideo(['a.mp4'], preview.exit, async ({calls, created, send}) => {
+        assert.deepEqual(calls, ['pause0', 'load0'], 'the download ends');
+        assert.ok(!created[0].hasAttribute('src'));
+        send(created[0], ['loadedmetadata', 'loadeddata', 'error']);
+        await wait();
+        assert.deepEqual(calls, ['pause0', 'load0']);
+        assert.equal(doc.querySelector('#pv-container').children.length, 0);
+    });
+    const goAndBack = () => ['next', 'prev'].forEach(name => dom('#pv-bar-' + name)[0].click());
+    await withLateVideo(['a.mp4', 'b.mp4'], goAndBack, async ({created, send}) => {
+        const last = created[created.length - 1];
+        send(created[0], ['error']);
+        await wait();
+        assert.ok(!doc.querySelector('#pv-content-unsupported'), 'the message would be about the first try');
+        send(last, ['loadedmetadata']);
+        await wait();
+        assert.equal(doc.querySelector('#pv-container').firstElementChild, last);
+    });
+});
+
 test('ext.preview-vid ignores a broken choice', async () => {
     store.put(key, {isMuted: false, volume: 7});
     await open(['a.mp4'], created => assert.deepEqual(soundOf(created[0]), [false, 1]));
