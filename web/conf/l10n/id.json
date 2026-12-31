@@ -95,6 +95,9 @@
     "searchPart": "Pencarian berhenti sebelum semua folder diperiksa. Buka subfolder untuk mencari di sana saja.",
     "loadFailed": "Konten saat ini tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
     "patternInvalid": "Pola pencarian ini tidak valid atau terlalu panjang.",
+    "dlBusy": "Terlalu banyak unduhan sekaligus. Coba lagi setelah salah satunya selesai.",
+    "dlTooLarge": "Pilihan terlalu besar untuk satu unduhan. Pilih lebih sedikit berkas atau folder.",
+    "dlFailed": "Unduhan tidak dapat dimulai.",
     "readmePart": "Hanya bagian awal yang ditampilkan. Buka berkas untuk membaca selengkapnya.",
 
     "arUnpacked": "Ukuran setelah diekstrak",

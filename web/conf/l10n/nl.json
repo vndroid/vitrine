@@ -95,6 +95,9 @@
     "searchPart": "Het zoeken stopte voordat alle mappen waren doorzocht. Open een submap om alleen daar te zoeken.",
     "loadFailed": "De huidige inhoud kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.",
     "patternInvalid": "Dit zoekpatroon is ongeldig of te lang.",
+    "dlBusy": "Te veel downloads tegelijk. Probeer het opnieuw als een ervan klaar is.",
+    "dlTooLarge": "De selectie is te groot voor één download. Selecteer minder bestanden of mappen.",
+    "dlFailed": "De download kon niet worden gestart.",
     "readmePart": "Alleen het begin wordt getoond. Open het bestand om meer te lezen.",
 
     "arUnpacked": "Uitgepakte grootte",

@@ -95,6 +95,9 @@
     "searchPart": "Iskanje se je ustavilo, preden so bile pregledane vse mape. Odprite podmapo, da iščete samo v njej.",
     "loadFailed": "Trenutne vsebine ni bilo mogoče naložiti. Znova naložite stran in poskusite še enkrat.",
     "patternInvalid": "Ta iskalni vzorec ni veljaven ali je predolg.",
+    "dlBusy": "Preveč prenosov hkrati. Poskusite znova, ko se eden od njih konča.",
+    "dlTooLarge": "Izbor je prevelik za en prenos. Izberite manj datotek ali map.",
+    "dlFailed": "Prenosa ni bilo mogoče začeti.",
     "readmePart": "Prikazan je samo začetek. Za nadaljevanje odprite datoteko.",
 
     "arUnpacked": "Velikost po razširitvi",

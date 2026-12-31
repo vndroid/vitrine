@@ -95,6 +95,9 @@
     "searchPart": "Die soektog het gestop voordat alle vouers deursoek is. Maak 'n subvouer oop om net daar te soek.",
     "loadFailed": "Die huidige inhoud kon nie gelaai word nie. Herlaai die bladsy om weer te probeer.",
     "patternInvalid": "Hierdie soekpatroon is ongeldig of te lank.",
+    "dlBusy": "Te veel aflaaie op dieselfde tyd. Probeer weer wanneer een daarvan klaar is.",
+    "dlTooLarge": "Die keuse is te groot vir een aflaai. Kies minder lêers of vouers.",
+    "dlFailed": "Die aflaai kon nie begin word nie.",
     "readmePart": "Slegs die begin word gewys. Maak die lêer oop om meer te lees.",
 
     "arUnpacked": "Uitgepakte grootte",

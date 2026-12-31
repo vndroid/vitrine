@@ -69,12 +69,16 @@ func (s *Server) onDownload(w http.ResponseWriter, r *http.Request, p params) {
 		s.cfg.Int("download.maxConcurrent", 4),
 		s.cfg.Int("download.maxConcurrentPerClient", 1))
 	if !ok {
-		s.apiFail(w, fail(errFailed, "packaging failed"))
+		s.apiFail(w, &apiError{errBusy, "too many downloads at the same time", http.StatusTooManyRequests})
 		return
 	}
 	defer release()
 
 	plan, err := archive.Collect(s.tree, baseHref, hrefs, archive.DefaultLimits)
+	if errors.Is(err, archive.ErrTooLarge) {
+		s.apiFail(w, fail(errTooLarge, "the selection is too large for one package"))
+		return
+	}
 	if err != nil {
 		s.apiFail(w, fail(errFailed, "packaging failed"))
 		return

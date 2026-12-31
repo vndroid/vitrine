@@ -95,6 +95,9 @@
     "searchPart": "Sökningen avbröts innan alla mappar hade genomsökts. Öppna en undermapp för att bara söka där.",
     "loadFailed": "Det aktuella innehållet kunde inte läsas in. Läs in sidan igen för att försöka på nytt.",
     "patternInvalid": "Det här sökmönstret är ogiltigt eller för långt.",
+    "dlBusy": "För många nedladdningar samtidigt. Försök igen när en av dem är klar.",
+    "dlTooLarge": "Urvalet är för stort för en nedladdning. Välj färre filer eller mappar.",
+    "dlFailed": "Nedladdningen kunde inte startas.",
     "readmePart": "Endast början visas. Öppna filen för att läsa mer.",
 
     "arUnpacked": "Uppackad storlek",

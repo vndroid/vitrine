@@ -95,6 +95,9 @@
     "searchPart": "Otsing peatus enne, kui kõik kaustad olid läbi otsitud. Avage alamkaust, et otsida ainult sealt.",
     "loadFailed": "Praegust sisu ei saanud laadida. Uuesti proovimiseks laadi leht uuesti.",
     "patternInvalid": "See otsingumuster on vigane või liiga pikk.",
+    "dlBusy": "Liiga palju samaaegseid allalaadimisi. Proovi uuesti, kui mõni neist on lõppenud.",
+    "dlTooLarge": "Valik on ühe allalaadimise jaoks liiga suur. Vali vähem faile või kaustu.",
+    "dlFailed": "Allalaadimist ei saanud alustada.",
     "readmePart": "Näidatakse ainult algust. Edasi lugemiseks avage fail.",
 
     "arUnpacked": "Suurus lahtipakituna",

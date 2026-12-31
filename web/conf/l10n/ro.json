@@ -95,6 +95,9 @@
     "searchPart": "Căutarea s-a oprit înainte de a parcurge toate dosarele. Deschideți un subdosar pentru a căuta doar acolo.",
     "loadFailed": "Conținutul actual nu a putut fi încărcat. Reîncărcați pagina pentru a încerca din nou.",
     "patternInvalid": "Acest model de căutare nu este valid sau este prea lung.",
+    "dlBusy": "Prea multe descărcări în același timp. Încercați din nou când una dintre ele s-a terminat.",
+    "dlTooLarge": "Selecția este prea mare pentru o singură descărcare. Selectați mai puține fișiere sau dosare.",
+    "dlFailed": "Descărcarea nu a putut fi pornită.",
     "readmePart": "Este afișat doar începutul. Deschideți fișierul pentru a citi mai mult.",
 
     "arUnpacked": "Dimensiunea dezarhivată",

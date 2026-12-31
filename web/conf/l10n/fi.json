@@ -95,6 +95,9 @@
     "searchPart": "Haku pysähtyi ennen kuin kaikki kansiot oli käyty läpi. Avaa alikansio hakeaksesi vain sieltä.",
     "loadFailed": "Nykyistä sisältöä ei voitu ladata. Yritä uudelleen lataamalla sivu uudestaan.",
     "patternInvalid": "Tämä hakulauseke on virheellinen tai liian pitkä.",
+    "dlBusy": "Liian monta latausta samaan aikaan. Yritä uudelleen, kun jokin niistä on valmis.",
+    "dlTooLarge": "Valinta on liian suuri yhdeksi lataukseksi. Valitse vähemmän tiedostoja tai kansioita.",
+    "dlFailed": "Latausta ei voitu aloittaa.",
     "readmePart": "Vain alku näytetään. Avaa tiedosto lukeaksesi lisää.",
 
     "arUnpacked": "Koko purettuna",

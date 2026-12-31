@@ -95,6 +95,9 @@
     "searchPart": "A pesquisa parou antes de percorrer todas as pastas. Abra uma subpasta para pesquisar apenas nela.",
     "loadFailed": "Não foi possível carregar o conteúdo atual. Recarregue a página para tentar de novo.",
     "patternInvalid": "Este padrão de pesquisa não é válido ou é demasiado longo.",
+    "dlBusy": "Demasiadas transferências ao mesmo tempo. Tente novamente quando uma delas terminar.",
+    "dlTooLarge": "A seleção é demasiado grande para uma única transferência. Selecione menos ficheiros ou pastas.",
+    "dlFailed": "Não foi possível iniciar a transferência.",
     "readmePart": "Só é apresentado o início. Abra o ficheiro para ler mais.",
 
     "arUnpacked": "Tamanho descomprimido",

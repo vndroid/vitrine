@@ -95,6 +95,9 @@
     "searchPart": "A keresés leállt, mielőtt minden mappát átnézett volna. Nyisson meg egy almappát, hogy csak ott keressen.",
     "loadFailed": "Az aktuális tartalmat nem sikerült betölteni. Az újrapróbálkozáshoz töltse újra az oldalt.",
     "patternInvalid": "Ez a keresési minta érvénytelen vagy túl hosszú.",
+    "dlBusy": "Túl sok egyidejű letöltés. Próbálja újra, ha az egyik befejeződött.",
+    "dlTooLarge": "A kijelölés túl nagy egyetlen letöltéshez. Jelöljön ki kevesebb fájlt vagy mappát.",
+    "dlFailed": "A letöltést nem sikerült elindítani.",
     "readmePart": "Csak az eleje látható. A folytatáshoz nyissa meg a fájlt.",
 
     "arUnpacked": "Kicsomagolt méret",

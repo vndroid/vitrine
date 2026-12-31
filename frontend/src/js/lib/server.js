@@ -23,8 +23,27 @@ const request = data => {
     });
 };
 
-const formRequest = data => {
-    const $form = dom('<form method="post" action="?" style="display:none;"/>');
+let frames = 0;
+
+// The error in a frame, or null without one: the text of a page of the browser
+// or of a proxy says nothing to the visitor.
+const readError = frame => {
+    try {
+        return JSON.parse(frame.contentDocument.body.textContent).err || null;
+    } catch {
+        return null;
+    }
+};
+
+// Downloads what the server sends for a form. In a hidden frame, because the
+// browser shows an error instead of the page: only then the frame gets content,
+// and onError is called. Nothing tells when a download has started, so
+// the frame has to stay.
+const formRequest = (data, onError) => {
+    frames += 1;
+    const name = 'download-' + frames;
+    const $frame = dom('<iframe class="hidden" aria-hidden="true" tabindex="-1"></iframe>').attr('name', name).appTo('body');
+    const $form = dom('<form method="post" action="?" style="display:none;"/>').attr('target', name);
 
     each(data, (val, key) => {
         dom('<input type="hidden"/>')
@@ -33,7 +52,17 @@ const formRequest = data => {
             .appTo($form);
     });
 
+    let isSent = false;
+    $frame.on('load', () => {
+        // some browsers load the empty frame late
+        const isEmpty = !isSent || $frame[0].contentDocument?.URL === 'about:blank';
+        if (!isEmpty) {
+            onError(readError($frame[0]));
+            $frame.rm();
+        }
+    });
     $form.appTo('body');
+    isSent = true;
     $form[0].submit();
     $form.rm();
 };

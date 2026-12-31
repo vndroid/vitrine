@@ -95,6 +95,9 @@
     "searchPart": "Hledání skončilo dříve, než prošlo všechny složky. Otevřete podsložku a hledejte jen v ní.",
     "loadFailed": "Aktuální obsah se nepodařilo načíst. Zkuste to znovu načtením stránky.",
     "patternInvalid": "Tento hledaný výraz je neplatný nebo příliš dlouhý.",
+    "dlBusy": "Příliš mnoho stahování najednou. Zkuste to znovu, až některé z nich skončí.",
+    "dlTooLarge": "Výběr je na jedno stažení příliš velký. Vyberte méně souborů nebo složek.",
+    "dlFailed": "Stahování se nepodařilo spustit.",
     "readmePart": "Zobrazen je jen začátek. Více si přečtete po otevření souboru.",
 
     "arUnpacked": "Velikost po rozbalení",

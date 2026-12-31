@@ -29,6 +29,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   searched for nothing and said "no match". Regular expressions that are not valid
   and searches without an answer of the server get a message of their own now (in
   the API `ERR_PATTERN`), also in the filter.
+- Stay on the page and tell the reason if files can't be downloaded as a package:
+  too many downloads at the same time, or a selection that is too large. The page
+  was replaced by a line of JSON. The API answers `ERR_BUSY` with status 429 and
+  `ERR_TOO_LARGE` instead of `ERR_FAILED`.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

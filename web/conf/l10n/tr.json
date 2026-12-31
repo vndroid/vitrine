@@ -95,6 +95,9 @@
     "searchPart": "Arama, tüm klasörlere bakılmadan durdu. Yalnızca bir alt klasörde aramak için onu açın.",
     "loadFailed": "Geçerli içerik yüklenemedi. Yeniden denemek için sayfayı yenileyin.",
     "patternInvalid": "Bu arama kalıbı geçersiz veya çok uzun.",
+    "dlBusy": "Aynı anda çok fazla indirme var. Biri bittiğinde yeniden deneyin.",
+    "dlTooLarge": "Seçim tek bir indirme için çok büyük. Daha az dosya veya klasör seçin.",
+    "dlFailed": "İndirme başlatılamadı.",
     "readmePart": "Yalnızca başı gösteriliyor. Devamını okumak için dosyayı açın.",
 
     "arUnpacked": "Açılmış boyut",

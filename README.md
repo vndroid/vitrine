@@ -69,7 +69,8 @@ self-contained server that serves files directly.
 - **Dark mode:** Pages follow the light or dark setting of the system, and
   visitors can choose one in the sidebar (see [Color scheme](#color-scheme)).
 - **Streaming archive downloads:** Download multiple files and folders as
-  streamed `tar` or `zip` archives with configurable limits.
+  streamed `tar` or `zip` archives, up to 5000 files, 1000 folders, and 2 GiB each.
+  The number of downloads at the same time and their speed have configurable limits.
 - **README files:** The file `README.md` of a folder is shown below its list (see
   [README files](#readme-files)).
 - **JSON listings:** Scripts can read every folder as JSON (see

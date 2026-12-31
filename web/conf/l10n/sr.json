@@ -95,6 +95,9 @@
     "searchPart": "Pretraga je stala pre nego što su pregledani svi folderi. Otvorite podfolder da biste tražili samo u njemu.",
     "loadFailed": "Тренутни садржај није могао да се учита. Поново учитајте страницу да бисте покушали опет.",
     "patternInvalid": "Овај образац претраге није исправан или је предугачак.",
+    "dlBusy": "Превише преузимања истовремено. Покушајте поново када се једно од њих заврши.",
+    "dlTooLarge": "Избор је превелик за једно преузимање. Изаберите мање датотека или фасцикли.",
+    "dlFailed": "Преузимање није могло да се покрене.",
     "readmePart": "Prikazan je samo početak. Otvorite fajl da biste pročitali više.",
 
     "arUnpacked": "Veličina posle raspakivanja",

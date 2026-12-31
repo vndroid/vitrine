@@ -95,6 +95,9 @@
     "searchPart": "La ricerca si è fermata prima di aver esaminato tutte le cartelle. Aprire una sottocartella per cercare solo lì.",
     "loadFailed": "Impossibile caricare il contenuto attuale. Ricarica la pagina per riprovare.",
     "patternInvalid": "Questo criterio di ricerca non è valido o è troppo lungo.",
+    "dlBusy": "Troppi download contemporanei. Riprova quando uno di essi è terminato.",
+    "dlTooLarge": "La selezione è troppo grande per un solo download. Seleziona meno file o cartelle.",
+    "dlFailed": "Impossibile avviare il download.",
     "readmePart": "Viene mostrato solo l'inizio. Aprire il file per leggere di più.",
 
     "arUnpacked": "Dimensione estratta",

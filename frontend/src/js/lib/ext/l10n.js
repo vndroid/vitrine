@@ -111,6 +111,9 @@ const defaultTranslations = {
     searchPart: 'The search stopped before it had looked into every folder. Open a subfolder to search only there.',
     loadFailed: 'The current content could not be loaded. Reload the page to try again.',
     patternInvalid: 'This search pattern is not valid or too long.',
+    dlBusy: 'Too many downloads at the same time. Try again when one of them is finished.',
+    dlTooLarge: 'The selection is too large for one download. Select fewer files or folders.',
+    dlFailed: 'The download could not be started.',
     txtPart: 'Only the beginning of this file is shown. Download it to read all of it.',
     readmePart: 'Only the beginning is shown. Open the file to read more.',
 

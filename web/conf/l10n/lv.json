@@ -95,6 +95,9 @@
     "searchPart": "Meklēšana apstājās, pirms tika pārskatītas visas mapes. Atveriet apakšmapi, lai meklētu tikai tajā.",
     "loadFailed": "Pašreizējo saturu neizdevās ielādēt. Pārlādējiet lapu, lai mēģinātu vēlreiz.",
     "patternInvalid": "Šis meklēšanas šablons nav derīgs vai ir pārāk garš.",
+    "dlBusy": "Pārāk daudz vienlaicīgu lejupielāžu. Mēģiniet vēlreiz, kad kāda no tām būs pabeigta.",
+    "dlTooLarge": "Atlase ir pārāk liela vienai lejupielādei. Atlasiet mazāk failu vai mapju.",
+    "dlFailed": "Lejupielādi neizdevās sākt.",
     "readmePart": "Tiek rādīts tikai sākums. Lai lasītu vairāk, atveriet failu.",
 
     "arUnpacked": "Izmērs pēc atpakošanas",

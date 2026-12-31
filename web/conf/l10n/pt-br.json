@@ -95,6 +95,9 @@
     "searchPart": "A pesquisa parou antes de examinar todas as pastas. Abra uma subpasta para pesquisar somente nela.",
     "loadFailed": "Não foi possível carregar o conteúdo atual. Recarregue a página para tentar novamente.",
     "patternInvalid": "Este padrão de pesquisa não é válido ou é longo demais.",
+    "dlBusy": "Muitos downloads ao mesmo tempo. Tente novamente quando um deles terminar.",
+    "dlTooLarge": "A seleção é grande demais para um único download. Selecione menos arquivos ou pastas.",
+    "dlFailed": "Não foi possível iniciar o download.",
     "readmePart": "Apenas o início é exibido. Abra o arquivo para ler mais.",
 
     "arUnpacked": "Tamanho descompactado",

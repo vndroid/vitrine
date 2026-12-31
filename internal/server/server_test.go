@@ -7,11 +7,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/vndroid/vitrine/internal/archive"
 	"github.com/vndroid/vitrine/internal/config"
 	"github.com/vndroid/vitrine/internal/tree"
 	"github.com/vndroid/vitrine/web"
@@ -658,5 +661,45 @@ func TestFollowSymlinksServing(t *testing.T) {
 	}
 	if !strings.Contains(do(s, "GET", "/", "", nil).Body.String(), `href="/file-out"`) {
 		t.Error("followed link not listed")
+	}
+}
+
+// The page tells the visitor why there is no package.
+func TestDownloadErrors(t *testing.T) {
+	s, root := newTestServer(t, fixtureOpts{})
+	form := map[string]string{"Content-Type": "application/x-www-form-urlencoded"}
+	download := func(href string) (int, string) {
+		rec := do(s, "POST", "/", "action=download&as=x.tar&type=tar&baseHref=/&hrefs=&hrefs%5B0%5D="+url.QueryEscape(href), form)
+		var res struct{ Err string }
+		json.Unmarshal(rec.Body.Bytes(), &res)
+		return rec.Code, res.Err
+	}
+	if code, err := download("/a.txt"); code != http.StatusOK || err != "" {
+		t.Errorf("a file: %d %q", code, err)
+	}
+	// what is hidden must look like what is missing
+	for _, href := range []string{"/missing.txt", "/.secret"} {
+		if code, err := download(href); code != http.StatusOK || err != errFailed {
+			t.Errorf("%s: %d %q, want %s", href, code, err, errFailed)
+		}
+	}
+	if err := os.Mkdir(filepath.Join(root, "many"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for i := range archive.DefaultLimits.MaxFiles + 1 {
+		if err := os.WriteFile(filepath.Join(root, "many", strconv.Itoa(i)), nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if code, err := download("/many/"); code != http.StatusOK || err != errTooLarge {
+		t.Errorf("too many files: %d %q, want %s", code, err, errTooLarge)
+	}
+	release, ok := s.slots.Acquire(ClientID(netip.MustParseAddr("192.0.2.1")), 4, 1)
+	if !ok {
+		t.Fatal("no slot")
+	}
+	defer release()
+	if code, err := download("/a.txt"); code != http.StatusTooManyRequests || err != errBusy {
+		t.Errorf("a second download: %d %q, want 429 %s", code, err, errBusy)
 	}
 }

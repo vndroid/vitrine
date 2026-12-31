@@ -37,8 +37,12 @@ var DefaultLimits = Limits{
 	ScanDuration: 2 * time.Second,
 }
 
-// ErrRejected means the selection is invalid or exceeds the limits.
-var ErrRejected = errors.New("archive: selection rejected")
+var (
+	// ErrRejected means there is nothing in the selection to package.
+	ErrRejected = errors.New("archive: selection rejected")
+	// ErrTooLarge means the selection exceeds the limits.
+	ErrTooLarge = errors.New("archive: selection too large")
+)
 
 // Entry is a folder or file of a package.
 type Entry struct {
@@ -110,7 +114,10 @@ func Collect(tr *tree.Tree, baseHref string, hrefs []string, limits Limits) (*Pl
 		c.links = c.links[1:]
 		c.addEntry(l.real, l.archived, l.depth)
 	}
-	if c.aborted || len(c.plan.Entries) == 0 {
+	if c.aborted {
+		return nil, ErrTooLarge
+	}
+	if len(c.plan.Entries) == 0 {
 		return nil, ErrRejected
 	}
 	return &c.plan, nil

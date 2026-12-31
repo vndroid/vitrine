@@ -5,6 +5,7 @@ import location from '../core/location.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import base from '../view/base.js';
+import notification from '../view/notification.js';
 const {each, dom, asButton} = util;
 
 
@@ -18,6 +19,10 @@ const tpl =
         `<div id="download" class="tool">
             <img src="${resource.image('download')}" alt=""/>
         </div>`;
+const errors = {
+    ERR_BUSY: 'dlBusy',
+    ERR_TOO_LARGE: 'dlTooLarge'
+};
 let selectedItems = [];
 let $download;
 
@@ -56,7 +61,7 @@ const onClick = () => {
         query[`hrefs[${idx}]`] = item.absHref;
     });
 
-    server.formRequest(query);
+    server.formRequest(query, err => notification.tell(errors[err] || 'dlFailed'));
 };
 
 const init = () => {

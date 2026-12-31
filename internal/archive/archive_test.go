@@ -105,12 +105,12 @@ func TestCollectRejects(t *testing.T) {
 	}
 	limits := DefaultLimits
 	limits.MaxFiles = 2
-	if _, err := Collect(tr, "/", nil, limits); !errors.Is(err, ErrRejected) {
+	if _, err := Collect(tr, "/", nil, limits); !errors.Is(err, ErrTooLarge) {
 		t.Error("file limit not enforced")
 	}
 	limits = DefaultLimits
 	limits.MaxBytes = 100
-	if _, err := Collect(tr, "/", nil, limits); !errors.Is(err, ErrRejected) {
+	if _, err := Collect(tr, "/", nil, limits); !errors.Is(err, ErrTooLarge) {
 		t.Error("byte limit not enforced")
 	}
 }

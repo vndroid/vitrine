@@ -30,6 +30,7 @@ const (
 	errArcEncrypted = "ERR_AR_ENCRYPTED" // the names in an archive are encrypted
 	errFileChanged  = "ERR_FILE_CHANGED" // while its checksum was calculated
 	errPattern      = "ERR_PATTERN"      // a search that is too long or does not compile
+	errTooLarge     = "ERR_TOO_LARGE"    // a selection that exceeds the limits of a package
 )
 
 // apiError is sent as {"err": ..., "msg": ...} with status 200 like h5fs,

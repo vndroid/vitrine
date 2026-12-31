@@ -95,6 +95,9 @@
     "searchPart": "Die Suche wurde beendet, bevor alle Ordner durchsucht waren. Öffnen Sie einen Unterordner, um nur dort zu suchen.",
     "loadFailed": "Der aktuelle Inhalt konnte nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
     "patternInvalid": "Dieser Suchausdruck ist ungültig oder zu lang.",
+    "dlBusy": "Zu viele Downloads gleichzeitig. Versuche es noch einmal, wenn einer davon fertig ist.",
+    "dlTooLarge": "Die Auswahl ist zu groß für einen Download. Wähle weniger Dateien oder Ordner aus.",
+    "dlFailed": "Der Download konnte nicht gestartet werden.",
     "readmePart": "Nur der Anfang wird angezeigt. Zum Weiterlesen die Datei öffnen.",
 
     "arUnpacked": "Entpackte Größe",

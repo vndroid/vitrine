@@ -95,6 +95,9 @@
     "searchPart": "Wyszukiwanie zatrzymało się przed sprawdzeniem wszystkich folderów. Otwórz podfolder, aby szukać tylko w nim.",
     "loadFailed": "Nie udało się wczytać bieżącej zawartości. Odśwież stronę, aby spróbować ponownie.",
     "patternInvalid": "Ten wzorzec wyszukiwania jest nieprawidłowy lub zbyt długi.",
+    "dlBusy": "Zbyt wiele pobrań jednocześnie. Spróbuj ponownie, gdy jedno z nich się zakończy.",
+    "dlTooLarge": "Zaznaczenie jest zbyt duże na jedno pobranie. Zaznacz mniej plików lub folderów.",
+    "dlFailed": "Nie udało się rozpocząć pobierania.",
     "readmePart": "Wyświetlany jest tylko początek. Otwórz plik, aby przeczytać więcej.",
 
     "arUnpacked": "Rozmiar po rozpakowaniu",

@@ -95,6 +95,9 @@
     "searchPart": "Søket stoppet før alle mapper var gjennomsøkt. Åpne en undermappe for å søke bare der.",
     "loadFailed": "Det gjeldende innholdet kunne ikke lastes. Last inn siden på nytt for å prøve igjen.",
     "patternInvalid": "Dette søkemønsteret er ugyldig eller for langt.",
+    "dlBusy": "For mange nedlastinger samtidig. Prøv igjen når en av dem er ferdig.",
+    "dlTooLarge": "Utvalget er for stort for én nedlasting. Velg færre filer eller mapper.",
+    "dlFailed": "Nedlastingen kunne ikke startes.",
     "readmePart": "Bare begynnelsen vises. Åpne filen for å lese mer.",
 
     "arUnpacked": "Utpakket størrelse",

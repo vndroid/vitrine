@@ -10,4 +10,20 @@
     border-radius: 0 0 4px 4px;
     text-align: center;
     overflow: hidden;
+
+    &.message {
+        width: max-content;
+        max-width: ~"min(480px, 100% - 32px)";
+        margin-left: 0;
+        padding: 12px 20px;
+        box-sizing: border-box;
+        transform: translateX(-50%);
+        background: rgba(0,0,0,0.85);
+        cursor: pointer;
+
+        p {
+            margin: 0;
+            line-height: 1.5;
+        }
+    }
 }

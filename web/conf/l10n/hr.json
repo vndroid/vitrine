@@ -95,6 +95,9 @@
     "searchPart": "Pretraživanje je stalo prije nego što su pregledane sve mape. Otvorite podmapu da biste tražili samo u njoj.",
     "loadFailed": "Trenutačni sadržaj nije moguće učitati. Ponovno učitajte stranicu za novi pokušaj.",
     "patternInvalid": "Ovaj uzorak pretraživanja nije valjan ili je predug.",
+    "dlBusy": "Previše preuzimanja istovremeno. Pokušajte ponovno kada jedno od njih završi.",
+    "dlTooLarge": "Odabir je prevelik za jedno preuzimanje. Odaberite manje datoteka ili mapa.",
+    "dlFailed": "Preuzimanje se nije moglo pokrenuti.",
     "readmePart": "Prikazan je samo početak. Otvorite datoteku da biste pročitali više.",
 
     "arUnpacked": "Veličina nakon raspakiravanja",
