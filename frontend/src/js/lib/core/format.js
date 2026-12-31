@@ -89,10 +89,23 @@ const formatDate = (millis, format) => {
     return format;
 };
 
+// The length of a recording, "3:05" or "1:03:05". Not known for some streams.
+const formatDuration = seconds => {
+    if (!Number.isFinite(seconds) || seconds < 0) {
+        return '';
+    }
+    const total = Math.floor(seconds);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor(total / 60) % 60;
+    const s = formatNumber(total % 60, 2);
+    return h ? `${h}:${formatNumber(m, 2)}:${s}` : `${m}:${s}`;
+};
+
 
 export default {
     setDefaultMetric,
     formatSize,
     setDefaultDateFormat,
-    formatDate
+    formatDate,
+    formatDuration
 };

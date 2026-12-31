@@ -60,6 +60,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Tell in the preview when a file could not be loaded. Without a connection the text
   preview was empty, and a package or an archive "can't be read"; for a text file that
   was deleted it showed the error of the server as its content.
+- Show the length of an audio file with its hours (`1:05:00` was `5:00`), and no longer
+  30 minutes too much in time zones like the one of India.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.
