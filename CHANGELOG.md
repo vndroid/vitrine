@@ -15,6 +15,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   stop it.
 - Show all subfolders in the tree after a search. They were missing in folders that
   were not opened yet and in which the search had found two files.
+- Open the right folder if the address has a query or a fragment with a slash, like
+  `/docs/?ref=photos/2026`, or is written in another way, like `/%64ocs/`. The page
+  showed an empty folder, or even another one.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

@@ -15,7 +15,6 @@ const settings = Object.assign({
     unmanagedInNewWindow: true
 }, allsettings.view);
 const history = settings.fastBrowsing ? win.history : null;
-const reUriToPathname = /^.*:\/\/[^\/]*|[^\/]*$/g;
 const reForceEncoding = [
     [/\/+/g, '/'],
     [/ /g, '%20'],
@@ -39,6 +38,9 @@ const reForceEncoding = [
 ];
 
 
+const reNotPlain = /%[0-9a-f]{2}|[^\w.~\/-]/gi;
+const rePlain = /[\w.~-]/;
+
 let absHref = null;
 
 
@@ -48,30 +50,18 @@ const forceEncoding = href => {
     }, href);
 };
 
-const uriToPathname = uri => {
-    return uri.replace(reUriToPathname, '');
+// "%64" is the same as "d", and "%c3" as "%C3"
+const encodeChar = part => {
+    const code = part.length === 3 ? parseInt(part.slice(1), 16) : part.charCodeAt(0);
+    const char = String.fromCharCode(code);
+    return rePlain.test(char) ? char : '%' + code.toString(16).toUpperCase().padStart(2, '0');
 };
 
-const hrefsAreDecoded = (() => {
-    const testpathname = '/a b';
-    const a = doc.createElement('a');
-
-    a.href = testpathname;
-    return uriToPathname(a.href) === testpathname;
-})();
-
+// The folder of an address, written like the server does it: an address can be
+// written in many ways, but the items are looked up by their text.
 const encodedHref = href => {
-    const a = doc.createElement('a');
-    let location;
-
-    a.href = href;
-    location = uriToPathname(a.href);
-
-    if (hrefsAreDecoded) {
-        location = encodeURIComponent(location).replace(/%2F/ig, '/');
-    }
-
-    return forceEncoding(location);
+    const {pathname} = new win.URL(href, win.location.href);
+    return forceEncoding(pathname.replace(/[^\/]*$/, '').replace(reNotPlain, encodeChar));
 };
 
 const getDomain = () => doc.domain;

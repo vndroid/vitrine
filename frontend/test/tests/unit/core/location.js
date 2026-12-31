@@ -69,6 +69,34 @@ test('core.location tells the server which requests are visits', () => withServe
     assert.equal((await answer('/visit/', ['a'])).visit, false, 'automatic refresh');
 }));
 
+test('core.location finds the folder of every way to write its address', () => withServer(async answer => {
+    const origin = win.location.origin;
+    for (const [url, href] of [
+        ['/docs/', '/docs/'],
+        ['/docs/index.html', '/docs/'],
+        ['/docs/?ref=photos/2026', '/docs/'],
+        ['/docs/?a=http://x.example/y/z', '/docs/'],
+        ['/docs/#a/b', '/docs/'],
+        ['/%64oc%73/', '/docs/'],
+        ['//docs///sub/', '/docs/sub/'],
+        ['/a/../docs/', '/docs/'],
+        ['/%e6%96%87/', '/%E6%96%87/'],
+        ['/文/', '/%E6%96%87/'],
+        ['/%7Ea%2Db%5F%2e1/', '/~a-b_.1/'],
+        ['/a b%20c/', '/a%20b%20c/'],
+        ['/!$&\'()*+,:;=@[]|^`"<>{}/', '/%21%24%26%27%28%29%2A%2B%2C%3A%3B%3D%40%5B%5D%7C%5E%60%22%3C%3E%7B%7D/'],
+        ['/100%25%3f%23/', '/100%25%3F%23/'],
+        ['/%ff%2f/', '/%FF%2F/'] // no UTF-8, and a slash in a name
+    ]) {
+        location.setLocation('/');
+        location.setLocation(origin + url);
+        assert.equal(location.getAbsHref(), href, url);
+        assert.equal(win.location.pathname, href, 'also in the address bar');
+        assert.equal(Item.get(href), location.getItem());
+    }
+    await answer('/', []);
+}));
+
 test('model.item only takes a folder as fetched when the server says so', async () => {
     const {request} = server;
     const folder = Item.get('/many/');
