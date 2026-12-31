@@ -25,5 +25,14 @@ if (name === 'index') {
     throw new Error(`no-main-module: '${name}'`);
 }
 
-Promise.all([config._update(query), awaitReady().then(stylesheets.ready)])
+// Without the settings, for example while the server restarts, the list that came
+// with the page is shown, and they are asked for again.
+const loadConfig = (delay = 500) => config._update(query).catch(() => {
+    dom('html').addCls('no-config');
+    return new Promise(resolve => global.window.setTimeout(resolve, delay))
+        .then(() => loadConfig(Math.min(delay * 2, 15000)));
+});
+
+Promise.all([loadConfig(), awaitReady().then(stylesheets.ready)])
+    .then(() => dom('html').rmCls('no-config'))
     .then(() => mains[name]());
