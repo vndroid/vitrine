@@ -209,3 +209,12 @@ test('ext.preview-txt tells when a file could not be loaded', async () => {
     assert.equal(await open('', 200000, () => ({status: 502, responseText: '<h1>Bad Gateway</h1>'})), failed);
     assert.deepEqual(await open('', 0), {text: '', colored: false, isPart: false}, 'an empty file');
 });
+
+test('ext.preview-txt shows the text of Markdown that can\'t be rendered', async () => {
+    const {styles} = settings['preview-txt'];
+    const crafted = '>'.repeat(60000) + ' x';
+    styles['txt-yaml'] = 2;
+    assert.equal((await open('*Hello*', 7)).text.trim(), 'Hello');
+    assert.deepEqual(await open(crafted), {text: crafted, colored: false, isPart: false});
+    styles['txt-yaml'] = 3;
+});

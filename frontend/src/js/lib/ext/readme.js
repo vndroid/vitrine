@@ -32,6 +32,15 @@ let isVisible = true;
 // only this name, no other spelling
 const findReadme = folder => values(folder.content).find(item => item.label === 'README.md' && !item.isFolder());
 
+// null for a crafted file that is nested too deeply for the parser
+const tryToRender = content => {
+    try {
+        return render(content);
+    } catch {
+        return null;
+    }
+};
+
 const update = folder => {
     const item = folder && findReadme(folder);
     if (!item || !item.size) {
@@ -43,7 +52,9 @@ const update = folder => {
 
     const key = [item.absHref, item.time, item.size].join(' ');
     if (key === shownKey) {
-        $readme.show();
+        if (shown) {
+            $readme.show();
+        }
         return;
     }
     if (shown !== item) {
@@ -61,7 +72,13 @@ const update = folder => {
             update(null);
             return;
         }
-        $text[0].replaceChildren(render(content));
+        const nodes = tryToRender(content);
+        if (!nodes) {
+            shown = null; // but not its key: the next refresh would try it again
+            $readme.hide();
+            return;
+        }
+        $text[0].replaceChildren(nodes);
         $text.find('pre > code[class^="language-"]').each(el => {
             highlight(el, {language: el.className.slice('language-'.length)});
         });

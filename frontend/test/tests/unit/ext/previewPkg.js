@@ -22,6 +22,9 @@ await import('../../../../src/js/lib/ext/l10n.js');
 const {default: preview} = await import('../../../../src/js/lib/ext/preview/preview.js');
 await import('../../../../src/js/lib/ext/preview/preview-pkg.js');
 preview.register(['img-png'], async () => dom('<img/>'));
+preview.register(['x-broken'], async () => {
+    throw new Error('a mistake in a viewer');
+});
 const overlay = doc.getElementById('pv-overlay');
 
 const info = {
@@ -177,6 +180,13 @@ test('ext.preview-pkg offers the download of other files', async () => {
         assert.equal(text('#pv-content-unsupported p'), 'This file could not be loaded.', 'nobody knows whether it can be read');
         preview.exit();
     }
+});
+
+test('ext.preview does not wait for a viewer that failed', async () => {
+    await open(['a.x'], null, 'x-broken');
+    assert.equal(text('#pv-content-unsupported p'), 'The browser can\'t open this file.');
+    assert.ok(dom('#pv-spinner').isHidden());
+    preview.exit();
 });
 
 test('ext.preview-pkg asks a busy server again', async () => {

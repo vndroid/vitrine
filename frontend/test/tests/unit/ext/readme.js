@@ -151,3 +151,19 @@ test('ext.readme links to headings', () => withText({'/docs/README.md': {content
     assert.deepEqual(found, ['h2 How to: use it?', 'h2 配置', 'h3 Same']);
     assert.equal(win.location.hash, '');
 }));
+
+test('ext.readme leaves out a crafted file', () => withText({'/docs/README.md': {content: 'fine'}, '/crafted/README.md': {content: '>'.repeat(60000) + ' x'}}, async hrefs => {
+    event.pub('view.location.shown', folder(file('README.md')));
+    await wait();
+    assert.ok(isShown());
+    const crafted = folder({...file('README.md'), absHref: '/crafted/README.md'});
+    event.pub('view.location.shown', crafted);
+    await wait(200);
+    assert.equal(isShown(), false);
+    event.pub('location.refreshed', crafted);
+    await wait();
+    assert.deepEqual([isShown(), hrefs.length], [false, 2], 'not tried again with every refresh');
+    event.pub('view.location.shown', folder(file('README.md')));
+    await wait();
+    assert.ok(isShown());
+}));

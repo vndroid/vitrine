@@ -469,6 +469,8 @@ Session.prototype = {
                 showSpinner(true, item.thumbSquare || item.icon, 200);
                 return checkType(item).then(() => this.loadChecked(item));
             })
+            // a spinner without an end tells nothing
+            .catch(() => unsupported(item)) // eslint-disable-line no-use-before-define
             // delay for testing
             // .then(x => new Promise(resolve => setTimeout(() => resolve(x), 1000)))
             .then($content => {

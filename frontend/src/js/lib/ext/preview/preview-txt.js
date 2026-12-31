@@ -37,6 +37,16 @@ const updateGui = () => {
     ]);
 };
 
+// A crafted file can be nested too deeply for the parser.
+const canShowOpened = (el, content) => {
+    try {
+        showOpened(el, content);
+        return true;
+    } catch {
+        return false;
+    }
+};
+
 const render = (content, item) => {
     const style = settings.styles[item.type];
 
@@ -44,7 +54,9 @@ const render = (content, item) => {
         return dom(preTpl).text(content);
     } else if (style === 2) {
         const $div = dom(divTpl).addCls('markdown');
-        showOpened($div[0], content);
+        if (!canShowOpened($div[0], content)) {
+            return dom(preTpl).text(content);
+        }
         $div.find('pre > code[class*="language-"]').each(el => {
             if (el.textContent.length <= maxHighlightLength) {
                 highlight(el, {language: (/language-(\S+)/).exec(el.className)[1]});

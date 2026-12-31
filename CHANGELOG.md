@@ -68,6 +68,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   It was shown as "empty".
 - Ask again for the language of the page if the request for it failed. The page stayed
   English until it was loaded again.
+- Show the text of a Markdown file that can't be rendered, for example with thousands of
+  nested quotes, instead of a spinner without an end.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.
