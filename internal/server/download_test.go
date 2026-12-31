@@ -83,14 +83,18 @@ func TestDownloadFailures(t *testing.T) {
 
 func TestPackageName(t *testing.T) {
 	for in, want := range map[string]string{
-		"photos":                 "photos.tar",
-		"a/b\\c":                 "a_b_c.tar",
-		" .hidden. ":             "hidden.tar",
-		"x‮gnp.exe":              "xgnp.exe.tar",
-		"":                       "package.tar",
-		"already.TAR":            "already.TAR",
-		"bad\xff\x00name":        "badname.tar",
-		strings.Repeat("é", 300): strings.Repeat("é", 200) + ".tar",
+		"photos":          "photos.tar",
+		"a/b\\c":          "a_b_c.tar",
+		" .hidden. ":      "hidden.tar",
+		"x‮gnp.exe":       "xgnp.exe.tar",
+		"":                "package.tar",
+		"already.TAR":     "already.TAR",
+		"bad\xff\x00name": "badname.tar",
+		// the end of a long name is cut off, not the extension
+		strings.Repeat("é", 300):          strings.Repeat("é", 196) + ".tar",
+		strings.Repeat("a", 198) + ".tar": strings.Repeat("a", 196) + ".tar",
+		strings.Repeat("a", 196) + ".TAR": strings.Repeat("a", 196) + ".TAR",
+		".tar":                            "tar.tar",
 	} {
 		if got := packageName(in, ".tar"); got != want {
 			t.Errorf("packageName(%q) = %q, want %q", in, got, want)

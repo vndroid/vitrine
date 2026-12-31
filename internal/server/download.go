@@ -133,17 +133,24 @@ func (s *Server) onDownload(w http.ResponseWriter, r *http.Request, p params) {
 // packageName cleans the requested name and makes sure it has the
 // extension of the package type.
 func packageName(as, ext string) string {
-	name := sanitizeFilename(as, "package")
-	if !strings.HasSuffix(strings.ToLower(name), ext) {
-		name += ext
+	name := cleanFilename(as)
+	if i := len(name) - len(ext); i >= 0 && strings.EqualFold(name[i:], ext) {
+		name, ext = name[:i], name[i:]
 	}
-	return name
+	name = cutFilename(name, maxFilename-len(ext))
+	if name == "" {
+		name = "package"
+	}
+	return name + ext
 }
 
-// sanitizeFilename cleans an untrusted file name like h5fs: invalid
-// UTF-8, control and format characters (e.g. RTL overrides) are removed,
-// path separators replaced, dots and spaces trimmed, the length limited.
-func sanitizeFilename(name, fallback string) string {
+// maxFilename is the most characters a download is named with.
+const maxFilename = 200
+
+// cleanFilename cleans an untrusted file name like h5fs: invalid UTF-8,
+// control and format characters (e.g. RTL overrides) are removed, path
+// separators replaced, dots and spaces trimmed.
+func cleanFilename(name string) string {
 	name = strings.ToValidUTF8(name, "")
 	name = strings.Map(func(r rune) rune {
 		switch {
@@ -155,14 +162,14 @@ func sanitizeFilename(name, fallback string) string {
 		}
 		return r
 	}, name)
-	name = strings.Trim(name, " .\t")
-	if utf8.RuneCountInString(name) > 200 {
-		name = string([]rune(name)[:200])
+	return strings.Trim(name, " .\t")
+}
+
+func cutFilename(name string, maxRunes int) string {
+	if utf8.RuneCountInString(name) <= maxRunes {
+		return name
 	}
-	if name == "" {
-		return fallback
-	}
-	return name
+	return string([]rune(name)[:maxRunes])
 }
 
 var asciiUnsafe = regexp.MustCompile(`[^\x20-\x7E]|["\\%;]`)
@@ -170,7 +177,10 @@ var asciiUnsafe = regexp.MustCompile(`[^\x20-\x7E]|["\\%;]`)
 // contentDisposition builds an attachment header with a plain ASCII
 // fallback and the UTF-8 name (RFC 6266/5987).
 func contentDisposition(name string) string {
-	name = sanitizeFilename(name, "download")
+	name = cutFilename(cleanFilename(name), maxFilename)
+	if name == "" {
+		name = "download"
+	}
 	ascii := asciiUnsafe.ReplaceAllString(name, "_")
 	return `attachment; filename="` + ascii + `"; filename*=UTF-8''` + tree.RawURLEncode(name)
 }
