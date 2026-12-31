@@ -48,6 +48,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   one calculation.
 - Ask again for thumbnails if the connection is lost for a moment. They were missing
   until the page was loaded again.
+- Show new folders in the tree after a refresh, and remove deleted ones. It only
+  changed when another folder was opened.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

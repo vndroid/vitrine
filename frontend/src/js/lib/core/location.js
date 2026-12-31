@@ -70,6 +70,27 @@ const getAbsHref = () => absHref;
 const getItem = () => Item.get(absHref);
 const isCurrent = item => item.absHref === absHref;
 
+// Takes over the answer of the server: the content of a folder, and of those
+// above it.
+const updateItems = (folder, jsonItems) => {
+    const found = {};
+    const listed = {[folder.absHref]: true};
+
+    each(jsonItems, jsonItem => {
+        const {absHref: href} = Item.get(jsonItem);
+        found[href] = true;
+        listed[href] = listed[href] || jsonItem.fetched;
+    });
+
+    for (let item = folder; item; item = item.parent) {
+        each(listed[item.absHref] ? item.content : null, e => {
+            if (!found[e.absHref]) {
+                Item.remove(e.absHref);
+            }
+        });
+    }
+};
+
 // A visit is counted by the server if the analytics are switched on there; an
 // automatic refresh is none.
 // Resolves to whether the folder is shown and no later request for it was sent.
@@ -89,18 +110,7 @@ const load = isVisit => {
         // without a list, everything that is known stays
         item.isOutdated = !json || !Array.isArray(json.items);
         if (!item.isOutdated) {
-            const found = {};
-
-            each(json.items, jsonItem => {
-                const e = Item.get(jsonItem);
-                found[e.absHref] = true;
-            });
-
-            each(item.content, e => {
-                if (!found[e.absHref]) {
-                    Item.remove(e.absHref);
-                }
-            });
+            updateItems(item, json.items);
             item.isLoaded = true;
         }
 

@@ -4,7 +4,7 @@ import location from '../core/location.js';
 import resource from '../core/resource.js';
 import allsettings from '../core/settings.js';
 import store from '../core/store.js';
-const {each, dom, cmp, naturalCmp, asButton, hasFocus, focus} = util;
+const {each, filter, map, dom, cmp, naturalCmp, asButton, hasFocus, focus} = util;
 
 
 
@@ -48,6 +48,26 @@ const setState = (item, state) => {
         .children()[0].setAttribute('aria-expanded', state === 'open');
 };
 
+// the state of the indicator
+const treeState = (item, subLen) => {
+    if (item.isManaged && !item.isContentFetched) {
+        return {true: 'closed', false: 'none'}[item.hasSubfolders] || 'unknown';
+    }
+    return subLen && item._treeState || 'none';
+};
+
+// What the tree shows, as a text. Whether a folder is open does not matter.
+const foldersOf = root => {
+    const list = item => {
+        const subfolders = item.isContentFetched ? filter(item.content, e => e.isFolder()) : [];
+        const state = subfolders.length ? 'some' : treeState(item, 0);
+        return [item.absHref, item.isManaged, state, map(subfolders, list)];
+    };
+    return JSON.stringify(list(root));
+};
+
+let shown = null; // the root and its folders
+
 const onIndicatorClick = ev => {
     const item = closestItem(ev.target);
 
@@ -59,6 +79,7 @@ const onIndicatorClick = ev => {
             const hadFocus = hasFocus(item._$tree[0]);
             item._treeState = 'open';
             update(item); // eslint-disable-line no-use-before-define
+            shown.folders = foldersOf(shown.root);
             if (hadFocus) {
                 // without subfolders there is no arrow any more
                 focus(item._$tree.find('[role="button"], a')[0]);
@@ -81,14 +102,6 @@ const cmpItems = (item1, item2) => {
     }
 
     return settings.naturalSort ? naturalCmp(val1, val2) : cmp(val1, val2);
-};
-
-// the state of the indicator
-const treeState = (item, subLen) => {
-    if (item.isManaged && !item.isContentFetched) {
-        return {true: 'closed', false: 'none'}[item.hasSubfolders] || 'unknown';
-    }
-    return subLen && item._treeState || 'none';
 };
 
 const update = item => {
@@ -155,16 +168,53 @@ const updateSettings = () => {
     }
 };
 
+const render = root => {
+    shown = {root, folders: foldersOf(root)};
+    dom('#tree').clr().app(dom('<div role="list"></div>').app(update(root)));
+};
+
 const onLocationChanged = item => {
     fetchTree(item).then(root => {
         const hadFocus = hasFocus(dom('#tree')[0]);
-        dom('#tree').clr().app(dom('<div role="list"></div>').app(update(root)));
+        render(root);
         updateSettings();
         if (hadFocus) {
             // the current folder can be one of those that are left out
             focus(dom('#tree .active > a')[0] || dom('#tree a')[0]);
         }
     });
+};
+
+// Focuses the link or the arrow that took the place of an old one.
+const focusSame = (tree, old) => {
+    const item = closestItem(old);
+    const row = item && item._$tree[0];
+    const control = row && tree.contains(row) && row.querySelector(old.localName === 'a' ? 'a' : '[role="button"], a');
+    focus(control || dom('#tree .active > a')[0]);
+};
+
+// Folders came or went. The scroll position and the focus stay.
+const onLocationRefreshed = folder => {
+    if (!shown) {
+        return;
+    }
+    if (foldersOf(shown.root) === shown.folders) {
+        return;
+    }
+    // the first subfolder is shown like those of a folder that is opened
+    for (let item = folder; item; item = item.parent) {
+        if (item._treeState === 'none') {
+            item._treeState = 'open';
+        }
+    }
+    const tree = dom('#tree')[0];
+    const {scrollTop} = tree;
+    const active = hasFocus(tree) ? global.window.document.activeElement : null;
+    render(shown.root);
+    tree.scrollTop = scrollTop;
+    if (active) {
+        focusSame(tree, active);
+    }
 };
 
 const init = () => {
@@ -196,6 +246,7 @@ const init = () => {
     updateSettings();
 
     event.sub('location.changed', onLocationChanged);
+    event.sub('location.refreshed', onLocationRefreshed);
 };
 
 init();

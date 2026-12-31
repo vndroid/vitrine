@@ -103,6 +103,20 @@ test('core.location keeps what it knows without a listing', () => withServer(asy
     assert.deepEqual([names(folder), Item.get(folder).isOutdated], ['', false], 'an empty folder is an answer');
 }));
 
+test('core.location updates the folders above, too', () => withServer(async answer => {
+    const folder = (href, fetched) => ({href, time: 1, size: null, managed: true, fetched});
+    const answerWith = (...folders) => answer('/up/sub/', null, {items: folders});
+    location.setLocation('/up/sub/');
+    await answerWith(folder('/up/', true), folder('/up/sub/', true), folder('/up/other/', false), folder('/up/sub/x/', false));
+    assert.deepEqual([names('/up/'), names('/up/sub/')], ['sub,other', 'x']);
+    location.refresh();
+    await answerWith(folder('/up/', true), folder('/up/sub/', true), folder('/up/new/', false));
+    assert.deepEqual([names('/up/'), names('/up/sub/')], ['sub,new', '']);
+    location.refresh();
+    await answerWith(folder('/up/', false), folder('/up/sub/', true));
+    assert.equal(names('/up/'), 'sub,new', 'not without its content in the answer');
+}));
+
 test('core.location shows that it is loading only while it is', () => withServer(async answer => {
     const {set} = notification;
     let shown = null;

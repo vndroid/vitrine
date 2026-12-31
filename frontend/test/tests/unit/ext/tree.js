@@ -23,6 +23,31 @@ const checkKeyboard = async (el, state) => {
     assert.ok(!old.isConnected && doc.activeElement.closest('#tree'), 'the tree is new, but keeps the focus');
 };
 
+// folders that come and go with a refresh
+const checkRefresh = async (el, state, folder) => {
+    const refresh = async () => {
+        event.pub('location.refreshed', Item.get('/tree/'));
+        await wait();
+    };
+    const row = el('no');
+    const tree = doc.getElementById('tree');
+    await refresh();
+    assert.equal(el('no'), row, 'nothing has changed, the rows stay');
+
+    row.querySelector('a').focus();
+    tree.scrollTop = 7;
+    Item.get(folder('/tree/new/'));
+    Item.get(folder('/tree/no/', {sub: true})); // has a subfolder now
+    Item.remove('/tree/page/');
+    await refresh();
+    assert.equal(state('new'), 'unknown');
+    assert.equal(state('no'), 'closed');
+    assert.equal(el('page'), undefined);
+    assert.equal(state('yes'), 'closed', 'as the visitor left it');
+    assert.equal(tree.scrollTop, 7);
+    assert.ok(el('no') !== row && doc.activeElement === el('no').querySelector('a'), 'the focus stays in its row');
+};
+
 test('ext.tree shows an arrow for folders with subfolders', async () => {
     const {tree, rootHref} = settings;
     const {request} = server;
@@ -67,6 +92,8 @@ test('ext.tree shows an arrow for folders with subfolders', async () => {
     assert.equal(state('a'), 'none');
     await checkKeyboard(el, state);
     assert.deepEqual(requests, ['/tree/yes/', '/tree/maybe/'], 'each folder is fetched once');
+
+    await checkRefresh(el, state, folder);
 
     Object.assign(settings, {tree, rootHref});
     server.request = request;
