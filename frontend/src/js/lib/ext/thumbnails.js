@@ -5,7 +5,7 @@ import allsettings from '../core/settings.js';
 import store from '../core/store.js';
 import base from '../view/base.js';
 import view from '../view/view.js';
-const {each, map, includes} = util;
+const {each, map, includes, isStr} = util;
 
 
 const win = global.window;
@@ -89,7 +89,11 @@ const missingVariants = item => {
     return neededVariants().filter(variant => !item[variant.key] && !(done && done.has(variant)));
 };
 
-const requestQueue = queued => {
+// No connection, or the error page of a proxy: neither thumbs nor an error of
+// the API.
+const isLost = json => !json || !json.thumbs && !isStr(json.err);
+
+const requestQueue = (queued, retryDelay = 1000) => {
     // drop requests for items that left the view while waiting to be sent
     const isShown = req => shown.has(req.item);
     each(queued.filter(req => !isShown(req)), req => requested.get(req.item).delete(req.variant));
@@ -111,6 +115,13 @@ const requestQueue = queued => {
         if (json && json.err === 'ERR_BUSY') {
             // all of them left the view meanwhile
             return requestQueue(reqs);
+        }
+        if (isLost(json)) {
+            // the others go on meanwhile
+            win.setTimeout(() => {
+                requestChain = requestChain.then(() => requestQueue(reqs, Math.min(retryDelay * 2, 30000)));
+            }, retryDelay);
+            return null;
         }
         const srcs = json && json.thumbs || [];
         each(srcs.length ? reqs.slice(0, srcs.length) : reqs, (req, idx) => {

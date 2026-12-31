@@ -91,3 +91,17 @@ test('ext.thumbnails stops when the folder is left', () => withPhotos(['a', 'b']
     await settle();
     assert.equal(shown(), 'a,b');
 }));
+
+test('ext.thumbnails tries it again without a connection', () => withPhotos(['a', 'b', 'c', 'd'], (asked, n) => {
+    const lost = [{err: new SyntaxError('no JSON'), txt: ''}, null, {err: new SyntaxError('no JSON'), txt: '<h1>Bad Gateway</h1>'}];
+    return n <= 9 && asked.includes('a') ? lost[n % 3] : all(asked);
+}, ({requests, waits, shown}) => {
+    assert.equal(shown(), 'a,b,c,d');
+    assert.equal(requests.slice(0, 2).join(' '), 'a,b,c d', 'the others do not wait for it');
+    assert.ok(waits[0] === 1000 && waits.every((ms, i) => i === 0 || ms === Math.min(2 * waits[i - 1], 30000)), 'less and less often: ' + waits);
+}));
+
+test('ext.thumbnails does not ask again after an error of the server', () => withPhotos(['a'], () => ({err: 'ERR_DISABLED', msg: 'x'}), ({requests, shown}) => {
+    assert.equal(shown(), '');
+    assert.equal(requests.length, 1);
+}));

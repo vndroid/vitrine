@@ -46,6 +46,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   held up the page for minutes. The missing sizes come with the next refresh. The page
   itself no longer waits for them, and visitors who come at the same time share
   one calculation.
+- Ask again for thumbnails if the connection is lost for a moment. They were missing
+  until the page was loaded again.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.
