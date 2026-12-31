@@ -164,14 +164,18 @@ const setLocation = (newAbsHref, keepBrowserUrl) => {
     }
 };
 
+// A new tab, a new window or a download: up to the browser.
+const isModified = ev => ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey;
+
 const setLink = ($el, item) => {
     $el.attr('href', item.absHref);
 
     if (history && item.isFolder() && item.isManaged) {
         $el.on('click', ev => {
-            setLocation(item.absHref);
-            ev.preventDefault();
-            return false;
+            if (!isModified(ev)) {
+                setLocation(item.absHref);
+                ev.preventDefault();
+            }
         });
     }
 

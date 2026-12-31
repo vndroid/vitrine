@@ -1,6 +1,7 @@
 import scar from 'scar';
 import config from '../../../../src/js/lib/config.js';
 import server from '../../../../src/js/lib/server.js';
+import util from '../../../../src/js/lib/util/index.js';
 
 const {test, assert} = scar;
 const win = global.window;
@@ -197,6 +198,29 @@ test('model.item only takes a folder as fetched when the server says so', async 
     server.request = request;
     Item.remove('/many/');
 });
+
+test('core.location leaves clicks with a modifier to the browser', () => withServer(async answer => {
+    const folder = Item.get({href: '/linked/', time: 1, size: null, managed: true, fetched: false});
+    const $link = util.dom('<a></a>').appTo('body');
+    location.setLink($link, folder);
+    let isPrevented = null;
+    $link.on('click', ev => {
+        isPrevented = ev.defaultPrevented;
+        ev.preventDefault(); // jsdom can't open it
+    });
+    const click = more => {
+        $link[0].dispatchEvent(new win.MouseEvent('click', {bubbles: true, cancelable: true, ...more}));
+        return isPrevented;
+    };
+    for (const key of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey']) {
+        assert.equal(click({[key]: true}), false, key);
+    }
+    assert.notEqual(location.getAbsHref(), '/linked/');
+    assert.equal(click({}), true);
+    await answer('/linked/', []);
+    assert.equal(changed.join(), '/linked/');
+    $link.rm();
+}));
 
 // uses the location with the configuration from above
 await import('../ext/previewHistory.js');
