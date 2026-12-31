@@ -38,6 +38,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   were selected, and downloaded.
 - Show the plain list, and try again, if the page can't get its settings when it is
   opened, for example while the server restarts. It stayed blank.
+- Refuse a configuration file with only `null` in it, like other files with a
+  mistake. A translation like this in `l10n/` ended the program, also while it was
+  running.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

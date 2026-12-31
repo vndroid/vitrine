@@ -143,6 +143,9 @@ func (c *Config) load() (*snapshot, error) {
 		if err := decode(raw, &override); err != nil {
 			return nil, fmt.Errorf("options.json: %w", err)
 		}
+		if override == nil { // "null"
+			return nil, errors.New("options.json: object expected")
+		}
 		merge(s.options, override)
 	}
 	if p, ok := s.options["passhash"].(string); ok {
@@ -518,6 +521,9 @@ func loadL10n(src layered) (map[string]map[string]any, map[string]string, error)
 		var t map[string]any
 		if err := decode(raw, &t); err != nil {
 			return nil, nil, fmt.Errorf("l10n/%s: %w", name, err)
+		}
+		if t == nil { // "null"
+			return nil, nil, fmt.Errorf("l10n/%s: object expected", name)
 		}
 		t["isoCode"] = code
 		all[code] = t

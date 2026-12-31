@@ -364,3 +364,30 @@ func TestViewRulesRequireAnArrayOfStrings(t *testing.T) {
 		t.Fatalf("explicit empty lists must work, reload returned %v", err)
 	}
 }
+
+// "null" is valid JSON. A running server keeps the settings it has.
+func TestNullIsRefused(t *testing.T) {
+	for _, name := range []string{"options.json", "types.json", "l10n/de.json"} {
+		dir := t.TempDir()
+		c, err := Load(dir, web.Conf())
+		if err != nil {
+			t.Fatal(err)
+		}
+		file := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, []byte("null"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Load(dir, web.Conf()); err == nil || !strings.Contains(err.Error(), name) {
+			t.Errorf("%s: loaded, error %v", name, err)
+		}
+		if err := c.Reload(); err == nil {
+			t.Errorf("%s: reloaded", name)
+		}
+		if _, ok := c.L10n("de"); !ok || len(c.Types()) == 0 || !c.Bool("sort.enabled", false) {
+			t.Errorf("%s: the settings are gone", name)
+		}
+	}
+}
