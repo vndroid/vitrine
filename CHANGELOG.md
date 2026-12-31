@@ -76,6 +76,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   subfolders can't be read. It was missing.
 - Keep `.tar` and `.zip` at the end of long names. A package of a folder with about 200
   characters in its name was saved without them.
+- Stay logged in to the admin page of one instance when you log in to another one on the
+  same host, with another port or base path. They used the same cookie.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

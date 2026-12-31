@@ -2,14 +2,17 @@ package auth
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
+	"net"
 	"net/http"
 	"sync"
 	"time"
 )
 
-// CookieName is the session cookie.
-const CookieName = "vitrine_session"
+// cookieName is the session cookie, see Sessions.cookieName.
+const cookieName = "vitrine_session"
 
 const (
 	sessionIdle   = 2 * time.Hour
@@ -27,19 +30,34 @@ type session struct {
 // Sessions keeps the admin sessions in memory; a restart logs admins out.
 // Only logged in admins have a session.
 type Sessions struct {
+	basePath string
+
 	mu  sync.Mutex
 	ids map[string]*session
 	now func() time.Time
 }
 
-// NewSessions creates an empty session store.
-func NewSessions() *Sessions {
-	return &Sessions{ids: map[string]*session{}, now: time.Now}
+// NewSessions creates an empty session store for the server at a base path
+// ("" for the root).
+func NewSessions(basePath string) *Sessions {
+	return &Sessions{basePath: basePath, ids: map[string]*session{}, now: time.Now}
+}
+
+// cookieName returns the name of the cookie for the server that the browser
+// sees. Browsers send a cookie to all ports of a host, so with one name for all
+// a login to one instance would end the session of another one there.
+func (s *Sessions) cookieName(r *http.Request) string {
+	_, port, _ := net.SplitHostPort(r.Host) // "" for the default port
+	if port == "" && s.basePath == "" {
+		return cookieName
+	}
+	sum := sha256.Sum256([]byte(port + " " + s.basePath))
+	return cookieName + "_" + hex.EncodeToString(sum[:4])
 }
 
 // IsAdmin reports whether the request carries a valid admin session.
 func (s *Sessions) IsAdmin(r *http.Request, credentialVersion uint64) bool {
-	c, err := r.Cookie(CookieName)
+	c, err := r.Cookie(s.cookieName(r))
 	if err != nil {
 		return false
 	}
@@ -75,7 +93,7 @@ func (s *Sessions) Login(w http.ResponseWriter, r *http.Request, secure bool, cr
 	s.mu.Unlock()
 
 	http.SetCookie(w, &http.Cookie{
-		Name: CookieName, Value: id, Path: "/",
+		Name: s.cookieName(r), Value: id, Path: "/",
 		HttpOnly: true, Secure: secure, SameSite: http.SameSiteLaxMode,
 	})
 	return nil
@@ -85,7 +103,7 @@ func (s *Sessions) Login(w http.ResponseWriter, r *http.Request, secure bool, cr
 func (s *Sessions) Logout(w http.ResponseWriter, r *http.Request, secure bool) {
 	s.Drop(r)
 	http.SetCookie(w, &http.Cookie{
-		Name: CookieName, Value: "", Path: "/", MaxAge: -1,
+		Name: s.cookieName(r), Value: "", Path: "/", MaxAge: -1,
 		HttpOnly: true, Secure: secure, SameSite: http.SameSiteLaxMode,
 	})
 }
@@ -93,7 +111,7 @@ func (s *Sessions) Logout(w http.ResponseWriter, r *http.Request, secure bool) {
 // Drop ends the session of the request server side, without touching the
 // cookie.
 func (s *Sessions) Drop(r *http.Request) {
-	if c, err := r.Cookie(CookieName); err == nil {
+	if c, err := r.Cookie(s.cookieName(r)); err == nil {
 		s.mu.Lock()
 		delete(s.ids, c.Value)
 		s.mu.Unlock()

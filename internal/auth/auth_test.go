@@ -123,7 +123,7 @@ func TestThrottle(t *testing.T) {
 
 func TestSessions(t *testing.T) {
 	now := time.Unix(1000, 0)
-	s := NewSessions()
+	s := NewSessions("")
 	s.now = func() time.Time { return now }
 
 	rec := httptest.NewRecorder()
@@ -140,7 +140,7 @@ func TestSessions(t *testing.T) {
 		t.Fatal("session not recognized")
 	}
 	forged := httptest.NewRequest("GET", "/", nil)
-	forged.AddCookie(&http.Cookie{Name: CookieName, Value: "guess"})
+	forged.AddCookie(&http.Cookie{Name: cookieName, Value: "guess"})
 	if s.IsAdmin(forged, 0) {
 		t.Fatal("unknown session accepted")
 	}
@@ -158,5 +158,53 @@ func TestSessions(t *testing.T) {
 	s.Logout(rec, req, false)
 	if s.IsAdmin(req, 0) || rec.Result().Cookies()[0].MaxAge >= 0 {
 		t.Fatal("logout must end the session and clear the cookie")
+	}
+}
+
+// Browsers send the cookies of a host to all of its ports and paths.
+func TestSessionsOfTwoInstances(t *testing.T) {
+	type instance struct {
+		*Sessions
+		url string
+	}
+	instances := []instance{
+		{NewSessions(""), "http://nas.example/"},
+		{NewSessions(""), "http://nas.example:8080/"},
+		{NewSessions(""), "http://nas.example:8081/"},
+		{NewSessions("/files"), "http://nas.example/files/"},
+		{NewSessions("/files"), "http://nas.example:8080/files/"},
+	}
+	jar := map[string]*http.Cookie{}
+	request := func(url string) *http.Request {
+		r := httptest.NewRequest("POST", url, nil)
+		for _, c := range jar {
+			r.AddCookie(c)
+		}
+		return r
+	}
+	for _, in := range instances {
+		rec := httptest.NewRecorder()
+		if err := in.Login(rec, request(in.url), false, 0); err != nil {
+			t.Fatal(err)
+		}
+		c := rec.Result().Cookies()[0]
+		jar[c.Name] = c
+	}
+	for _, in := range instances {
+		if !in.IsAdmin(request(in.url), 0) {
+			t.Errorf("%s: logged out by the login of another instance", in.url)
+		}
+	}
+	if jar["vitrine_session"] == nil {
+		t.Error("the name for the usual address has changed")
+	}
+	rec := httptest.NewRecorder()
+	instances[1].Logout(rec, request(instances[1].url), false)
+	c := rec.Result().Cookies()[0]
+	delete(jar, c.Name)
+	for i, in := range instances {
+		if in.IsAdmin(request(in.url), 0) != (i != 1) {
+			t.Errorf("%s: wrong state after a logout from %s", in.url, instances[1].url)
+		}
 	}
 }

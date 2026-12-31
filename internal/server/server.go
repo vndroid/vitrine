@@ -134,7 +134,7 @@ func New(o Options) *Server {
 		poweredBy:     poweredBy(o.Version),
 		trusted:       o.TrustedProxies,
 		log:           o.Logger,
-		sessions:      auth.NewSessions(),
+		sessions:      auth.NewSessions(o.Tree.Base()),
 		throttle:      auth.NewThrottle(),
 		loginSlots:    archive.NewSlots(),
 		slots:         archive.NewSlots(),
