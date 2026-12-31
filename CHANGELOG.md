@@ -4,6 +4,15 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
+## Unreleased
+
+- Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
+  addresses that are written without markup in Markdown. Names with an underscore in
+  the last two parts, like `www.my_site.com`, are no longer turned into links.
+- Update the packages that only build the frontend, among them `glob` 15.0.20 and
+  `minimatch` 11.0.31. It fixes patterns that take very long (GHSA-p9q2-3w37-w9wr),
+  which vitrine was not affected by.
+
 ## 0.9.4 - 2026-12-27
 
 - Show the country of the visitor in the access log, if a trusted proxy like
