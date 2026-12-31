@@ -55,6 +55,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Keep the order that a visitor chose if the default is descending
   (`sort.reverse`). An ascending order was turned around by every refresh and in
   every folder. A changed default now also reaches visitors who never chose an order.
+- Answer `/-/ready` with 200 when several probes come at the same moment. All but the
+  first one got a 503, as if the shared directory were gone.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

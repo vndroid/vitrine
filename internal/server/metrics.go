@@ -313,8 +313,7 @@ func (s *Server) writeThumbnails(out *metrics.Writer) {
 
 func (s *Server) writeState(out *metrics.Writer) {
 	out.Gauge("vitrine_share_accessible", "1 if the shared folder can be read, like "+ReadyPath+".")
-	// while another request checks the folder, its last state counts
-	out.Value(boolValue(s.isReady() || s.readyState.Load() == readyYes))
+	out.Value(boolValue(s.isReady()))
 	loaded, ok := s.cfg.LastLoad()
 	out.Gauge("vitrine_config_last_reload_successful", "0 if the changed configuration has an error and the previous one is still used.")
 	out.Value(boolValue(ok))

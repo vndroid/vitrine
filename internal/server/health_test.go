@@ -8,6 +8,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -94,8 +95,12 @@ func TestReadyWithBlockedFolder(t *testing.T) {
 	if time.Since(start) > 2*time.Second {
 		t.Error("the probe was not bounded by the timeout")
 	}
+	start = time.Now()
 	if rec := do(s, "GET", "/-/ready", "", nil); rec.Code != 503 {
 		t.Errorf("second probe = %d", rec.Code)
+	}
+	if took := time.Since(start); took > 40*time.Millisecond {
+		t.Errorf("the second probe waited %v for a check that is late already", took)
 	}
 	mu.Lock()
 	if calls != 1 {
@@ -115,6 +120,37 @@ func TestReadyWithBlockedFolder(t *testing.T) {
 	s.rootCheck = func() error { return errors.New("input/output error") }
 	if rec := do(s, "GET", "/-/ready", "", nil); rec.Code != 503 {
 		t.Errorf("failing check = %d", rec.Code)
+	}
+}
+
+// Probes of several programs can come at the same moment.
+func TestReadyForSimultaneousProbes(t *testing.T) {
+	s, _ := newTestServer(t, fixtureOpts{})
+	var calls atomic.Int32
+	s.rootCheck = func() error {
+		calls.Add(1)
+		time.Sleep(50 * time.Millisecond)
+		return nil
+	}
+	m := s.NewMetrics()
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			if rec := do(s, "GET", "/-/ready", "", nil); rec.Code != 200 {
+				t.Errorf("ready = %d", rec.Code)
+			}
+		})
+		wg.Go(func() {
+			rec := httptest.NewRecorder()
+			m.ServeHTTP(rec, httptest.NewRequest("GET", "/metrics", nil))
+			if !strings.Contains(rec.Body.String(), "\nvitrine_share_accessible 1\n") {
+				t.Error("the metrics say that the folder is not accessible")
+			}
+		})
+	}
+	wg.Wait()
+	if n := calls.Load(); n == 0 || n > 4 {
+		t.Errorf("%d checks for 16 probes", n)
 	}
 }
 

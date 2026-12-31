@@ -338,12 +338,6 @@ func TestMetricsOfTheState(t *testing.T) {
 	if at, _ := s.cfg.LastLoad(); !at.After(loaded) {
 		t.Error("the time of the configuration did not change")
 	}
-	// a check that another request started does not count as a failure
-	s.readyBusy.Store(true)
-	defer s.readyBusy.Store(false)
-	if share, _ := state(); share != 1 {
-		t.Error("a running check counts as no access")
-	}
 }
 
 // The middleware must not hide what the handlers need of the connection.

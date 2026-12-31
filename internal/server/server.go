@@ -93,10 +93,11 @@ type Server struct {
 	commands  atomic.Pointer[map[string]bool]
 	// proxyWarning logs once that proxy headers come without a trusted proxy
 	proxyWarning sync.Once
-	// rootCheck tests that the shared folder is accessible; readyBusy is
-	// set while a check runs, readyState remembers the last answer
+	// rootCheck tests that the shared folder is accessible; readyCheck is
+	// the check that is running, readyState remembers the last answer
 	rootCheck  func() error
-	readyBusy  atomic.Bool
+	readyMu    sync.Mutex
+	readyCheck *readyCheck
 	readyState atomic.Int32
 	sessions   *auth.Sessions
 	throttle   *auth.Throttle

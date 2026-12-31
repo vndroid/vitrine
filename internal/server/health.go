@@ -44,33 +44,52 @@ func (s *Server) checkRoot() error {
 	return nil
 }
 
+// readyCheck is a check of the shared folder that is running.
+type readyCheck struct {
+	started time.Time
+	done    chan struct{}
+	err     error // when done
+}
+
 // isReady reports whether the shared folder is accessible. Only one check
-// runs at a time, so a blocked mount can't pile up goroutines: while a
-// check is still running the answer is "not ready". Changes of the state
-// are logged, the probes themselves are not.
+// runs at a time, so a blocked mount can't pile up goroutines: probes that
+// come meanwhile wait for its result, but not longer than the first one.
+// Changes of the state are logged, the probes themselves are not.
 func (s *Server) isReady() bool {
-	ok := false
-	if s.readyBusy.CompareAndSwap(false, true) {
-		done := make(chan error, 1)
-		go func() {
-			err := s.checkRoot()
-			s.readyBusy.Store(false)
-			done <- err
-		}()
-		select {
-		case err := <-done:
-			ok = err == nil
-			if err != nil {
-				s.noteReady(readyNo, err)
-			}
-		case <-time.After(readyTimeout):
-			s.noteReady(readyNo, os.ErrDeadlineExceeded)
+	check := s.startReadyCheck()
+	timer := time.NewTimer(readyTimeout - time.Since(check.started))
+	defer timer.Stop()
+	select {
+	case <-check.done:
+		if check.err != nil {
+			s.noteReady(readyNo, check.err)
+			return false
 		}
-	}
-	if ok {
 		s.noteReady(readyYes, nil)
+		return true
+	case <-timer.C:
+		s.noteReady(readyNo, os.ErrDeadlineExceeded)
+		return false
 	}
-	return ok
+}
+
+// startReadyCheck returns the check that is running, or a new one.
+func (s *Server) startReadyCheck() *readyCheck {
+	s.readyMu.Lock()
+	defer s.readyMu.Unlock()
+	if s.readyCheck != nil {
+		return s.readyCheck
+	}
+	check := &readyCheck{started: time.Now(), done: make(chan struct{})}
+	s.readyCheck = check
+	go func() {
+		check.err = s.checkRoot()
+		s.readyMu.Lock()
+		s.readyCheck = nil
+		s.readyMu.Unlock()
+		close(check.done)
+	}()
+	return check
 }
 
 func (s *Server) noteReady(state int32, err error) {
