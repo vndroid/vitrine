@@ -13,6 +13,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Do not play a file whose preview was closed, or left for the next file, before it
   was loaded. The sound started afterwards, and there was no player on the page to
   stop it.
+- Show all subfolders in the tree after a search. They were missing in folders that
+  were not opened yet and in which the search had found two files.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

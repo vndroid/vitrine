@@ -69,22 +69,34 @@ test('core.location tells the server which requests are visits', () => withServe
     assert.equal((await answer('/visit/', ['a'])).visit, false, 'automatic refresh');
 }));
 
-test('model.item does not count all the files of a folder for each of them', () => {
+test('model.item only takes a folder as fetched when the server says so', async () => {
+    const {request} = server;
     const folder = Item.get('/many/');
     let counted = 0;
     folder.content = new Proxy(folder.content, {ownKeys(content) {
         counted += 1;
         return Reflect.ownKeys(content);
     }});
-    Item.get('/many/0');
-    assert.equal(folder.isContentFetched, undefined, 'one file can come from a search');
-    for (let i = 1; i < 20; i += 1) {
-        Item.get('/many/' + i);
+    for (let i = 0; i < 20; i += 1) {
+        Item.get('/many/' + i); // these can come from a search
     }
-    assert.equal(folder.isContentFetched, true);
-    assert.equal(counted, 2);
+    assert.ok(!folder.isContentFetched);
+    assert.equal(counted, 0, 'to look at all of them for each takes seconds in large folders');
+
+    server.request = async () => null;
+    await folder.fetchContent();
+    assert.ok(!folder.isContentFetched, 'no answer');
+    server.request = async () => ({items: [{href: '/many/', managed: true, fetched: true}, {href: '/many/sub/', managed: true, fetched: false}]});
+    await folder.fetchContent();
+    assert.deepEqual([folder.isContentFetched, folder.getSubfolders().map(item => item.label)], [true, ['sub']]);
+    server.request = request;
     Item.remove('/many/');
 });
+
+// uses the location with the configuration from above
+await import('../ext/previewHistory.js');
+await import('../ext/checksumList.js');
+await import('../ext/subtitles.js');
 
 // uses the location with the configuration from above
 await import('../ext/previewHistory.js');

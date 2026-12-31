@@ -50,6 +50,8 @@ const setFolder = (item, {managed, fetched, sub}) => {
     if (managed) {
         item.isManaged = true;
     }
+    // Only the server knows. Some of its content can be there already, from a
+    // search or because it is on the way to another folder.
     if (fetched) {
         item.isContentFetched = true;
     }
@@ -109,7 +111,7 @@ const fetchContent = absHref => {
             resolve(item);
         } else {
             server.request({action: 'get', items: {href: item.absHref, what: 1}}).then(response => {
-                if (response.items) {
+                if (response && response.items) {
                     each(response.items, jsonItem => {
                         getItem(jsonItem);
                     });
@@ -142,10 +144,6 @@ const Item = absHref => {
     if (split.parent) {
         inst.parent = getItem(split.parent);
         inst.parent.content[inst.absHref] = inst;
-        // counted until it is known: once per item takes seconds in large folders
-        if (!inst.parent.isContentFetched && keys(inst.parent.content).length > 1) {
-            inst.parent.isContentFetched = true;
-        }
     }
 
     return inst;
