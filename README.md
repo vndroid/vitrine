@@ -509,7 +509,9 @@ documented). A config directory may include:
   ```
 
 - `types.json`: Replaces the default file-type definitions.
-- `l10n/<code>.json`: Adds or overrides individual language translations.
+- `l10n/<code>.json`: Adds a language, or replaces the translation of an
+  existing one. This does not work for English (`en.json`), whose texts are
+  built into the page.
 - `ext/`: Static files referenced by the `resources` option (extra scripts and
   stylesheets).
 
@@ -958,7 +960,10 @@ minutes), files in `ext/`, and the shared files themselves are not versioned.
 
 The interface is available in 35 languages. Each one has its own file,
 [`web/conf/l10n/<code>.json`](web/conf/l10n). English (`en.json`) is the
-reference: a text missing from another file is shown in English.
+reference: a text missing from another file is shown in English. The page has
+the English texts built in, from
+[`frontend/src/js/lib/ext/l10n.js`](frontend/src/js/lib/ext/l10n.js), so change
+them in both files.
 
 **Native speakers wanted:** in every language except English and Chinese, the
 package details (`pkg...`), the message for files the browser can't open
