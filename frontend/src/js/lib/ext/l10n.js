@@ -203,18 +203,42 @@ const update = lang => {
     });
 };
 
+// Resolves to null without an answer.
 const loadLanguage = isoCode => {
     if (loaded[isoCode]) {
         return Promise.resolve(loaded[isoCode]);
     }
 
     return server.request({action: 'get', l10n: [isoCode]}).then(response => {
+        // an error of the API is an answer: the option can be off
+        if (!response || !response.l10n && !isStr(response.err)) {
+            return null;
+        }
         loaded[isoCode] = Object.assign({},
             defaultTranslations,
             response.l10n && response.l10n[isoCode],
             {isoCode}
         );
         return loaded[isoCode];
+    });
+};
+
+let wanted = null; // the code of the language, also while it is loading
+let retryTimer = null;
+
+// Until the texts are there, the page keeps the ones it has.
+const showLanguage = (isoCode, retryDelay = 1000) => {
+    wanted = isoCode;
+    win.clearTimeout(retryTimer);
+    loadLanguage(isoCode).then(lang => {
+        if (wanted !== isoCode) {
+            return; // another one was chosen meanwhile
+        }
+        update(lang);
+        if (!lang) {
+            win.clearTimeout(retryTimer);
+            retryTimer = win.setTimeout(() => showLanguage(isoCode, Math.min(retryDelay * 2, 30000)), retryDelay);
+        }
     });
 };
 
@@ -249,7 +273,7 @@ const localize = (languages, isoCode, useBrowserLang) => {
         isoCode = 'en';
     }
 
-    loadLanguage(isoCode).then(update);
+    showLanguage(isoCode);
 };
 
 const initLangSelector = languages => {

@@ -83,3 +83,62 @@ test('ext.l10n finds the translation for the language of the browser', async () 
     event.pub('view.changed', [], []);
     await wait(5);
 });
+
+// Runs a test with a server that answers when it is told to. The waiting time
+// between two tries passes at once and is noted.
+const withServer = async fn => {
+    const {request} = server;
+    const {setTimeout: original} = win;
+    const stored = store.get('ext/l10n');
+    const open = [];
+    const waits = [];
+    const answer = async (code, response) => {
+        const idx = open.findIndex(({l10n}) => l10n.join() === code);
+        open.splice(idx, 1)[0].resolve(response);
+        await wait(5);
+    };
+    const choose = code => {
+        store.put('ext/l10n', code);
+        event.pub('view.changed', [], []);
+        return wait(5);
+    };
+    server.request = ({l10n}) => new Promise(resolve => open.push({l10n, resolve}));
+    win.setTimeout = (cb, ms) => {
+        waits.push(ms);
+        return Reflect.apply(original, win, [cb, 0]);
+    };
+    win.document.body.innerHTML = '<p class="l10n-name"></p>';
+    const state = () => [root.lang, win.document.querySelector('p').textContent].join();
+    try {
+        await fn({open, waits, answer, choose, state});
+    } finally {
+        win.setTimeout = original;
+        server.request = request;
+        win.document.body.innerHTML = '';
+        await choose(stored);
+    }
+};
+
+test('ext.l10n asks again for a language without an answer', () => withServer(async ({open, waits, answer, choose, state}) => {
+    const codes = {hu: 'magyar', lv: 'latviešu', ro: 'română'};
+    const texts = code => ({l10n: {[code]: {name: 'name ' + code}}});
+    Object.assign(langs, codes);
+    await choose('en');
+    await choose('hu');
+    await answer('hu', {err: new SyntaxError('no JSON'), txt: ''});
+    assert.equal(state(), 'en,Name', 'not English with the name of another language');
+    await answer('hu', null);
+    await answer('hu', texts('hu'));
+    assert.equal(state(), 'hu,name hu');
+    assert.deepEqual([waits, open.length], [[1000, 2000], 0]);
+
+    choose('lv');
+    await choose('hu');
+    await answer('lv', texts('lv'));
+    assert.equal(state(), 'hu,name hu', 'the last choice wins, not the last answer');
+
+    await choose('ro');
+    await answer('ro', {err: 'ERR_DISABLED', msg: 'l10n disabled'});
+    assert.deepEqual([state(), waits.length, open.length], ['ro,Name', 2, 0], 'an error of the API is an answer');
+    Object.keys(codes).forEach(key => Reflect.deleteProperty(langs, key));
+}));

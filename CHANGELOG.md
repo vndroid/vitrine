@@ -66,6 +66,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   path and the list, and in a new window with Shift. It was opened in the same tab.
 - Tell that a folder is no longer available if it was deleted while the page was open.
   It was shown as "empty".
+- Ask again for the language of the page if the request for it failed. The page stayed
+  English until it was loaded again.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.
