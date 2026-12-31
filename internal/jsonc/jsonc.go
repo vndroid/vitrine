@@ -11,9 +11,7 @@ import (
 
 // Strip blanks out the comments of commented JSON: comment characters
 // become spaces and line breaks are kept, so byte offsets, lines and
-// columns of the result are those of the source. It follows the h5fs
-// implementation, so config files are read exactly as before: a quote
-// preceded by a backslash does not toggle the string state.
+// columns of the result are those of the source.
 func Strip(src []byte) []byte {
 	const (
 		none = iota
@@ -36,17 +34,14 @@ func Strip(src []byte) []byte {
 		if i+1 < len(src) {
 			next = src[i+1]
 		}
-		var prev byte
-		if i > 0 {
-			prev = src[i-1]
-		}
-
-		if comment == none && c == '"' && prev != '\\' {
-			inString = !inString
-		}
 
 		switch {
+		case inString && c == '\\':
+			i++ // an escaped quote does not end the string, one after "\\" does
 		case inString:
+			inString = c != '"'
+		case comment == none && c == '"':
+			inString = true
 		case comment == none && c == '/' && next == '/':
 			comment = single
 			blank(i)

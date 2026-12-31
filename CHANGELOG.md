@@ -78,6 +78,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   characters in its name was saved without them.
 - Stay logged in to the admin page of one instance when you log in to another one on the
   same host, with another port or base path. They used the same cookie.
+- Read configuration files with a comment behind a text that ends with a backslash
+  (`"x\\" // ...`). They were refused although they are valid.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.
