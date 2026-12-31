@@ -93,6 +93,7 @@
     "imgSmall": "Questo file contiene solo una piccola immagine della fotocamera.",
     "txtPart": "Viene mostrato solo l'inizio di questo file. Scaricarlo per leggerlo tutto.",
     "searchPart": "La ricerca si è fermata prima di aver esaminato tutte le cartelle. Aprire una sottocartella per cercare solo lì.",
+    "loadFailed": "Impossibile caricare il contenuto attuale. Ricarica la pagina per riprovare.",
     "readmePart": "Viene mostrato solo l'inizio. Aprire il file per leggere di più.",
 
     "arUnpacked": "Dimensione estratta",

@@ -93,6 +93,7 @@
     "imgSmall": "Ez a fájl csak egy kis képet tartalmaz a fényképezőgépből.",
     "txtPart": "Csak a fájl eleje látható. A teljes tartalomhoz töltse le.",
     "searchPart": "A keresés leállt, mielőtt minden mappát átnézett volna. Nyisson meg egy almappát, hogy csak ott keressen.",
+    "loadFailed": "Az aktuális tartalmat nem sikerült betölteni. Az újrapróbálkozáshoz töltse újra az oldalt.",
     "readmePart": "Csak az eleje látható. A folytatáshoz nyissa meg a fájlt.",
 
     "arUnpacked": "Kicsomagolt méret",

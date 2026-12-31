@@ -93,6 +93,7 @@
     "imgSmall": "Ten plik zawiera tylko mały obraz z aparatu.",
     "txtPart": "Wyświetlany jest tylko początek tego pliku. Pobierz go, aby przeczytać całość.",
     "searchPart": "Wyszukiwanie zatrzymało się przed sprawdzeniem wszystkich folderów. Otwórz podfolder, aby szukać tylko w nim.",
+    "loadFailed": "Nie udało się wczytać bieżącej zawartości. Odśwież stronę, aby spróbować ponownie.",
     "readmePart": "Wyświetlany jest tylko początek. Otwórz plik, aby przeczytać więcej.",
 
     "arUnpacked": "Rozmiar po rozpakowaniu",

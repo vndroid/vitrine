@@ -37,9 +37,10 @@ test('view keeps the focus in the list when its row goes', () => {
     view.setLocation(folder);
     const link = idx => items[idx].$view.find('a')[0];
     link(1).focus();
-    event.pub('location.refreshed', folder, [], [items[0]]);
+    const refresh = list => event.pub('location.refreshed', Object.assign(folder, {content: list}));
+    refresh(items.slice(1));
     assert.equal(doc.activeElement, link(1), 'another row went');
-    event.pub('location.refreshed', folder, [], [items[1]]);
+    refresh(items.slice(2));
     assert.equal(doc.activeElement, content);
     doc.activeElement.blur();
     view.setLocation(folder);
@@ -52,7 +53,11 @@ test('view keeps the visible rows in place while others come and go', () => with
     const items = [...'cdefghij'].map(get);
     const folder = {content: items};
     const place = label => rows().find(el => el._item.label === label).getBoundingClientRect().top;
-    const refresh = (added, removed) => event.pub('location.refreshed', folder, added.map(get), removed.map(get));
+    const refresh = (added, removed) => {
+        const gone = removed.map(get);
+        folder.content = folder.content.filter(item => !gone.includes(item)).concat(added.map(get));
+        event.pub('location.refreshed', folder);
+    };
     view.setLocation(folder);
 
     refresh(['b'], []);

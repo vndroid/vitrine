@@ -14,7 +14,7 @@ const el = base.$content[0].querySelector('#content-readme');
 const text = el.querySelector('.markdown');
 const isShown = () => !el.classList.contains('hidden');
 const wait = (ms = 10) => new Promise(resolve => setTimeout(resolve, ms));
-const file = (label, time = 1, size = 10) => ({label, time, size, absHref: '/docs/' + label, isFolder: () => false});
+const file = (label, time = 1, size = 10) => ({label, time, size, absHref: '/docs/' + label, isFolder: () => false, isCurrentParentFolder: () => false});
 const folder = (...items) => ({content: Object.fromEntries(items.map(item => [item.absHref, item]))});
 
 // Runs a test with a server that has one text for every address.

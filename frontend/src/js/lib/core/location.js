@@ -6,7 +6,7 @@ import notification from '../view/notification.js';
 // Item and location import each other; keep cross-module access inside functions.
 import Item from '../model/item.js';
 
-const {each, values, difference} = util;
+const {each} = util;
 
 const win = global.window;
 const doc = win.document;
@@ -42,6 +42,7 @@ const reNotPlain = /%[0-9a-f]{2}|[^\w.~\/-]/gi;
 const rePlain = /[\w.~-]/;
 
 let absHref = null;
+const lastRequests = {}; // the number of the last request for each folder
 
 
 const forceEncoding = href => {
@@ -71,13 +72,23 @@ const isCurrent = item => item.absHref === absHref;
 
 // A visit is counted by the server if the analytics are switched on there; an
 // automatic refresh is none.
+// Resolves to whether the folder is shown and no later request for it was sent.
 const load = isVisit => {
     // another folder may be shown when the answer comes
     const href = absHref;
+    const number = (lastRequests[href] || 0) + 1;
+    lastRequests[href] = number;
+
     return server.request({action: 'get', items: {href, what: 1}, visit: !!isVisit}).then(json => {
+        // answers can come in another order, this one can be older
+        if (lastRequests[href] !== number) {
+            return false;
+        }
         const item = Item.get(href);
 
-        if (json) {
+        // without a list, everything that is known stays
+        item.isOutdated = !json || !Array.isArray(json.items);
+        if (!item.isOutdated) {
             const found = {};
 
             each(json.items, jsonItem => {
@@ -90,29 +101,21 @@ const load = isVisit => {
                     Item.remove(e.absHref);
                 }
             });
+            item.isLoaded = true;
         }
 
-        return item;
+        return isCurrent(item);
     });
 };
 
 const refresh = isVisit => {
-    const item = getItem();
-    const oldItems = values(item.content);
-
     event.pub('location.beforeRefresh');
 
-    load(isVisit === true).then(() => {
-        // the folder was left while loading: its changes would land in
-        // the view of another folder
-        if (!isCurrent(item)) {
-            return;
+    load(isVisit === true).then(isWanted => {
+        // the changes of another folder would land in the view of this one
+        if (isWanted) {
+            event.pub('location.refreshed', getItem());
         }
-        const newItems = values(item.content);
-        const added = difference(newItems, oldItems);
-        const removed = difference(oldItems, newItems);
-
-        event.pub('location.refreshed', item, added, removed);
     });
 };
 
@@ -135,18 +138,18 @@ const setLocation = (newAbsHref, keepBrowserUrl) => {
 
     const item = getItem();
     if (item.isLoaded) {
+        notification.set(); // the folder before can still be loading
+        item.isOutdated = false; // the answer will tell
         event.pub('location.changed', item);
         refresh(true);
     } else {
         notification.set('loading...');
-        load(true).then(() => {
-            item.isLoaded = true;
+        load(true).then(isWanted => {
             // a later location wins, even if this folder answered last
-            if (!isCurrent(item)) {
-                return;
+            if (isWanted) {
+                notification.set();
+                event.pub('location.changed', getItem());
             }
-            notification.set();
-            event.pub('location.changed', item);
         });
     }
 };

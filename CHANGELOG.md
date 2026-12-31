@@ -18,6 +18,13 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Open the right folder if the address has a query or a fragment with a slash, like
   `/docs/?ref=photos/2026`, or is written in another way, like `/%64ocs/`. The page
   showed an empty folder, or even another one.
+- Keep the list, and say so, if a folder can't be loaded again. It was shown as
+  empty when there was no connection, or an error page of a proxy.
+- Show the new size, time, and thumbnail of a changed file when its folder is
+  opened again, and with `autorefresh`. Until now this took a reload of the page.
+- Ignore an answer that comes after a later one for the same folder. It brought back
+  an older list, and new files could be listed twice. "Loading..." and "no match" do
+  not stay on the page of another folder any more either.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

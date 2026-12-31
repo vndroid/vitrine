@@ -15,23 +15,28 @@ Object.assign(config, {
 const {default: event} = await import('../../../../src/js/lib/core/event.js');
 const {default: location} = await import('../../../../src/js/lib/core/location.js');
 const {default: Item} = await import('../../../../src/js/lib/model/item.js');
+const {default: notification} = await import('../../../../src/js/lib/view/notification.js');
 
 const changed = [];
 const refreshed = [];
 event.sub('location.changed', item => changed.push(item.absHref));
-event.sub('location.refreshed', (item, added, removed) => refreshed.push([item.absHref, added.length, removed.length].join()));
+event.sub('location.refreshed', item => refreshed.push([item.absHref, item.isOutdated].join()));
 
 // Runs a test with a server that answers when it is told to.
 const withServer = async fn => {
     const {request} = server;
     const open = [];
+    // the listing of a folder, or an answer without one
+    const listing = (href, names, more) => names ? {items: names.map(name => ({href: href + name, time: 1, size: 1})), ...more} : more;
     server.request = query => new Promise(resolve => open.push({query, resolve}));
     changed.length = 0;
     refreshed.length = 0;
-    const answer = async (href, names, more = {}) => {
-        const idx = open.findIndex(({query}) => query.items.href === href);
-        const [{query, resolve}] = open.splice(idx, 1);
-        resolve({items: names.map(name => ({href: href + name, time: 1, size: 1})), ...more});
+    // the oldest request for the folder, or the last one
+    const answer = async (href, names, {isLast = false, ...more} = {}) => {
+        const requests = open.filter(({query}) => query.items.href === href);
+        const {query, resolve} = requests[isLast ? requests.length - 1 : 0];
+        open.splice(open.findIndex(e => e.query === query), 1);
+        resolve(listing(href, names, more));
         await new Promise(done => setTimeout(done));
         return query;
     };
@@ -55,18 +60,65 @@ test('core.location keeps a late answer in its folder', () => withServer(async a
 
     location.refresh();
     await answer('/quick/', ['c', 'd']);
-    assert.equal(refreshed.join(), '/quick/,0,0', 'nothing is added again');
+    assert.equal(refreshed.join(), '/quick/,false');
 }));
 
-test('core.location tells the server which requests are visits', () => withServer(async answer => {
-    location.setLocation('/visit/');
-    assert.equal((await answer('/visit/', ['a'])).visit, true, 'a folder for the first time');
-    location.setLocation('/other/');
-    await answer('/other/', []);
-    location.setLocation('/visit/');
-    assert.equal((await answer('/visit/', ['a'])).visit, true, 'and again, it is shown from the memory');
+test('core.location ignores an answer when there was a later request for the folder', () => withServer(async answer => {
+    location.setLocation('/twice/');
+    location.setLocation('/between/');
+    await answer('/between/', []);
+    location.setLocation('/twice/');
+    await answer('/twice/', ['current.txt'], {isLast: true});
+    assert.equal(names('/twice/'), 'current.txt');
+    await answer('/twice/', ['earlier.txt']);
+    assert.equal(names('/twice/'), 'current.txt', 'the first answer is older');
+    assert.equal(changed.join(), '/between/,/twice/', 'and changes nothing on the screen');
+
     location.refresh();
-    assert.equal((await answer('/visit/', ['a'])).visit, false, 'automatic refresh');
+    location.refresh();
+    await answer('/twice/', ['a']);
+    assert.deepEqual([names('/twice/'), refreshed.length], ['current.txt', 0]);
+    await answer('/twice/', ['b']);
+    assert.deepEqual([names('/twice/'), refreshed.length], ['b', 1]);
+}));
+
+test('core.location keeps what it knows without a listing', () => withServer(async answer => {
+    const folder = '/failing/';
+    location.setLocation(folder);
+    await answer(folder, null, {err: new SyntaxError('no JSON'), txt: '<h1>Bad Gateway</h1>'});
+    assert.equal(changed.join(), folder, 'the folder is shown');
+    assert.deepEqual([Item.get(folder).isOutdated, !!Item.get(folder).isLoaded], [true, false]);
+
+    location.setLocation(folder);
+    await answer(folder, ['photo.txt']);
+    assert.deepEqual([Item.get(folder).isOutdated, Item.get(folder).isLoaded], [false, true], 'the next try');
+    for (const more of [{err: 'ERR_FAILED'}, {items: null}, {items: {}}]) {
+        location.refresh();
+        await answer(folder, null, more);
+        assert.deepEqual([names(folder), Item.get(folder).isOutdated], ['photo.txt', true]);
+    }
+    assert.equal(refreshed.length, 3, 'the next automatic refresh waits for this');
+    location.refresh();
+    await answer(folder, []);
+    assert.deepEqual([names(folder), Item.get(folder).isOutdated], ['', false], 'an empty folder is an answer');
+}));
+
+test('core.location shows that it is loading only while it is', () => withServer(async answer => {
+    const {set} = notification;
+    let shown = null;
+    notification.set = text => {
+        shown = text;
+    };
+    location.setLocation('/known/');
+    assert.equal(shown, 'loading...');
+    await answer('/known/', []);
+    assert.equal(shown, undefined);
+    location.setLocation('/slow/');
+    assert.equal(shown, 'loading...');
+    location.setLocation('/known/');
+    assert.equal(shown, undefined, 'it is shown from the memory');
+    await answer('/slow/', []);
+    notification.set = set;
 }));
 
 test('core.location finds the folder of every way to write its address', () => withServer(async answer => {
@@ -97,6 +149,17 @@ test('core.location finds the folder of every way to write its address', () => w
     await answer('/', []);
 }));
 
+test('core.location tells the server which requests are visits', () => withServer(async answer => {
+    location.setLocation('/visit/');
+    assert.equal((await answer('/visit/', ['a'])).visit, true, 'a folder for the first time');
+    location.setLocation('/other/');
+    await answer('/other/', []);
+    location.setLocation('/visit/');
+    assert.equal((await answer('/visit/', ['a'])).visit, true, 'and again, it is shown from the memory');
+    location.refresh();
+    assert.equal((await answer('/visit/', ['a'])).visit, false, 'automatic refresh');
+}));
+
 test('model.item only takes a folder as fetched when the server says so', async () => {
     const {request} = server;
     const folder = Item.get('/many/');
@@ -120,11 +183,6 @@ test('model.item only takes a folder as fetched when the server says so', async 
     server.request = request;
     Item.remove('/many/');
 });
-
-// uses the location with the configuration from above
-await import('../ext/previewHistory.js');
-await import('../ext/checksumList.js');
-await import('../ext/subtitles.js');
 
 // uses the location with the configuration from above
 await import('../ext/previewHistory.js');

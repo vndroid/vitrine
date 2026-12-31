@@ -93,6 +93,7 @@
     "imgSmall": "Den här filen har bara en liten bild från kameran.",
     "txtPart": "Endast början av den här filen visas. Ladda ner den för att läsa allt.",
     "searchPart": "Sökningen avbröts innan alla mappar hade genomsökts. Öppna en undermapp för att bara söka där.",
+    "loadFailed": "Det aktuella innehållet kunde inte läsas in. Läs in sidan igen för att försöka på nytt.",
     "readmePart": "Endast början visas. Öppna filen för att läsa mer.",
 
     "arUnpacked": "Uppackad storlek",

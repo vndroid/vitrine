@@ -7,7 +7,7 @@ import store from '../core/store.js';
 import allsettings from '../core/settings.js';
 import announce from './announce.js';
 import base from './base.js';
-const {each, map, includes, intersection, dom, hasFocus, focus} = util;
+const {each, map, filter, includes, difference, intersection, dom, hasFocus, focus} = util;
 
 
 const modes = ['details', 'grid', 'icons'];
@@ -233,13 +233,21 @@ const onFocus = ev => {
     }
 };
 
+// What can change while the row is shown, and what the row shows of it.
+const setDetails = (el, {time, size}) => {
+    const $el = dom(el);
+    $el.find('.date').attr('data-time', time).text(format.formatDate(time));
+    $el.find('.size').attr('data-bytes', size).text(format.formatSize(size));
+    el._details = {time, size};
+};
+
+const hasOldDetails = ({_item, _details}) => _item.time !== _details.time || _item.size !== _details.size;
+
 const createHtml = item => {
     const $html = dom(itemTpl);
     const $a = $html.find('a');
     const $iconImg = $html.find('.icon img');
     const $label = $html.find('.label');
-    const $date = $html.find('.date');
-    const $size = $html.find('.size');
 
     $html
         .addCls(item.isFolder() ? 'folder' : 'file')
@@ -249,8 +257,7 @@ const createHtml = item => {
     location.setLink($a, item);
 
     $label.text(item.label).attr('title', item.label);
-    $date.attr('data-time', item.time).text(format.formatDate(item.time));
-    $size.attr('data-bytes', item.size).text(format.formatSize(item.size));
+    setDetails($html[0], item);
     item.icon = resource.icon(item.type);
 
     if (item.isFolder() && !item.isManaged) {
@@ -277,10 +284,12 @@ const createHtml = item => {
     return $html;
 };
 
+let hint = '';
+
 const checkHint = () => {
     const hasNoItems = $items.find('.item').length === $items.find('.folder-parent').length;
 
-    if (hasNoItems) {
+    if (hasNoItems && hint) {
         $hint.show();
     } else {
         $hint.hide();
@@ -333,19 +342,46 @@ const changeItems = (add, remove) => keepFocus(() => {
     event.pub('view.changed', add, remove);
 });
 
+let shownNote = '';
+
 // A line of text above the items, for as long as these are shown. It is
 // translated with them (view.changed).
 const setNote = (l10nKey = '') => {
+    shownNote = l10nKey;
     if (l10nKey) {
-        $note.rmCls().addCls('l10n-' + l10nKey).show();
+        $note.cls('l10n-' + l10nKey);
     } else {
         $note.hide();
     }
 };
 
+// The text in the place of the items if there are none; '' if a note tells why.
 const setHint = l10nKey => {
-    $hint.rmCls().addCls('l10n-' + l10nKey);
+    hint = l10nKey;
+    if (l10nKey) {
+        $hint.cls('l10n-' + l10nKey); // only this one: every class sets the text
+    }
     checkHint();
+};
+
+// Without an answer of the server nobody knows whether the folder is empty.
+const noteOf = folder => folder.isOutdated ? 'loadFailed' : '';
+const hintOf = folder => folder.isOutdated ? '' : 'empty';
+
+const itemsOf = folder => {
+    const items = [];
+
+    if (folder.parent && !settings.hideParentFolder) {
+        items.push(folder.parent);
+    }
+
+    each(folder.content, child => {
+        if (!(child.isFolder() && settings.hideFolders)) {
+            items.push(child);
+        }
+    });
+
+    return items;
 };
 
 let isFirst = true;
@@ -355,25 +391,15 @@ const onLocationChanged = item => {
         item = location.getItem();
     }
 
-    const items = [];
+    const items = itemsOf(item);
 
-    if (item.parent && !settings.hideParentFolder) {
-        items.push(item.parent);
-    }
-
-    each(item.content, child => {
-        if (!(child.isFolder() && settings.hideFolders)) {
-            items.push(child);
-        }
-    });
-
-    setHint('empty');
-    setNote();
+    setHint(hintOf(item));
+    setNote(noteOf(item));
     setItems(items);
     showsLocation = true;
     // the first folder comes with the page, its title is read
     if (!isFirst) {
-        announce.announceItems(items, item.label);
+        announce.announceItems(items, item.label, noteOf(item));
     }
     isFirst = false;
     event.pub('view.location.shown', item);
@@ -422,24 +448,40 @@ const keepPosition = (removed, change) => {
     }
 };
 
-const onLocationRefreshed = (item, added, removed) => {
+// Makes the rows fit the folder again. They are compared with what it holds now,
+// not with what it held before the refresh: a search and the tree find new
+// items as well, and what has a row must not get another one.
+const onLocationRefreshed = folder => {
     // the location's content is up to date and shown when the results close
     if (!showsLocation) {
         return;
     }
-    const add = [];
+    const rows = $items.find('.item');
+    const shown = map(rows, el => el._item);
+    const items = itemsOf(folder);
+    const added = difference(items, shown);
+    const removed = difference(shown, items);
+    const changed = filter(rows, hasOldDetails);
+    const note = noteOf(folder);
+    const isNewNote = note !== shownNote;
 
-    each(added, child => {
-        if (!(child.isFolder() && settings.hideFolders)) {
-            add.push(child);
-        }
-    });
+    const change = () => {
+        setHint(hintOf(folder));
+        setNote(note);
+        each(changed, el => setDetails(el, el._item));
+        changeItems(added, removed); // sorts them, too
+    };
 
-    setHint('empty');
-    if (add.length || removed.length) {
-        keepPosition(removed, () => changeItems(add, removed));
+    if (added.length || removed.length || changed.length || isNewNote) {
+        keepPosition(removed, change);
     } else {
-        changeItems(add, removed);
+        change();
+    }
+    if (changed.length) {
+        event.pub('view.items.updated', map(changed, el => el._item));
+    }
+    if (note && isNewNote) {
+        announce.announceItems(items, '', note);
     }
 };
 

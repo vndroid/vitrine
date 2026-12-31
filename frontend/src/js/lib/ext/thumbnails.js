@@ -29,6 +29,8 @@ const landscape = {ratio: 4 / 3, key: 'thumbRational', selector: '.icon.landscap
 const shown = new Set();
 // item -> Set of variants already requested, so each thumb is asked for once
 const requested = new WeakMap();
+// item -> the version of the file that its thumbs belong to
+const versions = new WeakMap();
 let queue = [];
 let flushTimeoutId = null;
 let requestChain = Promise.resolve();
@@ -61,6 +63,27 @@ const setThumb = (item, variant, src) => {
     item.$view.find(variant.selector).addCls('thumb').attr('src', src);
 };
 
+// There is no thumb for the new version of a file: shows the icon again.
+const removeOldThumb = (item, variant) => {
+    const $img = item.$view.find(variant.selector);
+    if ($img.hasCls('thumb')) {
+        $img.rmCls('thumb').attr('src', item.icon);
+    }
+};
+
+// Forgets the thumbs of a file that has changed. On the screen they stay until
+// there is an answer for the new ones.
+const checkVersion = item => {
+    const version = `${item.time} ${item.size}`;
+    if (versions.get(item) !== version) {
+        versions.set(item, version);
+        requested.set(item, new Set());
+        each([square, landscape], variant => {
+            item[variant.key] = null;
+        });
+    }
+};
+
 const missingVariants = item => {
     const done = requested.get(item);
     return neededVariants().filter(variant => !item[variant.key] && !(done && done.has(variant)));
@@ -90,10 +113,11 @@ const requestQueue = queued => {
             return requestQueue(reqs);
         }
         const srcs = json && json.thumbs || [];
-        each(srcs, (src, idx) => {
-            const req = reqs[idx];
-            if (src && req.item.$view) {
-                setThumb(req.item, req.variant, src);
+        each(srcs.length ? reqs.slice(0, srcs.length) : reqs, (req, idx) => {
+            if (srcs[idx] && req.item.$view) {
+                setThumb(req.item, req.variant, srcs[idx]);
+            } else if (req.item.$view) {
+                removeOldThumb(req.item, req.variant);
             }
         });
         // The server answers with fewer when they take it too long. No answer
@@ -119,9 +143,6 @@ const queueItem = item => {
         return;
     }
 
-    if (!requested.has(item)) {
-        requested.set(item, new Set());
-    }
     each(missingVariants(item), variant => {
         requested.get(item).add(variant);
         queue.push({type, item, variant});
@@ -156,6 +177,7 @@ const onViewChanged = (added, removed) => {
     each(added || [], item => {
         if (getType(item)) {
             shown.add(item);
+            checkVersion(item);
             // thumbs fetched earlier (e.g. before leaving and re-entering the folder)
             each([square, landscape], variant => {
                 if (item[variant.key]) {
@@ -164,6 +186,13 @@ const onViewChanged = (added, removed) => {
             });
             watchItem(item);
         }
+    });
+};
+
+const onItemsUpdated = items => {
+    each(items.filter(item => shown.has(item)), item => {
+        checkVersion(item);
+        watchItem(item);
     });
 };
 
@@ -189,6 +218,7 @@ const init = () => {
     }
 
     event.sub('view.changed', onViewChanged);
+    event.sub('view.items.updated', onItemsUpdated);
     event.sub('view.mode.changed', onNeedsChanged);
     // the info sidebar publishes "resize" when toggled
     event.sub('resize', onNeedsChanged);

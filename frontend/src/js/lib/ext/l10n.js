@@ -109,6 +109,7 @@ const defaultTranslations = {
     photoFocal35: '35 mm equivalent',
     imgSmall: 'This file only has a small image from the camera.',
     searchPart: 'The search stopped before it had looked into every folder. Open a subfolder to search only there.',
+    loadFailed: 'The current content could not be loaded. Reload the page to try again.',
     txtPart: 'Only the beginning of this file is shown. Download it to read all of it.',
     readmePart: 'Only the beginning is shown. Open the file to read more.',
 

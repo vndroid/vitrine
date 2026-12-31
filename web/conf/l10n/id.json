@@ -93,6 +93,7 @@
     "imgSmall": "Berkas ini hanya berisi gambar kecil dari kamera.",
     "txtPart": "Hanya bagian awal berkas ini yang ditampilkan. Unduh untuk membaca seluruhnya.",
     "searchPart": "Pencarian berhenti sebelum semua folder diperiksa. Buka subfolder untuk mencari di sana saja.",
+    "loadFailed": "Konten saat ini tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
     "readmePart": "Hanya bagian awal yang ditampilkan. Buka berkas untuk membaca selengkapnya.",
 
     "arUnpacked": "Ukuran setelah diekstrak",

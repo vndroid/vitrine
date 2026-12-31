@@ -46,6 +46,7 @@ let $folders;
 let $files;
 let $qrcode;
 let currentFolder;
+let shown;
 
 
 const updateSettings = () => {
@@ -58,22 +59,7 @@ const updateSettings = () => {
     }
 };
 
-const update = item => {
-    let src = item.thumbRational || item.icon;
-    const isThumb = !!item.thumbRational;
-
-    if (item.isCurrentFolder() || !src) {
-        src = resource.icon('folder');
-    }
-
-    $img.attr('src', src);
-    if (isThumb) {
-        $img.addCls('thumb');
-    } else {
-        $img.rmCls('thumb');
-    }
-
-    $label.text(item.label);
+const updateDetails = item => {
     if (isNum(item.time)) {
         $time.text(format.formatDate(item.time));
     } else {
@@ -97,6 +83,26 @@ const update = item => {
         $content.hide();
         $label.rmCls('short');
     }
+};
+
+const update = item => {
+    shown = item;
+    let src = item.thumbRational || item.icon;
+    const isThumb = !!item.thumbRational;
+
+    if (item.isCurrentFolder() || !src) {
+        src = resource.icon('folder');
+    }
+
+    $img.attr('src', src);
+    if (isThumb) {
+        $img.addCls('thumb');
+    } else {
+        $img.rmCls('thumb');
+    }
+
+    $label.text(item.label);
+    updateDetails(item);
 
     if (settings.qrcode) {
         const loc = global.window.location;
@@ -160,6 +166,7 @@ const init = () => {
     updateSettings();
 
     event.sub('location.changed', onLocationChanged);
+    event.sub('location.refreshed', () => updateDetails(shown));
     event.sub('item.mouseenter', onMouseenter);
     event.sub('item.mouseleave', onMouseleave);
 };

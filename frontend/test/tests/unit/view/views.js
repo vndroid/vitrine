@@ -1,4 +1,5 @@
 await import('./position.js');
+await import('./refresh.js');
 await import('./viewmode.js');
 await import('./colorscheme.js');
 await import('./tooltip.js');
