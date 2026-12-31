@@ -72,6 +72,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   nested quotes, instead of a spinner without an end.
 - Update a filtered list with every refresh, too: new files that match were missing, and
   deleted ones stayed. The info panel no longer keeps showing a file that is gone.
+- Show the size of a folder with `foldersize.type` `shell-du` even if one of its
+  subfolders can't be read. It was missing.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

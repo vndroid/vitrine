@@ -3,6 +3,7 @@ package tree
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io/fs"
 	"os/exec"
 	"path/filepath"
@@ -149,7 +150,10 @@ func duSize(path string) *int64 {
 		path = real
 	}
 	out, err := exec.CommandContext(ctx, "du", "-sb", "--", path).Output()
-	if err != nil {
+	// du fails when it can't read one of the subfolders, but it goes on and
+	// prints the size of the others, which is what walkSize counts
+	var exit *exec.ExitError
+	if err != nil && (ctx.Err() != nil || !errors.As(err, &exit)) {
 		return nil
 	}
 	field, _, _ := bytes.Cut(out, []byte("\t"))
