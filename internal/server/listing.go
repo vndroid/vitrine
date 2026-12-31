@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/vndroid/vitrine/internal/tree"
 )
 
 // listedItem is an entry of a folder for programs. The names are the ones of
@@ -43,7 +45,7 @@ func wantsJSON(r *http.Request) bool {
 // serveListing sends the entries of a folder as a JSON array with one line for
 // each of them. They are the ones of the page without JavaScript.
 func (s *Server) serveListing(w http.ResponseWriter, dir string) {
-	_, items, _ := s.tree.Listing(dir)
+	_, items, _ := s.tree.Listing(dir, tree.MaxSizeWait)
 	var b bytes.Buffer
 	b.WriteByte('[')
 	for i, it := range items {

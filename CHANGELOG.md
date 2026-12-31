@@ -41,6 +41,11 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Refuse a configuration file with only `null` in it, like other files with a
   mistake. A translation like this in `l10n/` ended the program, also while it was
   running.
+- Show a folder after 10 seconds at the latest if the sizes of its subfolders take
+  long (`foldersize`). There was only a limit for each of them, so many slow ones
+  held up the page for minutes. The missing sizes come with the next refresh. The page
+  itself no longer waits for them, and visitors who come at the same time share
+  one calculation.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

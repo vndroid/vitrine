@@ -416,7 +416,7 @@ without `?json`. The fields have the names nginx uses (`autoindex_format json`);
 | `type` | `file` or `directory` |
 | `href` | Path for the next request, escaped and with the base path |
 | `mtime` | Time of the last change (UTC) |
-| `size` | Bytes; for folders only while `foldersize.enabled` is on (default) |
+| `size` | Bytes; for folders only while `foldersize.enabled` is on (default) and if it is known within 10 seconds |
 
 For example, with [jq](https://jqlang.org/):
 

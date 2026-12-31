@@ -12,7 +12,6 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"time"
 
 	"github.com/vndroid/vitrine/internal/config"
 )
@@ -28,13 +27,10 @@ type Tree struct {
 
 	sizeMu    sync.Mutex
 	sizeCache map[string]sizeEntry
+	sizeJobs  map[string]*sizeJob      // running
+	sizeOf    func(path string) *int64 // instead of reading the folder, for tests
 
 	subfolders subfolderCache
-}
-
-type sizeEntry struct {
-	size    *int64
-	expires time.Time
 }
 
 // New returns the tree rooted at root. Paths in excluded (e.g. the cache
@@ -51,7 +47,7 @@ func New(root string, cfg *config.Config, excluded ...string) (*Tree, error) {
 	if fi, err := os.Stat(real); err != nil || !fi.IsDir() {
 		return nil, fmt.Errorf("root %q is not a directory", root)
 	}
-	t := &Tree{root: real, cfg: cfg, sizeCache: map[string]sizeEntry{}}
+	t := &Tree{root: real, cfg: cfg, sizeCache: map[string]sizeEntry{}, sizeJobs: map[string]*sizeJob{}}
 	for _, e := range excluded {
 		if e == "" {
 			continue

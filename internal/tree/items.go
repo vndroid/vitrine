@@ -1,23 +1,14 @@
 package tree
 
 import (
-	"bytes"
-	"context"
 	"encoding/json"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
-)
-
-const (
-	folderSizeTTL     = time.Minute
-	folderSizeTimeout = 10 * time.Second
-	maxSizeCache      = 10000
 )
 
 // Item is a file or folder as sent to the client.
@@ -86,7 +77,6 @@ func (t *Tree) item(path string, cache itemCache) *Item {
 	it.Href, _ = t.ToHref(path, it.IsFolder)
 	if it.IsFolder {
 		it.real, it.Managed = t.ResolveManagedPath(path)
-		it.Size = t.folderSize(path)
 	}
 	cache[path] = it
 	return it
@@ -158,11 +148,18 @@ func (t *Tree) Items(href string, what int) []*Item {
 			}
 		}
 	}
-	return sortedItems(cache)
+	items := sortedItems(cache)
+	// the folder that is shown first: to look into its parents takes longer
+	byDepth := slices.Clone(items)
+	depth := func(it *Item) int { return strings.Count(it.Path, string(filepath.Separator)) }
+	slices.SortStableFunc(byDepth, func(a, b *Item) int { return depth(b) - depth(a) })
+	t.addFolderSizes(byDepth, MaxSizeWait)
+	return items
 }
 
-// Listing returns the sorted visible content of a folder (fallback mode).
-func (t *Tree) Listing(path string) (folder *Item, items []*Item, hasParent bool) {
+// Listing returns the sorted visible content of a folder (fallback mode). It
+// waits for sizes of folders no longer than sizeWait.
+func (t *Tree) Listing(path string, sizeWait time.Duration) (folder *Item, items []*Item, hasParent bool) {
 	cache := itemCache{}
 	folder = t.item(path, cache)
 	if folder == nil {
@@ -170,6 +167,7 @@ func (t *Tree) Listing(path string) (folder *Item, items []*Item, hasParent bool
 	}
 	items = t.content(folder, cache)
 	sortItems(items)
+	t.addFolderSizes(items, sizeWait)
 	return folder, items, t.parent(folder, cache) != nil
 }
 
@@ -182,6 +180,7 @@ func (t *Tree) ItemsForPaths(paths []string) []*Item {
 			items = append(items, it)
 		}
 	}
+	t.addFolderSizes(items, MaxSizeWait)
 	return items
 }
 
@@ -223,92 +222,4 @@ func lower(c byte) byte {
 		return c + 'a' - 'A'
 	}
 	return c
-}
-
-// folderSize returns the size of a folder if "foldersize" is enabled,
-// cached for a short time since it walks the whole subtree.
-func (t *Tree) folderSize(path string) *int64 {
-	if !t.cfg.Bool("foldersize.enabled", false) {
-		return nil
-	}
-	now := time.Now()
-	t.sizeMu.Lock()
-	if e, ok := t.sizeCache[path]; ok && now.Before(e.expires) {
-		t.sizeMu.Unlock()
-		return e.size
-	}
-	t.sizeMu.Unlock()
-
-	var size *int64
-	if t.cfg.String("foldersize.type", "") == "shell-du" {
-		size = duSize(path)
-	} else {
-		size = walkSize(path)
-	}
-
-	t.sizeMu.Lock()
-	if len(t.sizeCache) >= maxSizeCache {
-		for k, e := range t.sizeCache {
-			if now.After(e.expires) {
-				delete(t.sizeCache, k)
-			}
-		}
-		if len(t.sizeCache) >= maxSizeCache {
-			t.sizeCache = map[string]sizeEntry{}
-		}
-	}
-	t.sizeCache[path] = sizeEntry{size, now.Add(folderSizeTTL)}
-	t.sizeMu.Unlock()
-	return size
-}
-
-// walkSize sums up the sizes of all regular files below path. Symbolic
-// links are not followed, so link cycles can't loop.
-func walkSize(path string) *int64 {
-	var total int64
-	deadline := time.Now().Add(folderSizeTimeout)
-	// the folder itself may be a link, WalkDir wouldn't descend into it
-	if real, err := filepath.EvalSymlinks(path); err == nil {
-		path = real
-	}
-	err := filepath.WalkDir(path, func(_ string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if time.Now().After(deadline) {
-			return context.DeadlineExceeded
-		}
-		if d.Type().IsRegular() {
-			if fi, err := d.Info(); err == nil {
-				total += fi.Size()
-			}
-		}
-		return nil
-	})
-	if err != nil {
-		return nil
-	}
-	return &total
-}
-
-// duSize runs "du -sb" (GNU coreutils). Symbolic links inside the folder are
-// not followed ("-L" would add the size of what they point to, also outside
-// of the root and in hidden folders, to a size every visitor sees); the
-// folder itself may be a link, like for walkSize.
-func duSize(path string) *int64 {
-	ctx, cancel := context.WithTimeout(context.Background(), folderSizeTimeout)
-	defer cancel()
-	if real, err := filepath.EvalSymlinks(path); err == nil {
-		path = real
-	}
-	out, err := exec.CommandContext(ctx, "du", "-sb", "--", path).Output()
-	if err != nil {
-		return nil
-	}
-	field, _, _ := bytes.Cut(out, []byte("\t"))
-	n, err := strconv.ParseInt(strings.TrimSpace(string(field)), 10, 64)
-	if err != nil {
-		return nil
-	}
-	return &n
 }

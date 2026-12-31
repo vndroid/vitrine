@@ -8,6 +8,9 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
+
+	"github.com/vndroid/vitrine/internal/tree"
 )
 
 const homepage = "https://github.com/vndroid/vitrine"
@@ -43,6 +46,10 @@ type fallbackRow struct {
 	Type, Href, Name, Date, Size string
 }
 
+// scriptSizeWait is how long a page with JavaScript waits for the sizes of
+// folders. The script asks for them again, and shows meanwhile that it loads.
+const scriptSizeWait = time.Second
+
 var textBrowserRe = regexp.MustCompile(`(?i)curl|links|lynx|w3m`)
 
 func (s *Server) isFallbackMode(r *http.Request) bool {
@@ -63,7 +70,11 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, module, dir 
 	} else {
 		data.Title = "index - powered by vitrine " + s.version
 		data.Fallback = s.isFallbackMode(r)
-		data.FallbackHTML = s.fallbackHTML(dir)
+		sizeWait := scriptSizeWait
+		if data.Fallback {
+			sizeWait = tree.MaxSizeWait
+		}
+		data.FallbackHTML = s.fallbackHTML(dir, sizeWait)
 	}
 	data.HeadTags = s.headTags(data.Fallback)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -90,8 +101,8 @@ func (s *Server) colorSchemes() []string {
 
 // fallbackHTML renders the plain listing shown without JavaScript and to
 // text browsers.
-func (s *Server) fallbackHTML(dir string) template.HTML {
-	_, items, hasParent := s.tree.Listing(dir)
+func (s *Server) fallbackHTML(dir string, sizeWait time.Duration) template.HTML {
+	_, items, hasParent := s.tree.Listing(dir, sizeWait)
 	rows := make([]fallbackRow, 0, len(items))
 	for _, it := range items {
 		row := fallbackRow{Type: "file", Href: it.Href, Name: it.Name()}

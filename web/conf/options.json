@@ -199,8 +199,9 @@
 
     /*
     Calc the size of folders.
-    This operation is real slow. The calculated sizes differ slightly for both
-    calculation types since "sum" only adds the file sizes, while "shell-du"
+    This operation is real slow. A folder is shown after 10 seconds at the
+    latest, without the sizes that are not known yet: they are there when it is
+    loaded again. The calculated sizes differ slightly for both calculation types since "sum" only adds the file sizes, while "shell-du"
     also adds the sizes for the actual folder files.
 
     - type: string, "sum" (sums up file sizes, "php" is the former name)
