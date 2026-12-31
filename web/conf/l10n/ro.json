@@ -94,6 +94,7 @@
     "txtPart": "Este afișat doar începutul acestui fișier. Descărcați-l pentru a-l citi în întregime.",
     "searchPart": "Căutarea s-a oprit înainte de a parcurge toate dosarele. Deschideți un subdosar pentru a căuta doar acolo.",
     "loadFailed": "Conținutul actual nu a putut fi încărcat. Reîncărcați pagina pentru a încerca din nou.",
+    "patternInvalid": "Acest model de căutare nu este valid sau este prea lung.",
     "readmePart": "Este afișat doar începutul. Deschideți fișierul pentru a citi mai mult.",
 
     "arUnpacked": "Dimensiunea dezarhivată",

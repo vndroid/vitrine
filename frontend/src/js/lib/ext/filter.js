@@ -27,6 +27,15 @@ let $filter;
 let $input;
 
 
+// null for a regular expression that is not valid, or not complete yet
+const createRegExp = pattern => {
+    try {
+        return new RegExp(pattern, settings.ignorecase ? 'i' : '');
+    } catch {
+        return null;
+    }
+};
+
 const filterItems = (pattern = '') => {
     if (pattern === prevPattern) {
         return;
@@ -38,12 +47,14 @@ const filterItems = (pattern = '') => {
         return;
     }
 
-    $input.addCls('pending');
-
-    const re = new RegExp(pattern, settings.ignorecase ? 'i' : '');
+    const re = createRegExp(pattern);
+    if (!re) {
+        view.setHint('');
+        view.setItems([], 'patternInvalid');
+        return;
+    }
     const items = filter(location.getItem().content, item => re.test(item.label));
 
-    $input.rmCls('pending');
     view.setHint('noMatch');
     view.setItems(items);
 };

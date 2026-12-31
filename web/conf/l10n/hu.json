@@ -94,6 +94,7 @@
     "txtPart": "Csak a fájl eleje látható. A teljes tartalomhoz töltse le.",
     "searchPart": "A keresés leállt, mielőtt minden mappát átnézett volna. Nyisson meg egy almappát, hogy csak ott keressen.",
     "loadFailed": "Az aktuális tartalmat nem sikerült betölteni. Az újrapróbálkozáshoz töltse újra az oldalt.",
+    "patternInvalid": "Ez a keresési minta érvénytelen vagy túl hosszú.",
     "readmePart": "Csak az eleje látható. A folytatáshoz nyissa meg a fájlt.",
 
     "arUnpacked": "Kicsomagolt méret",

@@ -8,7 +8,7 @@ const {test, assert} = scar;
 const win = global.window;
 const doc = win.document;
 
-settings.filter = {enabled: true, debounceTime: 0};
+settings.filter = {enabled: true, advanced: true, debounceTime: 0};
 settings.search = {enabled: true, debounceTime: 0};
 const {default: base} = await import('../../../../src/js/lib/view/base.js');
 await import('../../../../src/js/lib/ext/filter.js');
@@ -34,19 +34,22 @@ const type = async (id, text) => {
 // Runs a test with a folder of two files. The list is what the view got last;
 // a search is answered by the test.
 const withFolder = async fn => {
-    const saved = {getItem: location.getItem, request: server.request, setItems: view.setItems, setLocation: view.setLocation};
+    const saved = {getItem: location.getItem, request: server.request, setItems: view.setItems, setHint: view.setHint, setLocation: view.setLocation};
     const page = {list: 'folder', searches: []};
     location.getItem = () => ({content: {a: {label: 'a.jpg'}, b: {label: 'b.png'}}});
     server.request = data => new Promise(resolve => page.searches.push({
         pattern: data.search.pattern,
         answer: async (more = {}) => {
-            resolve({search: [], ...more});
+            resolve(more && {search: [], ...more});
             await wait();
         }
     }));
     view.setItems = (items, note) => {
         page.note = note;
         page.list = items.map(item => item.label).join() || 'results';
+    };
+    view.setHint = hint => {
+        page.hint = hint;
     };
     view.setLocation = () => {
         page.list = 'folder';
@@ -62,6 +65,7 @@ const withFolder = async fn => {
         location.getItem = saved.getItem;
         server.request = saved.request;
         view.setItems = saved.setItems;
+        view.setHint = saved.setHint;
         view.setLocation = saved.setLocation;
     }
 };
@@ -109,6 +113,38 @@ test('ext.search tells when the server did not search everything', () => withFol
     click('filter');
     await type('filter', 'jpg');
     assert.ok(!page.note);
+}));
+
+test('ext.search does not say "no match" when nobody knows it', () => withFolder(async page => {
+    click('search');
+    await type('search', 're:(');
+    await page.searches[0].answer({search: undefined, err: 'ERR_PATTERN'});
+    assert.deepEqual([page.note, page.hint], ['patternInvalid', '']);
+    await type('search', 're:(');
+    assert.equal(page.searches.length, 1, 'it stays wrong');
+
+    await type('search', 'x');
+    await page.searches[1].answer({search: undefined, err: new SyntaxError('no JSON')});
+    assert.deepEqual([page.note, page.hint], ['loadFailed', '']);
+    await type('search', 'x');
+    await page.searches[2].answer(null);
+    assert.deepEqual([page.note, page.hint], ['loadFailed', ''], 'each key tries it again');
+    await type('search', 'x');
+    await page.searches[3].answer();
+    assert.deepEqual([page.note, page.hint], ['', 'noMatch']);
+}));
+
+test('ext.filter does not stop at an expression that is not complete', () => withFolder(async page => {
+    click('filter');
+    for (const [text, list, note, hint] of [
+        ['re:(', 'results', 'patternInvalid', ''],
+        ['re:(jpg', 'results', 'patternInvalid', ''],
+        ['re:(jpg)', 'a.jpg', undefined, 'noMatch'],
+        ['re:(gif)', 'results', undefined, 'noMatch']
+    ]) {
+        await type('filter', text);
+        assert.deepEqual([page.list, page.note, page.hint], [list, note, hint], text);
+    }
 }));
 
 test('ext.search does not replace the list after a change to the filter', () => withFolder(async page => {

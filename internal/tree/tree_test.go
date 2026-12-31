@@ -2,6 +2,7 @@ package tree
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -344,7 +345,7 @@ func TestFolderSize(t *testing.T) {
 	t.Error("sub not listed")
 }
 
-func itemsOf(items []*Item, _ bool) []*Item { return items }
+func itemsOf(items []*Item, _ bool, _ error) []*Item { return items }
 
 func TestSearch(t *testing.T) {
 	tr, _ := fixture(t)
@@ -361,10 +362,10 @@ func TestSearch(t *testing.T) {
 	if got := hrefs(itemsOf(tr.Search("/", `b\.jpg`, false))); got != "/sub/b.jpg" { // link-in resolves to sub, walked once
 		t.Errorf("search jpg = %s", got)
 	}
-	if got, _ := tr.Search("/", `(a)\1`, false); len(got) != 0 {
-		t.Error("unsupported pattern must return nothing")
+	if got, _, err := tr.Search("/", `(a)\1`, false); len(got) != 0 || !errors.Is(err, ErrPattern) {
+		t.Errorf("unsupported pattern: %v, %v", got, err)
 	}
-	if got, _ := tr.Search("/sub/.hidden/", `c`, false); len(got) != 0 {
+	if got, _, _ := tr.Search("/sub/.hidden/", `c`, false); len(got) != 0 {
 		t.Error("search in hidden folder")
 	}
 }
@@ -383,7 +384,7 @@ func TestSearchContinuesAfterDeepBranch(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	items, complete := tr.Search("/", `^zzz-target\.txt$`, false)
+	items, complete, _ := tr.Search("/", `^zzz-target\.txt$`, false)
 	if len(items) != 1 || items[0].Href != "/zzz-target.txt" {
 		t.Fatalf("search = %v, want only the shallow sibling", items)
 	}
@@ -417,19 +418,55 @@ func TestSearchSaysWhenItStopped(t *testing.T) {
 		{"too deep", searchLimits{100, 1, time.Minute}, 3, false},
 		{"no time", searchLimits{100, 10, -1}, 0, false},
 	} {
-		items, complete := tr.search("/many/", `\.txt$`, false, c.limits)
+		items, complete, _ := tr.search("/many/", `\.txt$`, false, c.limits)
 		if len(items) != c.found || complete != c.complete {
 			t.Errorf("%s: %d found, complete %v, want %d, %v", c.name, len(items), complete, c.found, c.complete)
 		}
 	}
 	// folders that are not searched on purpose are no reason for the note
-	for _, expr := range []string{"", "(", strings.Repeat("a", maxPatternLength+1)} {
-		if _, complete := tr.Search("/many/", expr, false); !complete {
-			t.Errorf("pattern of %d characters: not complete", len(expr))
+	if _, complete, err := tr.Search("/many/", "", false); !complete || err != nil {
+		t.Errorf("empty pattern: %v, %v", complete, err)
+	}
+	if _, complete, _ := tr.Search("/sub/.hidden/", "c", false); !complete {
+		t.Error("a hidden folder does not look like a missing one")
+	}
+}
+
+// The pattern that the page makes for a name of 255 bytes is not too long, and
+// one that can't be searched for is no search without results.
+func TestSearchPatternLimits(t *testing.T) {
+	tr, root := fixture(t)
+	name := strings.Repeat(".-", 125) + "x.txt"
+	if err := os.WriteFile(filepath.Join(root, "sub", name), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	chars := strings.Split(name, "")
+	for i, c := range chars {
+		chars[i] = `\` + c
+		if c >= "a" {
+			chars[i] = c
 		}
 	}
-	if _, complete := tr.Search("/sub/.hidden/", "c", false); !complete {
-		t.Error("a hidden folder does not look like a missing one")
+	if got := itemsOf(tr.Search("/", strings.Join(chars, ".*?"), true)); len(got) != 0 {
+		t.Error("the name starts with a dot and is hidden")
+	}
+	if err := os.Rename(filepath.Join(root, "sub", name), filepath.Join(root, "sub", "_"+name[1:])); err != nil {
+		t.Fatal(err)
+	}
+	chars[0] = "_"
+	if got := itemsOf(tr.Search("/", strings.Join(chars, ".*?"), true)); len(got) != 1 {
+		t.Errorf("%d found for the longest name", len(got))
+	}
+	for _, expr := range []string{"(", "a{2,1}", strings.Repeat("a", maxPatternLength+1)} {
+		// the answer must not tell a hidden folder from a missing one
+		for _, href := range []string{"/", "/sub/.hidden/", "/missing/"} {
+			if items, _, err := tr.Search(href, expr, false); len(items) != 0 || !errors.Is(err, ErrPattern) {
+				t.Errorf("Search(%s, %d characters) = %v, %v, want ErrPattern", href, len(expr), items, err)
+			}
+		}
+	}
+	if _, _, err := tr.Search("/", strings.Repeat("a", maxPatternLength), false); err != nil {
+		t.Error(err)
 	}
 }
 

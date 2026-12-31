@@ -94,6 +94,7 @@
     "txtPart": "Só é apresentado o início deste ficheiro. Descarregue-o para o ler na íntegra.",
     "searchPart": "A pesquisa parou antes de percorrer todas as pastas. Abra uma subpasta para pesquisar apenas nela.",
     "loadFailed": "Não foi possível carregar o conteúdo atual. Recarregue a página para tentar de novo.",
+    "patternInvalid": "Este padrão de pesquisa não é válido ou é demasiado longo.",
     "readmePart": "Só é apresentado o início. Abra o ficheiro para ler mais.",
 
     "arUnpacked": "Tamanho descomprimido",

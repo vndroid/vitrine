@@ -94,6 +94,7 @@
     "txtPart": "Kun begyndelsen af denne fil vises. Download den for at læse det hele.",
     "searchPart": "Søgningen stoppede, før alle mapper var gennemsøgt. Åbn en undermappe for kun at søge i den.",
     "loadFailed": "Det aktuelle indhold kunne ikke indlæses. Genindlæs siden for at prøve igen.",
+    "patternInvalid": "Dette søgemønster er ugyldigt eller for langt.",
     "readmePart": "Kun begyndelsen vises. Åbn filen for at læse mere.",
 
     "arUnpacked": "Udpakket størrelse",

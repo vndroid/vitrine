@@ -94,6 +94,7 @@
     "txtPart": "Bu dosyanın yalnızca başı gösteriliyor. Tamamını okumak için indirin.",
     "searchPart": "Arama, tüm klasörlere bakılmadan durdu. Yalnızca bir alt klasörde aramak için onu açın.",
     "loadFailed": "Geçerli içerik yüklenemedi. Yeniden denemek için sayfayı yenileyin.",
+    "patternInvalid": "Bu arama kalıbı geçersiz veya çok uzun.",
     "readmePart": "Yalnızca başı gösteriliyor. Devamını okumak için dosyayı açın.",
 
     "arUnpacked": "Açılmış boyut",

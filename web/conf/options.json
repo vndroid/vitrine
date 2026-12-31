@@ -491,7 +491,8 @@
     expressions if you prefix them with "re:".
 
     A search ends after 10,000 entries, 32 levels of folders, or 2 seconds. The
-    page says so then.
+    page says so then. Regular expressions are those of Go (RE2, without
+    lookarounds and backreferences) and have at most 1280 bytes.
 
     - advanced: boolean, use advanced pattern parsing
     - debounceTime: number, debounce wait time in milliseconds

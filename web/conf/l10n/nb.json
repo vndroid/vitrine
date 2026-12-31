@@ -94,6 +94,7 @@
     "txtPart": "Bare begynnelsen av denne filen vises. Last den ned for å lese alt.",
     "searchPart": "Søket stoppet før alle mapper var gjennomsøkt. Åpne en undermappe for å søke bare der.",
     "loadFailed": "Det gjeldende innholdet kunne ikke lastes. Last inn siden på nytt for å prøve igjen.",
+    "patternInvalid": "Dette søkemønsteret er ugyldig eller for langt.",
     "readmePart": "Bare begynnelsen vises. Åpne filen for å lese mer.",
 
     "arUnpacked": "Utpakket størrelse",

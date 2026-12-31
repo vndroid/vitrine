@@ -59,9 +59,21 @@ const search = (pattern = '') => {
             return;
         }
         $input.rmCls('pending');
-        view.setHint('noMatch');
-        // the server stops after a while in very large folders
-        view.setItems(map(response.search, item => Item.get(item)), response.searchPart ? 'searchPart' : '');
+        const {search: found, searchPart: isPart, err} = response || {};
+        if (Array.isArray(found)) {
+            view.setHint('noMatch');
+            // the server stops after a while in very large folders
+            view.setItems(map(found, item => Item.get(item)), isPart ? 'searchPart' : '');
+            return;
+        }
+        // nobody knows whether there is a match
+        view.setHint('');
+        if (err === 'ERR_PATTERN') {
+            view.setItems([], 'patternInvalid');
+        } else {
+            view.setItems([], 'loadFailed');
+            prevPattern = null; // the next key tries it again
+        }
     });
 };
 

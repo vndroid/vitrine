@@ -25,6 +25,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Ignore an answer that comes after a later one for the same folder. It brought back
   an older list, and new files could be listed twice. "Loading..." and "no match" do
   not stay on the page of another folder any more either.
+- Find names of any length with the advanced search. With more than 64 characters it
+  searched for nothing and said "no match". Regular expressions that are not valid
+  and searches without an answer of the server get a message of their own now (in
+  the API `ERR_PATTERN`), also in the filter.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

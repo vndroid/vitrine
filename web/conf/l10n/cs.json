@@ -94,6 +94,7 @@
     "txtPart": "Zobrazen je jen začátek tohoto souboru. Celý si ho přečtete po stažení.",
     "searchPart": "Hledání skončilo dříve, než prošlo všechny složky. Otevřete podsložku a hledejte jen v ní.",
     "loadFailed": "Aktuální obsah se nepodařilo načíst. Zkuste to znovu načtením stránky.",
+    "patternInvalid": "Tento hledaný výraz je neplatný nebo příliš dlouhý.",
     "readmePart": "Zobrazen je jen začátek. Více si přečtete po otevření souboru.",
 
     "arUnpacked": "Velikost po rozbalení",

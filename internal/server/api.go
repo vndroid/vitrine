@@ -29,6 +29,7 @@ const (
 	errPkgVersion   = "ERR_PKG_VERSION"  // an .apk of a newer format
 	errArcEncrypted = "ERR_AR_ENCRYPTED" // the names in an archive are encrypted
 	errFileChanged  = "ERR_FILE_CHANGED" // while its checksum was calculated
+	errPattern      = "ERR_PATTERN"      // a search that is too long or does not compile
 )
 
 // apiError is sent as {"err": ..., "msg": ...} with status 200 like h5fs,
@@ -367,7 +368,10 @@ func (s *Server) onGet(r *http.Request, p params) (map[string]any, error) {
 		if err != nil {
 			return nil, err
 		}
-		items, complete := s.tree.Search(href, expr, p.boolean("search.ignorecase"))
+		items, complete, err := s.tree.Search(href, expr, p.boolean("search.ignorecase"))
+		if err != nil {
+			return nil, fail(errPattern, err.Error())
+		}
 		res["search"] = items
 		if !complete {
 			res["searchPart"] = true

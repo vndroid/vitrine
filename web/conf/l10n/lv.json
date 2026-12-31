@@ -94,6 +94,7 @@
     "txtPart": "Tiek rādīts tikai šī faila sākums. Lai izlasītu visu, lejupielādējiet to.",
     "searchPart": "Meklēšana apstājās, pirms tika pārskatītas visas mapes. Atveriet apakšmapi, lai meklētu tikai tajā.",
     "loadFailed": "Pašreizējo saturu neizdevās ielādēt. Pārlādējiet lapu, lai mēģinātu vēlreiz.",
+    "patternInvalid": "Šis meklēšanas šablons nav derīgs vai ir pārāk garš.",
     "readmePart": "Tiek rādīts tikai sākums. Lai lasītu vairāk, atveriet failu.",
 
     "arUnpacked": "Izmērs pēc atpakošanas",

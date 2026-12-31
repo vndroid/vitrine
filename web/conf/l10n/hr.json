@@ -94,6 +94,7 @@
     "txtPart": "Prikazan je samo početak ove datoteke. Preuzmite je da biste pročitali sve.",
     "searchPart": "Pretraživanje je stalo prije nego što su pregledane sve mape. Otvorite podmapu da biste tražili samo u njoj.",
     "loadFailed": "Trenutačni sadržaj nije moguće učitati. Ponovno učitajte stranicu za novi pokušaj.",
+    "patternInvalid": "Ovaj uzorak pretraživanja nije valjan ili je predug.",
     "readmePart": "Prikazan je samo početak. Otvorite datoteku da biste pročitali više.",
 
     "arUnpacked": "Veličina nakon raspakiravanja",

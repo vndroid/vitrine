@@ -430,6 +430,12 @@ func TestAPISearchEnabled(t *testing.T) {
 	if part, ok := res["searchPart"]; ok {
 		t.Errorf("searchPart = %v for a search of all folders", part)
 	}
+	for _, pattern := range []string{"(", strings.Repeat("a", 1281)} {
+		res = post(t, s, `{"action":"get","search":{"href":"/","pattern":"`+pattern+`"}}`)
+		if res["err"] != errPattern || res["search"] != nil {
+			t.Errorf("pattern of %d characters: %v", len(pattern), res)
+		}
+	}
 	// 33 levels of folders are more than a search looks at
 	deep := filepath.Join(root, strings.Repeat("deep/", 34))
 	if err := os.MkdirAll(deep, 0o755); err != nil {

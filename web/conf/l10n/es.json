@@ -94,6 +94,7 @@
     "txtPart": "Solo se muestra el principio de este archivo. Descárguelo para leerlo completo.",
     "searchPart": "La búsqueda se detuvo antes de revisar todas las carpetas. Abra una subcarpeta para buscar solo en ella.",
     "loadFailed": "No se pudo cargar el contenido actual. Vuelve a cargar la página para intentarlo de nuevo.",
+    "patternInvalid": "Este patrón de búsqueda no es válido o es demasiado largo.",
     "readmePart": "Solo se muestra el principio. Abra el archivo para leer más.",
 
     "arUnpacked": "Tamaño descomprimido",
