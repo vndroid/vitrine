@@ -98,6 +98,7 @@
     "dlBusy": "Previše preuzimanja istovremeno. Pokušajte ponovno kada jedno od njih završi.",
     "dlTooLarge": "Odabir je prevelik za jedno preuzimanje. Odaberite manje datoteka ili mapa.",
     "dlFailed": "Preuzimanje se nije moglo pokrenuti.",
+    "folderGone": "Ova mapa više nije dostupna.",
     "fileFailed": "Ova datoteka nije se mogla učitati.",
     "readmePart": "Prikazan je samo početak. Otvorite datoteku da biste pročitali više.",
 

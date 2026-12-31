@@ -364,9 +364,15 @@ const setHint = l10nKey => {
     checkHint();
 };
 
-// Without an answer of the server nobody knows whether the folder is empty.
-const noteOf = folder => folder.isOutdated ? 'loadFailed' : '';
-const hintOf = folder => folder.isOutdated ? '' : 'empty';
+// Without an answer of the server nobody knows whether the folder is empty, and
+// one that was deleted is not.
+const noteOf = folder => {
+    if (folder.isOutdated) {
+        return 'loadFailed';
+    }
+    return folder.isMissing ? 'folderGone' : '';
+};
+const hintOf = folder => noteOf(folder) ? '' : 'empty';
 
 const itemsOf = folder => {
     const items = [];

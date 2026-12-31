@@ -98,6 +98,7 @@
     "dlBusy": "Prea multe descărcări în același timp. Încercați din nou când una dintre ele s-a terminat.",
     "dlTooLarge": "Selecția este prea mare pentru o singură descărcare. Selectați mai puține fișiere sau dosare.",
     "dlFailed": "Descărcarea nu a putut fi pornită.",
+    "folderGone": "Acest dosar nu mai este disponibil.",
     "fileFailed": "Acest fișier nu a putut fi încărcat.",
     "readmePart": "Este afișat doar începutul. Deschideți fișierul pentru a citi mai mult.",
 

@@ -114,6 +114,7 @@ const defaultTranslations = {
     dlBusy: 'Too many downloads at the same time. Try again when one of them is finished.',
     dlTooLarge: 'The selection is too large for one download. Select fewer files or folders.',
     dlFailed: 'The download could not be started.',
+    folderGone: 'This folder is no longer available.',
     fileFailed: 'This file could not be loaded.',
     txtPart: 'Only the beginning of this file is shown. Download it to read all of it.',
     readmePart: 'Only the beginning is shown. Open the file to read more.',

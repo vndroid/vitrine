@@ -98,6 +98,7 @@
     "dlBusy": "Muitos downloads ao mesmo tempo. Tente novamente quando um deles terminar.",
     "dlTooLarge": "A seleção é grande demais para um único download. Selecione menos arquivos ou pastas.",
     "dlFailed": "Não foi possível iniciar o download.",
+    "folderGone": "Esta pasta não está mais disponível.",
     "fileFailed": "Não foi possível carregar este arquivo.",
     "readmePart": "Apenas o início é exibido. Abra o arquivo para ler mais.",
 

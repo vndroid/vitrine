@@ -28,7 +28,10 @@ const withServer = async fn => {
     const {request} = server;
     const open = [];
     // the listing of a folder, or an answer without one
-    const listing = (href, names, more) => names ? {items: names.map(name => ({href: href + name, time: 1, size: 1})), ...more} : more;
+    const listing = (href, names, more) => names ? {
+        items: [{href, time: 1, size: null, managed: true, fetched: true}, ...names.map(name => ({href: href + name, time: 1, size: 1}))],
+        ...more
+    } : more;
     server.request = query => new Promise(resolve => open.push({query, resolve}));
     changed.length = 0;
     refreshed.length = 0;
@@ -102,6 +105,14 @@ test('core.location keeps what it knows without a listing', () => withServer(asy
     location.refresh();
     await answer(folder, []);
     assert.deepEqual([names(folder), Item.get(folder).isOutdated], ['', false], 'an empty folder is an answer');
+
+    assert.equal(Item.get(folder).isMissing, false);
+    location.refresh();
+    await answer(folder, null, {items: []});
+    assert.equal(Item.get(folder).isMissing, true, 'an answer without the folder');
+    location.refresh();
+    await answer(folder, null, {err: new SyntaxError('no JSON'), txt: ''});
+    assert.deepEqual([Item.get(folder).isMissing, Item.get(folder).isOutdated], [false, true], 'nobody knows');
 }));
 
 test('core.location updates the folders above, too', () => withServer(async answer => {

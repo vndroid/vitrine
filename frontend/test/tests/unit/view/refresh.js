@@ -86,6 +86,10 @@ test('view tells when the list could not be loaded', () => withFolder('/state/',
     folder.isOutdated = false;
     refresh();
     assert.deepEqual(state(), ['', '', 'l10n-empty']);
+    folder.isMissing = true;
+    refresh();
+    assert.deepEqual(state(), ['', 'l10n-folderGone', '']);
+    folder.isMissing = false;
     view.setHint('noMatch');
     view.setItems([]);
     assert.deepEqual(state(), ['', '', 'l10n-noMatch']);

@@ -98,6 +98,7 @@
     "dlBusy": "Príliš veľa sťahovaní naraz. Skúste to znova, keď sa niektoré z nich skončí.",
     "dlTooLarge": "Výber je na jedno stiahnutie príliš veľký. Vyberte menej súborov alebo priečinkov.",
     "dlFailed": "Sťahovanie sa nepodarilo spustiť.",
+    "folderGone": "Tento priečinok už nie je dostupný.",
     "fileFailed": "Tento súbor sa nepodarilo načítať.",
     "readmePart": "Zobrazený je len začiatok. Viac si prečítate po otvorení súboru.",
 

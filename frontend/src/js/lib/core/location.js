@@ -113,6 +113,8 @@ const load = isVisit => {
             updateItems(item, json.items);
             item.isLoaded = true;
         }
+        // every folder that is there comes with its own content
+        item.isMissing = !item.isOutdated && !json.items.length;
 
         return isCurrent(item);
     });

@@ -64,6 +64,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   30 minutes too much in time zones like the one of India.
 - Open a folder in a new tab with a click while Ctrl or Cmd is held, in the tree, the
   path and the list, and in a new window with Shift. It was opened in the same tab.
+- Tell that a folder is no longer available if it was deleted while the page was open.
+  It was shown as "empty".
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.

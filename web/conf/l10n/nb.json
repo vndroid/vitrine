@@ -98,6 +98,7 @@
     "dlBusy": "For mange nedlastinger samtidig. Prøv igjen når en av dem er ferdig.",
     "dlTooLarge": "Utvalget er for stort for én nedlasting. Velg færre filer eller mapper.",
     "dlFailed": "Nedlastingen kunne ikke startes.",
+    "folderGone": "Denne mappen er ikke lenger tilgjengelig.",
     "fileFailed": "Denne filen kunne ikke lastes inn.",
     "readmePart": "Bare begynnelsen vises. Åpne filen for å lese mer.",
 

@@ -98,6 +98,7 @@
     "dlBusy": "Pārāk daudz vienlaicīgu lejupielāžu. Mēģiniet vēlreiz, kad kāda no tām būs pabeigta.",
     "dlTooLarge": "Atlase ir pārāk liela vienai lejupielādei. Atlasiet mazāk failu vai mapju.",
     "dlFailed": "Lejupielādi neizdevās sākt.",
+    "folderGone": "Šī mape vairs nav pieejama.",
     "fileFailed": "Šo failu neizdevās ielādēt.",
     "readmePart": "Tiek rādīts tikai sākums. Lai lasītu vairāk, atveriet failu.",
 
