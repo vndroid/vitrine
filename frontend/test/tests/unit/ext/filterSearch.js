@@ -24,10 +24,10 @@ const isOpen = id => {
 };
 const open = () => ['filter', 'search'].filter(isOpen).join();
 const click = id => tool(id).querySelector('img').click();
-const type = async (id, text) => {
+const type = async (id, text, events = ['input', 'keyup']) => {
     const input = field(id);
     input.value = text;
-    input.dispatchEvent(new win.Event('keyup'));
+    events.forEach(name => input.dispatchEvent(new win.Event(name)));
     await wait();
 };
 
@@ -100,6 +100,18 @@ test('ext.filter and ext.search are never open at the same time', () => withFold
     click('search');
     assert.equal(open(), '');
     assert.equal(page.list, 'folder');
+}));
+
+test('ext.filter and ext.search take a text without a key', () => withFolder(async page => {
+    click('filter');
+    await type('filter', 'jpg', ['input']);
+    assert.equal(page.list, 'a.jpg');
+    click('search');
+    await type('search', 'x', ['input']);
+    assert.equal(page.searches.length, 1);
+    await page.searches[0].answer(null);
+    await type('search', 'x', ['keyup']); // e.g. enter
+    assert.equal(page.searches.length, 2, 'a key without a text tries it again');
 }));
 
 test('ext.search tells when the server did not search everything', () => withFolder(async page => {

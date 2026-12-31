@@ -130,7 +130,10 @@ const init = () => {
     $input = dom(inputTpl).appTo(base.$fields);
 
     asButton($search.find('img'), 'search').attr('aria-expanded', false).on('click', toggle);
-    $input.on('keydown', onKeydown).on('keyup', debounce(update, settings.debounceTime));
+    // a text can come without a key: pasted with the mouse, dictated, or
+    // suggested by a phone
+    const onInput = debounce(update, settings.debounceTime);
+    $input.on('keydown', onKeydown).on('input', onInput).on('keyup', onInput);
     event.sub('location.changed', reset);
     event.sub('toolbar.opened', onOpened);
 };

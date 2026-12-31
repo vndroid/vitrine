@@ -50,6 +50,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   until the page was loaded again.
 - Show new folders in the tree after a refresh, and remove deleted ones. It only
   changed when another folder was opened.
+- Filter and search for a text that is pasted with the mouse, dictated or suggested by
+  a phone. Nothing happened until a key was pressed.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an underscore in
   the last two parts, like `www.my_site.com`, are no longer turned into links.
