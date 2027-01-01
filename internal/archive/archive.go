@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/vndroid/vitrine/internal/tree"
 )
@@ -163,6 +164,30 @@ func entryName(name string) string {
 	return strings.ReplaceAll(name, `\`, "_")
 }
 
+const (
+	maxNameLength  = 255 // bytes, on most file systems
+	maxExtLength   = 32
+	maxNumberWidth = len(" (123456789)")
+)
+
+// splitName returns the parts of a name between which a number is added. Long
+// names get shorter, so that the result can still be unpacked.
+func splitName(name string) (stem, ext string) {
+	ext = path.Ext(name)
+	if len(ext) > maxExtLength {
+		ext = "" // just a dot somewhere in the name
+	}
+	stem = strings.TrimSuffix(name, ext)
+	if end := maxNameLength - maxNumberWidth - len(ext); len(stem) > end {
+		// not in the middle of a character
+		for i := 1; i < utf8.UTFMax && !utf8.RuneStart(stem[end]); i++ {
+			end--
+		}
+		stem = stem[:end]
+	}
+	return stem, ext
+}
+
 // entryNames returns the names that the entries of a folder have in the
 // package. "a\b.txt" and "a_b.txt" must not get the same one, the second file
 // would replace the first when they are unpacked: a name without a backslash
@@ -183,10 +208,10 @@ func entryNames(names []string) []string {
 		if safe == name {
 			continue
 		}
-		ext := path.Ext(safe)
+		stem, ext := splitName(safe)
 		for taken[archived[i]] {
-			last[safe] = max(last[safe], 1) + 1
-			archived[i] = fmt.Sprintf("%s (%d)%s", strings.TrimSuffix(safe, ext), last[safe], ext)
+			last[stem+ext] = max(last[stem+ext], 1) + 1
+			archived[i] = fmt.Sprintf("%s (%d)%s", stem, last[stem+ext], ext)
 		}
 		taken[archived[i]] = true
 	}

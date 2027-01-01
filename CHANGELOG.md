@@ -97,6 +97,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
 - Remove the deleted subfolders of an open folder from the tree, also when
   another folder is shown. A folder whose last subfolder was deleted gets its
   arrow back with the next one.
+- Keep names in packages short enough to unpack them. The number that is added
+  when two names differ only in a backslash made names of up to 255 bytes too
+  long for most file systems ("File name too long"). The part in front of the
+  number is cut off now, and the extension stays.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an
   underscore in the last two parts, like `www.my_site.com`, are no longer turned

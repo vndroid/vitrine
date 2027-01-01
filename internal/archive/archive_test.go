@@ -5,6 +5,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -295,6 +296,45 @@ func TestEntryNamesHaveNoBackslash(t *testing.T) {
 		if strings.Contains(h.Name, `\`) {
 			t.Errorf("tar entry %q has a backslash", h.Name)
 		}
+	}
+}
+
+// A number must not make a name longer than file systems allow.
+func TestEntryNamesStayShort(t *testing.T) {
+	repeat := strings.Repeat
+	for _, c := range []struct{ name, want string }{
+		{`a\` + repeat("b", 249) + ".txt", "a_" + repeat("b", 237) + " (2).txt"},
+		{`a\` + repeat("b", 233) + ".txt", "a_" + repeat("b", 233) + " (2).txt"},
+		{`x\` + repeat("漢", 83) + ".txt", "x_" + repeat("漢", 79) + " (2).txt"},
+		{`x\y` + repeat("漢", 82) + ".txt", "x_y" + repeat("漢", 78) + " (2).txt"},
+		{`x\` + repeat("🦊", 62) + ".txt", "x_" + repeat("🦊", 59) + " (2).txt"},
+		{`.\` + repeat("b", 253), "._" + repeat("b", 241) + " (2)"},
+		{`a\b.` + repeat("c", 251), "a_b." + repeat("c", 239) + " (2)"},
+		{`a\` + repeat("\xbf", 253), "a_" + repeat("\xbf", 238) + " (2)"}, // no UTF-8
+	} {
+		taken := entryName(c.name)
+		got := entryNames([]string{c.name, taken})
+		if got[0] != c.want || got[1] != taken {
+			t.Errorf("%q (%d bytes) is %q (%d)", c.name, len(c.name), got[0], len(got[0]))
+		}
+	}
+
+	// names that are the same after they were cut
+	var names []string
+	for i := range 20000 {
+		name := fmt.Sprintf("%s%05d", repeat("b", 248), i)
+		names = append(names, `\`+name, "_"+name)
+	}
+	start := time.Now()
+	seen := map[string]bool{}
+	for _, name := range entryNames(names) {
+		if len(name) > 255 || seen[name] {
+			t.Fatalf("%q has %d bytes, seen before: %v", name, len(name), seen[name])
+		}
+		seen[name] = true
+	}
+	if d := time.Since(start); d > 2*time.Second {
+		t.Errorf("took %v", d)
 	}
 }
 
