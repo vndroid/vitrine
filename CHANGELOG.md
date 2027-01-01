@@ -4,7 +4,7 @@ Versions follow `major.minor.patch`: small features and fixes bump the patch
 version, while larger feature changes bump the minor version. The version is
 defined in `cmd/vitrine/version.go`; releases are tagged manually.
 
-## Unreleased
+## 0.9.5 - 2027-01-01
 
 - Keep files and folders apart in packages if their names differ only in a
   backslash. It is written as `_` in TAR and ZIP files, so `a\b.txt` and
