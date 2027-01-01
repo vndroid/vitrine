@@ -37,8 +37,18 @@ const createHtml = item => {
 
     item._$crumb = $html;
     $html[0]._item = item;
+    $html[0]._isManaged = item.isManaged;
 
     return $html;
+};
+
+// folders that got a page of their own, or lost it
+const update = () => {
+    each(dom('#crumbbar').children(), el => {
+        if (el._isManaged !== el._item.isManaged) {
+            dom(el).rpl(createHtml(el._item));
+        }
+    });
 };
 
 const onLocationChanged = item => {
@@ -54,6 +64,7 @@ const onLocationChanged = item => {
             $crumbbar.app(createHtml(crumbItem));
         });
     }
+    update();
 };
 
 const init = () => {
@@ -64,6 +75,7 @@ const init = () => {
     dom(crumbbarTpl).appTo(base.$flowbar);
 
     event.sub('location.changed', onLocationChanged);
+    event.sub('location.refreshed', update);
 };
 
 

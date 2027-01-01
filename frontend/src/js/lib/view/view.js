@@ -241,6 +241,10 @@ const setDetails = (el, {time, size}) => {
     el._details = {time, size};
 };
 
+// Its link, its icon and what a click does belong to another kind of folder: one
+// that got a page of its own, or lost it.
+const isOfOtherKind = ({_item, _isManaged}) => _item.isManaged !== _isManaged;
+
 const hasOldDetails = ({_item, _details}) => _item.time !== _details.time || _item.size !== _details.size;
 
 const createHtml = item => {
@@ -280,6 +284,7 @@ const createHtml = item => {
 
     item.$view = $html;
     $html[0]._item = item;
+    $html[0]._isManaged = item.isManaged;
 
     return $html;
 };
@@ -310,9 +315,12 @@ let showsLocation = true;
 // not at the top of the page.
 const keepFocus = change => {
     const hadFocus = hasFocus($items[0]);
+    const {_item: item} = hadFocus && global.window.document.activeElement.closest('.item') || {};
     change();
     if (hadFocus && !hasFocus($items[0])) {
-        focus(base.$content[0]);
+        // it can have a new row
+        const row = item && item.$view[0];
+        focus(row && row.isConnected ? row.querySelector('a') : base.$content[0]);
     }
 };
 
@@ -331,12 +339,13 @@ const setItems = items => keepFocus(() => {
     event.pub('view.changed', items, removed);
 });
 
+// An item in both of them gets a new row.
 const changeItems = (add, remove) => keepFocus(() => {
-    $items[0].appendChild(fragmentOf(add));
-
     each(remove, item => {
         item.$view.hide().rm();
     });
+
+    $items[0].appendChild(fragmentOf(add));
 
     checkHint();
     event.pub('view.changed', add, remove);
@@ -460,8 +469,9 @@ const keepPosition = (removed, change) => {
 const updateItems = (folder, items, whenEmpty) => {
     const rows = $items.find('.item');
     const shown = map(rows, el => el._item);
-    const added = difference(items, shown);
-    const removed = difference(shown, items);
+    const staying = difference(shown, map(filter(rows, isOfOtherKind), el => el._item));
+    const added = difference(items, staying);
+    const removed = difference(shown, intersection(staying, items));
     const changed = filter(rows, hasOldDetails);
     const note = noteOf(folder);
     const isNewNote = note !== shownNote;

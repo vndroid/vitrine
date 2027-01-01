@@ -122,13 +122,20 @@ func (t *Tree) content(it *Item, cache itemCache) []*Item {
 
 // Items returns the items of a folder as requested by the client: with
 // what >= 1 the content of the folder and of all its parents, with
-// what >= 2 additionally the content of its subfolders.
+// what >= 2 additionally the content of its subfolders. A folder with a page of
+// its own comes alone, any other one that can't be listed gives no items.
 func (t *Tree) Items(href string, what int) []*Item {
 	path, err := t.ToPath(href)
-	if err != nil || !t.IsManagedPath(path) {
+	if err != nil {
 		return []*Item{}
 	}
 	cache := itemCache{}
+	if !t.IsManagedPath(path) {
+		if it := t.item(path, cache); t.HasUnmanagedIndex(path) && it != nil {
+			return []*Item{it}
+		}
+		return []*Item{}
+	}
 	folder := t.item(path, cache)
 
 	if what >= 2 && folder != nil {

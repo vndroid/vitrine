@@ -181,6 +181,46 @@ test('core.location orders the answers for the tree and the search, too', () => 
     assert.ok(Item.find('/mix/was/'), 'what a later answer has stays');
 }));
 
+test('core.location knows folders that got a page of their own', () => withServer(async answer => {
+    const folder = (href, fetched, more) => ({href, time: 1, size: null, managed: true, fetched, ...more});
+    const list = docs => ({items: [folder('/own/', true), folder('/own/docs/', false, docs)]});
+    const docs = () => Item.get('/own/docs/');
+    location.setLocation('/own/');
+    await answer('/own/', null, list({sub: true}));
+    location.setLocation('/own/docs/');
+    await answer('/own/docs/', null, {items: [folder('/own/', true), folder('/own/docs/', true), folder('/own/docs/x/', false)]});
+    const $link = util.dom('<a></a>').appTo('body');
+    location.setLink($link, docs());
+
+    location.setLocation('/own/');
+    await answer('/own/', null, list({managed: false}));
+    assert.deepEqual([docs().isManaged, docs().isContentFetched, docs().isLoaded, names('/own/docs/')], [false, false, false, '']);
+    let isPrevented = null;
+    $link.on('click', ev => {
+        isPrevented = ev.defaultPrevented;
+        ev.preventDefault(); // jsdom can't open it
+    });
+    $link[0].click();
+    assert.equal(isPrevented, false, 'the browser opens its page');
+    assert.equal(location.getAbsHref(), '/own/');
+
+    location.refresh();
+    await answer('/own/', null, list({sub: false}));
+    assert.deepEqual([docs().isManaged, docs().hasSubfolders], [true, false], 'without the page it is a folder again');
+    $link[0].click();
+    assert.equal(location.getAbsHref(), '/own/docs/');
+    await answer('/own/docs/', ['a.txt']);
+
+    // while it is shown
+    location.refresh();
+    await answer('/own/docs/', null, {items: [folder('/own/docs/', false, {managed: false})]});
+    assert.deepEqual([docs().isMissing, docs().isOutdated], [false, true], 'the page has to be loaded again');
+    location.refresh();
+    await answer('/own/docs/', ['b.txt']);
+    assert.deepEqual([names('/own/docs/'), docs().isOutdated], ['b.txt', false]);
+    $link.rm();
+}));
+
 test('core.location shows that it is loading only while it is', () => withServer(async answer => {
     const {set} = notification;
     let shown = null;

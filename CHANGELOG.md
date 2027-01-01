@@ -90,6 +90,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   subfolders comes late. Each answer also has the content of the folders above,
   so files that were renamed or deleted meanwhile came back. This also goes for
   the answers for the tree and the search.
+- Open the page of a folder that got an `index.html` while the list was open.
+  The page said that the folder is no longer available. With a refresh, its link
+  and icon change now in the list, the tree, and the path, and change back when
+  the file is removed.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an
   underscore in the last two parts, like `www.my_site.com`, are no longer turned

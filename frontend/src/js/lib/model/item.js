@@ -60,15 +60,21 @@ const removeContent = (item, isOld) => {
 
 // what the server says about folders
 const setFolder = (item, {managed, fetched, sub}) => {
-    if (managed) {
-        item.isManaged = true;
+    // not in every answer, search results don't have "sub"
+    if (typeof managed === 'boolean') {
+        item.isManaged = managed;
+    }
+    if (managed === false) {
+        // it has a page of its own, nobody gets a list of its content
+        item.isContentFetched = false;
+        item.isLoaded = false;
+        removeContent(item, () => true);
     }
     // Only the server knows. Some of its content can be there already, from a
     // search or because it is on the way to another folder.
     if (fetched) {
         item.isContentFetched = true;
     }
-    // not in every answer, search results don't have it
     if (typeof sub === 'boolean') {
         item.hasSubfolders = sub;
     }

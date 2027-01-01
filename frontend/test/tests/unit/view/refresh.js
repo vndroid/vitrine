@@ -69,6 +69,27 @@ test('view does not show an item twice that it has already', () => withFolder('/
     assert.equal(labels(), 'b,c');
 }));
 
+test('view makes a new row for a folder that got a page of its own', () => withFolder('/kind/', ['a.txt'], (folder, refresh) => {
+    const sub = {size: null, managed: true, fetched: false};
+    get('/kind/sub/', sub);
+    get('/kind/zoo/', sub);
+    refresh();
+    const [changedRow, otherRow] = [row('sub'), row('zoo')];
+    const isPage = () => row('sub').classList.contains('page');
+    assert.ok(!isPage());
+    changedRow.querySelector('a').focus();
+    get('/kind/sub/', {...sub, managed: false});
+    refresh();
+    assert.equal(labels(), 'a.txt,sub,zoo');
+    assert.ok(isPage() && row('sub') !== changedRow && row('zoo') === otherRow);
+    assert.ok(row('sub').querySelector('.icon img').src.includes('folder-page'));
+    assert.equal(doc.activeElement, row('sub').querySelector('a'), 'the focus stays in the row');
+    get('/kind/sub/', sub);
+    refresh();
+    assert.ok(!isPage());
+    assert.equal(labels(), 'a.txt,sub,zoo');
+}));
+
 test('view updates the rows of a filter', () => withFolder('/part/', ['a.jpg', 'b.png'], folder => {
     const filtered = () => Object.values(folder.content).filter(item => item.label.endsWith('.jpg'));
     const refresh = () => view.updateItems(folder, filtered(), 'noMatch');

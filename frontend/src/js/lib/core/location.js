@@ -39,6 +39,7 @@ const reNotPlain = /%[0-9a-f]{2}|[^\w.~\/-]/gi;
 const rePlain = /[\w.~-]/;
 
 let absHref = null;
+let isStart = true; // the page has just been loaded for the first folder
 const lastRequests = {}; // the number of the last request for each folder
 
 
@@ -71,9 +72,11 @@ const isCurrent = item => item.absHref === absHref;
 // known stays.
 const setState = (item, jsonItems) => {
     const isList = Array.isArray(jsonItems);
-    // every folder that is there comes with its own content
+    // every folder that is there comes with its own content, or as one that has
+    // a page of its own
     item.isMissing = isList && !jsonItems.length;
-    item.isOutdated = !isList;
+    item.hasPage = isList && !item.isMissing && item.isManaged === false;
+    item.isOutdated = !isList || item.hasPage;
     item.isLoaded = item.isLoaded || !item.isOutdated;
 };
 
@@ -85,6 +88,8 @@ const load = isVisit => {
     const href = absHref;
     const number = Item.nextNumber();
     lastRequests[href] = number;
+    const canLeave = isVisit && !isStart;
+    isStart = false;
 
     return server.request({action: 'get', items: {href, what: 1}, visit: !!isVisit}).then(json => {
         // answers can come in another order, this one can be older
@@ -101,6 +106,11 @@ const load = isVisit => {
         }
         setState(item, items);
 
+        if (item.hasPage && canLeave && isCurrent(item)) {
+            // the address is that of the folder already
+            win.location.reload();
+            return false;
+        }
         return isCurrent(item);
     });
 };
@@ -157,9 +167,10 @@ const isModified = ev => ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey;
 const setLink = ($el, item) => {
     $el.attr('href', item.absHref);
 
-    if (history && item.isFolder() && item.isManaged) {
+    if (history && item.isFolder()) {
         $el.on('click', ev => {
-            if (!isModified(ev)) {
+            // this can change while the link is shown
+            if (item.isManaged && !isModified(ev)) {
                 setLocation(item.absHref);
                 ev.preventDefault();
             }

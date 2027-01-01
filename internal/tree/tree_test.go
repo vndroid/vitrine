@@ -224,6 +224,9 @@ func TestUnmanagedIndexLinkToHiddenEntry(t *testing.T) {
 	if p, ok := tr.ResolveUnmanagedIndex(dir); ok {
 		t.Errorf("ResolveUnmanagedIndex served the hidden %q", p)
 	}
+	if items := tr.Items("/"+filepath.Base(dir)+"/", 1); len(items) != 0 {
+		t.Error("the items tell about a folder whose index is hidden")
+	}
 	if f, ok := tr.OpenUnmanagedIndex(dir); ok {
 		f.Close()
 		t.Error("OpenUnmanagedIndex opened the hidden target")
@@ -320,6 +323,10 @@ func TestItems(t *testing.T) {
 
 	if items := tr.Items("/sub/.hidden/", 1); len(items) != 0 {
 		t.Error("items of a hidden folder must be empty")
+	}
+	// the page opens the address of a folder with a page of its own
+	if items := tr.Items("/site/", 1); len(items) != 1 || items[0].Href != "/site/" || items[0].Managed || items[0].Fetched {
+		t.Errorf("items of a folder with an index file = %v", items)
 	}
 	deep := tr.Items("/", 2)
 	found := false
