@@ -36,7 +36,9 @@ test('util.parsePattern()', () => {
         ['re:a', true, 'a'],
         ['a b', true, 'a|b'],
         ['ab c', true, 'a.*?b|c'],
-        [' a ', true, 'a']
+        [' a ', true, 'a'],
+        ['🦊', true, '🦊'],
+        ['𠮷野 a.', true, '𠮷.*?野|a.*?\\.']
     ].forEach(([pattern, advanced, exp], idx) => {
         assert.equal(parsePattern(pattern, advanced), exp, `fix#${idx} - (${insp(pattern)}, ${insp(advanced)}) -> ${insp(exp)}`);
     });

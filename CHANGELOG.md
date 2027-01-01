@@ -101,6 +101,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   when two names differ only in a backslash made names of up to 255 bytes too
   long for most file systems ("File name too long"). The part in front of the
   number is cut off now, and the extension stays.
+- Find emoji and rare Chinese characters, like in `𠮷野家`, with the advanced
+  search. It split them into halves that match nothing.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an
   underscore in the last two parts, like `www.my_site.com`, are no longer turned

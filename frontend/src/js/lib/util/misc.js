@@ -12,7 +12,9 @@ const parse_pattern = (sequence, advanced) => {
     }
 
     return sequence.trim().split(/\s+/).map(part => {
-        return part.split('').map(char => esc_pattern(char)).join('.*?');
+        // by code points: half of an emoji or of a rare Chinese character
+        // matches nothing
+        return [...part].map(char => esc_pattern(char)).join('.*?');
     }).join('|');
 };
 
