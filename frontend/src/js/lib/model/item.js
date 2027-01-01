@@ -58,6 +58,16 @@ const removeContent = (item, isOld) => {
     });
 };
 
+// What the server says about subfolders of a folder whose content is known, but
+// from an earlier answer.
+const checkSubfolders = (item, hasSubfolders) => {
+    if (!hasSubfolders) {
+        removeContent(item, child => child.isFolder());
+    } else if (!item.getSubfolders().length) {
+        item.isContentFetched = false;
+    }
+};
+
 // what the server says about folders
 const setFolder = (item, {managed, fetched, sub}) => {
     // not in every answer, search results don't have "sub"
@@ -77,6 +87,9 @@ const setFolder = (item, {managed, fetched, sub}) => {
     }
     if (typeof sub === 'boolean') {
         item.hasSubfolders = sub;
+        if (item.isContentFetched) {
+            checkSubfolders(item, sub);
+        }
     }
 };
 

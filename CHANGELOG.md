@@ -94,6 +94,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   The page said that the folder is no longer available. With a refresh, its link
   and icon change now in the list, the tree, and the path, and change back when
   the file is removed.
+- Remove the deleted subfolders of an open folder from the tree, also when
+  another folder is shown. A folder whose last subfolder was deleted gets its
+  arrow back with the next one.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an
   underscore in the last two parts, like `www.my_site.com`, are no longer turned

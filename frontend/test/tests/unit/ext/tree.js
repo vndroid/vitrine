@@ -23,6 +23,28 @@ const checkKeyboard = async (el, state) => {
     assert.ok(!old.isConnected && doc.activeElement.closest('#tree'), 'the tree is new, but keeps the focus');
 };
 
+// what a refresh tells about a folder that is open
+const checkOpen = async (el, state, folder) => {
+    const refresh = async () => {
+        event.pub('location.refreshed', Item.get('/tree/'));
+        await wait();
+    };
+    el('yes').querySelector('.indicator').click();
+    assert.deepEqual([state('yes'), state('a')], ['open', 'none']);
+    Item.get(folder('/tree/yes/', {sub: false}));
+    await refresh();
+    assert.deepEqual([state('yes'), el('a')], ['none', undefined]);
+    Item.get(folder('/tree/yes/', {sub: true}));
+    await refresh();
+    assert.equal(state('yes'), 'closed');
+    el('yes').querySelector('.indicator').click();
+    await wait();
+    assert.deepEqual([state('yes'), state('a')], ['open', 'none'], 'it is fetched again');
+    Item.get(folder('/tree/yes/', {managed: false}));
+    await refresh();
+    assert.deepEqual([state('yes'), el('a')], ['none', undefined], 'it has a page of its own');
+};
+
 // folders that come and go with a refresh
 const checkRefresh = async (el, state, folder) => {
     const refresh = async () => {
@@ -94,6 +116,7 @@ test('ext.tree shows an arrow for folders with subfolders', async () => {
     assert.deepEqual(requests, ['/tree/yes/', '/tree/maybe/'], 'each folder is fetched once');
 
     await checkRefresh(el, state, folder);
+    await checkOpen(el, state, folder);
 
     Object.assign(settings, {tree, rootHref});
     server.request = request;
