@@ -86,6 +86,10 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   cookie.
 - Read configuration files with a comment behind a text that ends with a
   backslash (`"x\\" // ...`). They were refused although they are valid.
+- Keep the current list of a folder when an older answer for one of its
+  subfolders comes late. Each answer also has the content of the folders above,
+  so files that were renamed or deleted meanwhile came back. This also goes for
+  the answers for the tree and the search.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an
   underscore in the last two parts, like `www.my_site.com`, are no longer turned

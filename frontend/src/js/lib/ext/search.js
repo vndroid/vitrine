@@ -7,7 +7,7 @@ import allsettings from '../core/settings.js';
 import Item from '../model/item.js';
 import base from '../view/base.js';
 import view from '../view/view.js';
-const {map, debounce, parsePattern, dom, asButton, focus} = util;
+const {debounce, parsePattern, dom, asButton, focus} = util;
 
 
 
@@ -47,6 +47,7 @@ const search = (pattern = '') => {
     $input.addCls('pending');
 
     const href = location.getAbsHref();
+    const number = Item.nextNumber();
     server.request({
         action: 'get',
         search: {
@@ -63,7 +64,7 @@ const search = (pattern = '') => {
         if (Array.isArray(found)) {
             view.setHint('noMatch');
             // the server stops after a while in very large folders
-            view.setItems(map(found, item => Item.get(item)), isPart ? 'searchPart' : '');
+            view.setItems(Item.takeOver(found, number), isPart ? 'searchPart' : '');
             return;
         }
         // nobody knows whether there is a match

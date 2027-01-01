@@ -129,6 +129,58 @@ test('core.location updates the folders above, too', () => withServer(async answ
     assert.equal(names('/up/'), 'sub,new', 'not without its content in the answer');
 }));
 
+test('core.location keeps what a later answer said about the folders above', () => withServer(async answer => {
+    const folder = (href, fetched, more) => ({href, time: 1, size: null, managed: true, fetched, ...more});
+    const file = (href, size) => ({href, time: 1, size});
+    const root = folder('/order/', true);
+    location.setLocation('/order/');
+    await answer('/order/', null, {items: [root, folder('/order/sub/', false), folder('/order/gone/', false), file('/order/old.txt', 1), file('/order/same.txt', 1)]});
+    location.setLocation('/order/sub/');
+    location.setLocation('/order/gone/');
+    location.setLocation('/order/');
+    await answer('/order/', null, {items: [root, folder('/order/sub/', false), file('/order/new.txt', 2), file('/order/same.txt', 2)]});
+    assert.equal(names('/order/'), 'sub,same.txt,new.txt');
+
+    // these were sent before
+    const old = [root, folder('/order/gone/', false), file('/order/old.txt', 1), file('/order/same.txt', 1)];
+    await answer('/order/sub/', null, {items: [...old, folder('/order/sub/', true), file('/order/sub/a.txt', 1)]});
+    await answer('/order/gone/', null, {items: [...old, folder('/order/gone/', true), folder('/order/gone/x/', false), folder('/order/sub/', false)]});
+    assert.equal(names('/order/'), 'sub,same.txt,new.txt', 'the earlier answers change nothing here');
+    assert.equal(Item.get('/order/same.txt').size, 2);
+    assert.equal(names('/order/sub/'), 'a.txt', 'but they know the folder they are for');
+    assert.ok(Item.get('/order/sub/').isLoaded);
+    assert.equal(Item.find('/order/gone/'), null, 'and a folder that is gone stays gone');
+}));
+
+test('core.location orders the answers for the tree and the search, too', () => withServer(async answer => {
+    const folder = (href, fetched, more) => ({href, time: 1, size: null, managed: true, fetched, ...more});
+    const file = (href, size) => ({href, time: 1, size});
+    location.setLocation('/mix/');
+    await answer('/mix/', null, {items: [folder('/mix/', true), folder('/mix/sub/', false), file('/mix/a.txt', 1)]});
+    const number = Item.nextNumber(); // of a search
+    const fetching = Item.get('/mix/sub/').fetchContent();
+    location.refresh();
+    await answer('/mix/', null, {items: [folder('/mix/', true), folder('/mix/sub/', false), file('/mix/b.txt', 1)]});
+    await answer('/mix/sub/', null, {items: [folder('/mix/', true), folder('/mix/sub/', true), file('/mix/a.txt', 1), file('/mix/sub/c.txt', 1)]});
+    assert.ok((await fetching).isContentFetched);
+    assert.deepEqual([names('/mix/'), names('/mix/sub/')], ['sub,b.txt', 'c.txt']);
+    const found = Item.takeOver([file('/mix/a.txt', 1), file('/mix/b.txt', 1), file('/mix/other/d.txt', 1)], number);
+    assert.equal(found.map(item => item.label).join(), 'b.txt');
+    assert.equal(Item.takeOver([file('/mix/new.txt', 1)], Item.nextNumber()).length, 1, 'a later search finds new files');
+    assert.equal(names('/mix/'), 'sub,b.txt,new.txt');
+
+    // the tree opens a folder that does not exist any more
+    const opening = Item.get(folder('/mix/was/', false)).fetchContent();
+    await answer('/mix/was/', null, {items: []});
+    await opening;
+    assert.equal(Item.find('/mix/was/'), null);
+    // or exists again
+    const before = Item.nextNumber();
+    Item.takeOver([folder('/mix/was/', false)], Item.nextNumber());
+    Item.takeOver([], before, '/mix/was/');
+    assert.ok(Item.find('/mix/was/'), 'what a later answer has stays');
+}));
+
 test('core.location shows that it is loading only while it is', () => withServer(async answer => {
     const {set} = notification;
     let shown = null;

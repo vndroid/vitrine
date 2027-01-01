@@ -1,12 +1,9 @@
-import util from '../util/index.js';
 import server from '../server.js';
 import allsettings from './settings.js';
 import event from './event.js';
 import notification from '../view/notification.js';
 // Item and location import each other; keep cross-module access inside functions.
 import Item from '../model/item.js';
-
-const {each} = util;
 
 const win = global.window;
 const doc = win.document;
@@ -70,25 +67,14 @@ const getAbsHref = () => absHref;
 const getItem = () => Item.get(absHref);
 const isCurrent = item => item.absHref === absHref;
 
-// Takes over the answer of the server: the content of a folder, and of those
-// above it.
-const updateItems = (folder, jsonItems) => {
-    const found = {};
-    const listed = {[folder.absHref]: true};
-
-    each(jsonItems, jsonItem => {
-        const {absHref: href} = Item.get(jsonItem);
-        found[href] = true;
-        listed[href] = listed[href] || jsonItem.fetched;
-    });
-
-    for (let item = folder; item; item = item.parent) {
-        each(listed[item.absHref] ? item.content : null, e => {
-            if (!found[e.absHref]) {
-                Item.remove(e.absHref);
-            }
-        });
-    }
+// Notes what the answer for a folder is worth. Without a list, everything that is
+// known stays.
+const setState = (item, jsonItems) => {
+    const isList = Array.isArray(jsonItems);
+    // every folder that is there comes with its own content
+    item.isMissing = isList && !jsonItems.length;
+    item.isOutdated = !isList;
+    item.isLoaded = item.isLoaded || !item.isOutdated;
 };
 
 // A visit is counted by the server if the analytics are switched on there; an
@@ -97,7 +83,7 @@ const updateItems = (folder, jsonItems) => {
 const load = isVisit => {
     // another folder may be shown when the answer comes
     const href = absHref;
-    const number = (lastRequests[href] || 0) + 1;
+    const number = Item.nextNumber();
     lastRequests[href] = number;
 
     return server.request({action: 'get', items: {href, what: 1}, visit: !!isVisit}).then(json => {
@@ -105,16 +91,15 @@ const load = isVisit => {
         if (lastRequests[href] !== number) {
             return false;
         }
-        const item = Item.get(href);
-
-        // without a list, everything that is known stays
-        item.isOutdated = !json || !Array.isArray(json.items);
-        if (!item.isOutdated) {
-            updateItems(item, json.items);
-            item.isLoaded = true;
+        const items = json && json.items;
+        if (Array.isArray(items)) {
+            Item.takeOver(items, number, href);
         }
-        // every folder that is there comes with its own content
-        item.isMissing = !item.isOutdated && !json.items.length;
+        const item = Item.find(href);
+        if (!item) {
+            return false; // it was left, and is gone
+        }
+        setState(item, items);
 
         return isCurrent(item);
     });

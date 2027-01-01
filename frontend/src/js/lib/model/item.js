@@ -3,12 +3,13 @@ import server from '../server.js';
 import location from '../core/location.js';
 import settings from '../core/settings.js';
 import types from '../core/types.js';
-const {keys, each, filter, sortBy, isStr, isNum} = util;
+const {keys, values, each, filter, sortBy, isStr, isNum} = util;
 
 
 const reEndsWithSlash = /\/$/;
 const reSplitPath = /^(.*\/)([^\/]+\/?)$/;
 const cache = {};
+let lastNumber = 0; // of the requests for items
 
 
 const startsWith = (sequence, part) => isStr(sequence) && sequence.startsWith(part);
@@ -45,6 +46,18 @@ const splitPath = sequence => {
     return split;
 };
 
+// The folder that is shown and those above it. Only an answer for the shown one
+// tells that it is gone.
+const isOnPath = item => item.isFolder() && startsWith(location.getAbsHref(), item.absHref);
+
+const removeContent = (item, isOld) => {
+    // an earlier answer can still be on its way
+    item.contentNumber = item.number;
+    each(filter(values(item.content), child => isOld(child) && !isOnPath(child)), child => {
+        removeItem(child.absHref); // eslint-disable-line no-use-before-define
+    });
+};
+
 // what the server says about folders
 const setFolder = (item, {managed, fetched, sub}) => {
     if (managed) {
@@ -61,21 +74,7 @@ const setFolder = (item, {managed, fetched, sub}) => {
     }
 };
 
-const getItem = options => {
-    if (isStr(options)) {
-        options = {href: options};
-    } else if (!options || !isStr(options.href)) {
-        return null;
-    }
-
-    const href = location.forceEncoding(options.href);
-
-    if (!startsWith(href, settings.rootHref)) {
-        return null;
-    }
-
-    const item = cache[href] || Item(href); // eslint-disable-line no-use-before-define
-
+const setDetails = (item, options) => {
     if (isNum(options.time)) {
         item.time = options.time;
     }
@@ -83,9 +82,27 @@ const getItem = options => {
         item.size = options.size;
     }
     setFolder(item, options);
+};
 
+// The name of an item in the cache, null if the page can't show it.
+const hrefOf = options => {
+    const href = options && isStr(options.href) ? location.forceEncoding(options.href) : null;
+    return startsWith(href, settings.rootHref) ? href : null;
+};
+
+const getItem = options => {
+    options = isStr(options) ? {href: options} : options;
+    const href = hrefOf(options);
+    if (!href) {
+        return null;
+    }
+    const item = cache[href] || Item(href); // eslint-disable-line no-use-before-define
+    setDetails(item, options);
     return item;
 };
+
+// An item that is known, null for others.
+const findItem = absHref => cache[location.forceEncoding(absHref)] || null;
 
 const removeItem = absHref => {
     absHref = location.forceEncoding(absHref);
@@ -103,24 +120,88 @@ const removeItem = absHref => {
     }
 };
 
-const fetchContent = absHref => {
-    return new Promise(resolve => {
-        const item = getItem(absHref);
+// Answers can come in another order than they were asked for, and the one for a
+// folder also has the content of those above it. So every request for items gets
+// a number, and what is known from a later one stays.
+const nextNumber = () => {
+    lastNumber += 1;
+    return lastNumber;
+};
 
-        if (item.isContentFetched) {
-            resolve(item);
-        } else {
-            server.request({action: 'get', items: {href: item.absHref, what: 1}}).then(response => {
-                if (response && response.items) {
-                    each(response.items, jsonItem => {
-                        getItem(jsonItem);
-                    });
-                }
+// Whether a later answer did not have this item any more.
+const isGone = (href, number) => {
+    const {parent} = splitPath(href) || {};
+    if (cache[href] || !parent) {
+        return false;
+    }
+    return cache[parent] ? cache[parent].contentNumber > number : isGone(parent, number);
+};
 
-                resolve(item);
-            });
+const takeItem = (jsonItem, number) => {
+    const href = hrefOf(jsonItem);
+    if (!href || isGone(href, number)) {
+        return null;
+    }
+    const item = cache[href] || Item(href); // eslint-disable-line no-use-before-define
+    if (!(item.number > number)) {
+        item.number = number;
+        setDetails(item, jsonItem);
+    }
+    return item;
+};
+
+// Takes over the items of an answer: the whole content of the folder that was
+// asked for, if there is one, and of all others that come with theirs. Returns
+// the items that are still there.
+const takeOver = (jsonItems, number, absHref = null) => {
+    const found = new Set();
+    const listed = new Map(); // and whether the answer has the content
+
+    each(jsonItems, jsonItem => {
+        const item = takeItem(jsonItem, number);
+        if (item) {
+            found.add(item);
+            if (jsonItem.fetched) {
+                listed.set(item, true);
+            }
         }
     });
+
+    const folder = absHref && findItem(absHref);
+    const isLatest = folder && !(folder.number > number);
+    if (isLatest) {
+        folder.number = number;
+        listed.set(folder, listed.has(folder));
+    }
+    listed.forEach((isFetched, item) => {
+        if (!(item.contentNumber > number)) {
+            removeContent(item, child => !found.has(child));
+            item.contentNumber = number;
+            item.isContentFetched = item.isContentFetched || isFetched;
+        }
+    });
+    // it does not exist any more
+    if (isLatest && !found.size && !isOnPath(folder)) {
+        removeItem(folder.absHref);
+    }
+    return [...found];
+};
+
+// Resolves to the items of the answer: the content of the folder, of those above
+// it, and these folders.
+const requestContent = async absHref => {
+    const number = nextNumber();
+    const json = await server.request({action: 'get', items: {href: absHref, what: 1}});
+    return json && Array.isArray(json.items) ? takeOver(json.items, number, absHref) : [];
+};
+
+const fetchContent = async absHref => {
+    const item = getItem(absHref);
+
+    if (!item.isContentFetched) {
+        await requestContent(item.absHref);
+    }
+    return item;
 };
 
 
@@ -185,6 +266,10 @@ Item.prototype = {
         return fetchContent(this.absHref);
     },
 
+    requestContent() {
+        return requestContent(this.absHref);
+    },
+
     getCrumb() {
         let item = this; // eslint-disable-line consistent-this
         const crumb = [item];
@@ -236,5 +321,8 @@ Item.prototype = {
 
 export default {
     get: getItem,
-    remove: removeItem
+    find: findItem,
+    remove: removeItem,
+    nextNumber,
+    takeOver
 };

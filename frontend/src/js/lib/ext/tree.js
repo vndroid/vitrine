@@ -76,14 +76,10 @@ const onIndicatorClick = ev => {
     }
     if (!item.isContentFetched) {
         item.fetchContent().then(() => {
-            const hadFocus = hasFocus(item._$tree[0]);
             item._treeState = 'open';
-            update(item); // eslint-disable-line no-use-before-define
-            shown.folders = foldersOf(shown.root);
-            if (hadFocus) {
-                // without subfolders there is no arrow any more
-                focus(item._$tree.find('[role="button"], a')[0]);
-            }
+            // the answer also tells about the folders above, and the folder
+            // can be gone
+            renderAgain(); // eslint-disable-line no-use-before-define
         });
     } else if (item._treeState === 'open') {
         setState(item, 'closed');
@@ -194,6 +190,17 @@ const focusSame = (tree, old) => {
 };
 
 // Folders came or went. The scroll position and the focus stay.
+const renderAgain = () => {
+    const tree = dom('#tree')[0];
+    const {scrollTop} = tree;
+    const active = hasFocus(tree) ? global.window.document.activeElement : null;
+    render(shown.root);
+    tree.scrollTop = scrollTop;
+    if (active) {
+        focusSame(tree, active);
+    }
+};
+
 const onLocationRefreshed = folder => {
     if (!shown) {
         return;
@@ -207,14 +214,7 @@ const onLocationRefreshed = folder => {
             item._treeState = 'open';
         }
     }
-    const tree = dom('#tree')[0];
-    const {scrollTop} = tree;
-    const active = hasFocus(tree) ? global.window.document.activeElement : null;
-    render(shown.root);
-    tree.scrollTop = scrollTop;
-    if (active) {
-        focusSame(tree, active);
-    }
+    renderAgain();
 };
 
 const init = () => {
