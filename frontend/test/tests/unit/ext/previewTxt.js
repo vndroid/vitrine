@@ -207,6 +207,11 @@ test('ext.preview-txt tells when a file could not be loaded', async () => {
     assert.equal(await open('', 1, () => ({status: 404, responseText: '404 page not found\n'})), failed, 'deleted');
     assert.equal(await open('', 1, () => ({status: 0, responseText: ''})), failed, 'no connection');
     assert.equal(await open('', 200000, () => ({status: 502, responseText: '<h1>Bad Gateway</h1>'})), failed);
+    const long = '<p>Not available</p>\n'.repeat(6000); // more than the limit
+    for (const status of [404, 403, 502]) {
+        assert.equal(await open('', 200000, () => ({status, responseText: long})), failed, `${status} with a long page`);
+    }
+    assert.equal((await open('', 200000, () => ({status: 416, responseText: long}))).text, '', 'the file is empty now');
     assert.deepEqual(await open('', 0), {text: '', colored: false, isPart: false}, 'an empty file');
 });
 

@@ -103,6 +103,9 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   number is cut off now, and the extension stays.
 - Find emoji and rare Chinese characters, like in `𠮷野家`, with the advanced
   search. It split them into halves that match nothing.
+- Tell that a text file could not be loaded also if the page with the error is
+  longer than `preview-txt.maxSize`. Its beginning was shown as that of the
+  file.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an
   underscore in the last two parts, like `www.my_site.com`, are no longer turned

@@ -14,6 +14,8 @@ const loadText = (item, maxSize) => {
 
     return new Promise((resolve, reject) => {
         const xhr = new XHR();
+        // the text of any other answer is not that of the file
+        const isFile = () => xhr.status === 200 || xhr.status === 206;
         const callback = () => {
             if (xhr.readyState !== XHR.DONE) {
                 return;
@@ -23,7 +25,7 @@ const loadText = (item, maxSize) => {
                 const isPart = total > maxSize;
                 const isEmpty = xhr.status === 416; // the file has no such range any more
                 const content = isEmpty ? '' : xhr.responseText || '';
-                resolve({content: isPart ? cut(content) : content, isPart, isFailed: !isEmpty && xhr.status !== 200 && xhr.status !== 206});
+                resolve({content: isPart ? cut(content) : content, isPart, isFailed: !isEmpty && !isFile()});
             } catch (err) {
                 reject(String(err));
             }
@@ -35,7 +37,7 @@ const loadText = (item, maxSize) => {
             xhr.setRequestHeader('Range', `bytes=0-${maxSize - 1}`);
             // some proxies ignore the range and send the whole file
             xhr.onprogress = ev => {
-                if (ev.loaded > maxSize) {
+                if (ev.loaded > maxSize && isFile()) {
                     resolve({content: cut(xhr.responseText.slice(0, maxSize)), isPart: true});
                     xhr.abort();
                 }
