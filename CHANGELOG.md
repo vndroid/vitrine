@@ -10,7 +10,8 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   backslash. It is written as `_` in TAR and ZIP files, so `a\b.txt` and
   `a_b.txt` got the same name, and one replaced the other when they were
   unpacked. Now the name that has to be changed gets a number, like
-  `a_b (2).txt`.
+  `a_b (2).txt`. A long name is cut off in front of the number, so that it still
+  fits into the 255 bytes that most file systems allow.
 - Do not play a file whose preview was closed, or left for the next file, before
   it was loaded. The sound started afterwards, and there was no player on the
   page to stop it.
@@ -91,21 +92,13 @@ defined in `cmd/vitrine/version.go`; releases are tagged manually.
   so files that were renamed or deleted meanwhile came back. This also goes for
   the answers for the tree and the search.
 - Open the page of a folder that got an `index.html` while the list was open.
-  The page said that the folder is no longer available. With a refresh, its link
-  and icon change now in the list, the tree, and the path, and change back when
-  the file is removed.
+  The folder was shown as "empty". With a refresh, its link and icon change now
+  in the list, the tree, and the path, and change back when the file is removed.
 - Remove the deleted subfolders of an open folder from the tree, also when
   another folder is shown. A folder whose last subfolder was deleted gets its
   arrow back with the next one.
-- Keep names in packages short enough to unpack them. The number that is added
-  when two names differ only in a backslash made names of up to 255 bytes too
-  long for most file systems ("File name too long"). The part in front of the
-  number is cut off now, and the extension stays.
 - Find emoji and rare Chinese characters, like in `𠮷野家`, with the advanced
   search. It split them into halves that match nothing.
-- Tell that a text file could not be loaded also if the page with the error is
-  longer than `preview-txt.maxSize`. Its beginning was shown as that of the
-  file.
 - Update the bundled `marked` to 18.4.5: fixes for lists, link definitions, and
   addresses that are written without markup in Markdown. Names with an
   underscore in the last two parts, like `www.my_site.com`, are no longer turned
